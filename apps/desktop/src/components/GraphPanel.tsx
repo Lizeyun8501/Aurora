@@ -1,3 +1,4 @@
+import { tokens } from '../design/tokens';
 /**
  * DK-链接图谱原型（2.1 尾巴之二）— 全库 wiki 链接图谱视图。
  *
@@ -202,7 +203,7 @@ export default function GraphPanel(props: {
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke={hl ? '#2563eb' : '#cbd5e1'}
+              stroke={hl ? tokens.color.graphLink : tokens.color.graphIdle}
               strokeWidth={hl ? 1.6 : 1}
               strokeDasharray={dstVirtual ? '4 3' : undefined}
             />
@@ -226,8 +227,8 @@ export default function GraphPanel(props: {
                 cx={x}
                 cy={y}
                 r={r}
-                fill={nd.id === null ? '#f1f5f9' : '#93c5fd'}
-                stroke={nd.id === null ? '#cbd5e1' : '#2563eb'}
+                fill={nd.id === null ? tokens.color.graphRootFill : tokens.color.graphNodeFill}
+                stroke={nd.id === null ? tokens.color.graphIdle : tokens.color.graphLink}
               />
               <text x={x + r + 3} y={y + 3} fontSize={10} fill="#334155">
                 {label}
@@ -246,10 +247,10 @@ const S: Record<string, React.CSSProperties> = {
     padding: '10px 12px',
     border: '1px solid #e2e8f0',
     borderRadius: 8,
-    background: '#fafbfc',
+    background: tokens.color.graphPanelBg,
   },
-  h4: { margin: '0 0 8px', fontSize: 13, color: '#475569' },
-  meta: { marginLeft: 8, fontWeight: 400, fontSize: 11, color: '#94a3b8' },
-  empty: { margin: 0, fontSize: 12, color: '#94a3b8' },
+  h4: { margin: '0 0 8px', fontSize: 13, color: tokens.color.graphTitle },
+  meta: { marginLeft: 8, fontWeight: 400, fontSize: 11, color: tokens.color.graphMeta },
+  empty: { margin: 0, fontSize: 12, color: tokens.color.graphMeta },
   svg: { display: 'block', border: '1px solid #eef2f7', borderRadius: 6, background: '#fff' },
 };

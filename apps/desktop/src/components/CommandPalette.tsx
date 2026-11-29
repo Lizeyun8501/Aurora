@@ -295,7 +295,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                   marginTop: 8,
                   border: '1px solid rgba(55,220,242,0.4)',
                   background: 'rgba(55,220,242,0.08)',
-                  color: '#37DCF2',
+                  color: tokens.color.primaryBright,
                   borderRadius: tokens.radius.sm,
                   padding: '4px 12px',
                   cursor: 'pointer',
@@ -338,7 +338,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                 padding: `${tokens.spacing.sm + 2}px ${tokens.spacing.md}px`,
                 cursor: 'pointer',
                 background: i === cursor ? tokens.color.primary : 'transparent',
-                color: i === cursor ? '#FFFFFF' : tokens.color.textPrimary,
+                color: i === cursor ? tokens.color.onPrimary : tokens.color.textPrimary,
                 borderBottom: '1px solid rgba(255,255,255,0.06)',
               }}
             >
@@ -354,7 +354,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                       borderRadius: 999,
                       fontSize: 11,
                       background: 'rgba(167, 139, 250, 0.18)',
-                      color: i === cursor ? '#FFFFFF' : '#A78BFA',
+                      color: i === cursor ? tokens.color.onPrimary : tokens.color.calPurple,
                       border: '1px solid rgba(167, 139, 250, 0.45)',
                     }}
                   >
@@ -370,7 +370,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                       borderRadius: 999,
                       fontSize: 11,
                       background: 'rgba(56, 189, 248, 0.16)',
-                      color: i === cursor ? '#FFFFFF' : '#38BDF8',
+                      color: i === cursor ? tokens.color.onPrimary : tokens.color.cpSky,
                       border: '1px solid rgba(56, 189, 248, 0.45)',
                     }}
                   >
@@ -382,7 +382,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                 <div
                   style={{
                     fontSize: tokens.typography.caption.size,
-                    color: i === cursor ? '#DDE8EC' : tokens.color.textSecondary,
+                    color: i === cursor ? tokens.color.cpLight : tokens.color.textSecondary,
                     marginTop: 2,
                   }}
                 >
@@ -403,7 +403,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
             style={{
               padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
               fontSize: tokens.typography.caption.size,
-              color: '#E8B33D',
+              color: tokens.color.warning,
               borderTop: '1px solid rgba(232, 179, 61, 0.3)',
             }}
           >
@@ -454,7 +454,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
               path:文件夹 · tag:标签 · status:active|trashed|encrypted · type:note|folder|dailynote · date:2026-11|01..30|&gt;2026-10-01<br />
               "引号短语" 整词 · -词 排除（作用于标题+摘要） · 未知运算符自动按普通词并提示
             </div>
-            <button onClick={() => setHelpOpen(false)} style={{ marginTop: 6, background: 'transparent', border: 'none', color: '#37DCF2', cursor: 'pointer' }}>
+            <button onClick={() => setHelpOpen(false)} style={{ marginTop: 6, background: 'transparent', border: 'none', color: tokens.color.primaryBright, cursor: 'pointer' }}>
               关闭帮助
             </button>
           </div>

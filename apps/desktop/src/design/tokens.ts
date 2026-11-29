@@ -32,6 +32,65 @@ export const tokens = {
     danger: "#E85D5D",
     /** 高亮态（选中/焦点） */
     focus: "#37DCF2",
+    /** U-02 二段语义扩展——桌面 TSX 内联 hex 收编（原值直迁,零视觉变更） */
+    /** 品牌紫（快捷键高亮——HOTKEY_VIOLET 消费面） */
+    accentViolet: "#c9a9ff",
+    /** 主色上墨水（按钮文字——ON_PRIMARY_INK/白） */
+    onPrimary: "#FFFFFF",
+    /** 紫上墨水（HOTKEY_INK） */
+    onAccent: "#1a1625",
+    /** 降级灰（占位/禁用态——FALLBACK_GRAY） */
+    fallbackGray: "#8A97A0",
+    /** 信息蓝（链接/任务类标） */
+    infoBlue: "#8ab8ff",
+    /** 日历六色系（CalendarPanel EV_COLORS 事件类标,序=红/蓝/绿/金/紫/青） */
+    calRed: "#E0605A",
+    calBlue: "#5AA9E6",
+    calGreen: "#7BC96F",
+    calGold: "#E6B35A",
+    calPurple: "#A78BFA",
+    calTeal: "#4EC9B0",
+    /** 看板状态系（3fb950 绿/d29922 金/8b949e 灰） */
+    kbDone: "#3fb950",
+    kbDoing: "#d29922",
+    kbIdle: "#8b949e",
+    /** 画布系（节点蓝系/面板深底） */
+    canvasNodeFill: "#2d4a7a",
+    canvasNodeBorder: "#5a8fd0",
+    canvasPanel: "#3a3a4a",
+    /** U-02 二轮扩展——PluginsView/MarketplaceView/GraphPanel 语义亮色对 */
+    /** 语义 danger 深亮对（PluginsView 危险钮——红系软底） */
+    dangerDeep: "#b91c1c",
+    dangerSoftBg: "#fef2f2",
+    dangerSoftBorder: "#fecaca",
+    /** smoke 钮（中性软底） */
+    neutralBorder: "#e5e7eb",
+    neutralMeta: "#6b7280",
+    /** 徽章 danger/info 对（MarketplaceView） */
+    badgeDanger: "#e03131",
+    badgeInfo: "#4c6ef5",
+    badgeText: "#495057",
+    /** U-02 三轮——GraphPanel 图谱亮色系（导图/节点/文字） */
+    graphLink: "#2563eb",
+    graphIdle: "#cbd5e1",
+    graphNodeFill: "#93c5fd",
+    graphRootFill: "#f1f5f9",
+    graphText: "#334155",
+    graphMeta: "#94a3b8",
+    graphPanelBorder: "#e2e8f0",
+    graphPanelBg: "#fafbfc",
+    graphTitle: "#475569",
+    graphSvgBorder: "#eef2f7",
+    /** CollectionView 语义对（导入映射预览红/金） */
+    cvDanger: "#f87171",
+    cvWarn: "#fbbf24",
+    cvSuccess: "#86efac",
+    /** U-02 四轮——Canvas 深色面板系/CommandPalette 亮色/NoteIcon 图标色 */
+    canvasDark: "#1a1a24",
+    canvasGrid: "#888",
+    /** CommandPalette（38BDF8 天蓝/DDE8EC 亮灰——既有语义色外深亮对） */
+    cpSky: "#38BDF8",
+    cpLight: "#DDE8EC",
   },
   spacing: {
     /** 4pt 网格 */

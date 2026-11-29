@@ -1,3 +1,4 @@
+import { tokens } from '../design/tokens';
 /**
  * 桌面安装面 UI（DK-市场卡）：已安装插件管理视图。
  *
@@ -58,14 +59,14 @@ const S = {
     borderBottom: '1px solid #e5e7eb',
   } as const,
   name: { fontSize: 14, fontWeight: 600 } as const,
-  meta: { fontSize: 12, color: '#6b7280' } as const,
+  meta: { fontSize: 12, color: tokens.color.neutralMeta } as const,
   danger: {
     padding: '4px 10px',
     fontSize: 12,
     border: '1px solid #fecaca',
     borderRadius: 6,
-    background: '#fef2f2',
-    color: '#b91c1c',
+    background: tokens.color.dangerSoftBg,
+    color: tokens.color.dangerDeep,
     cursor: 'pointer',
   } as const,
   smoke: {
@@ -223,7 +224,7 @@ export default function PluginsView({ invoke }: PluginsViewProps): React.ReactEl
   return (
     <main style={{ flex: 1, padding: 24, overflow: 'auto' }}>
       <h1 style={{ margin: '0 0 4px', fontSize: 22 }}>已安装插件</h1>
-      <p data-testid="plugins-status" style={{ margin: '0 0 16px', fontSize: 12, color: '#6b7280' }}>
+      <p data-testid="plugins-status" style={{ margin: '0 0 16px', fontSize: 12, color: tokens.color.neutralMeta }}>
         {status}
       </p>
       {plugins.length === 0 ? (
@@ -319,7 +320,7 @@ export default function PluginsView({ invoke }: PluginsViewProps): React.ReactEl
             </button>
           </h2>
           {outputErr !== null && (
-            <p style={{ margin: '0 0 8px', fontSize: 12, color: '#b91c1c' }}>拉取失败：{outputErr}（已降级，不影响插件运行）</p>
+            <p style={{ margin: '0 0 8px', fontSize: 12, color: tokens.color.dangerDeep }}>拉取失败：{outputErr}（已降级，不影响插件运行）</p>
           )}
           {outputLines.length === 0 ? (
             <EmptyState illustration="generic" title="插件暂无输出" hint="print 内容经 64KiB FIFO 缓冲，拉取即消费" />

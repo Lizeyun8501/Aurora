@@ -26,10 +26,10 @@ interface BoardTask {
 }
 
 const COLUMNS: Array<{ key: string; label: string; statuses: string[]; tone: string }> = [
-  { key: 'inbox', label: '待办', statuses: ['inbox'], tone: '#8ab8ff' },
-  { key: 'next', label: '进行', statuses: ['next'], tone: '#3fb950' },
-  { key: 'waiting', label: '等待', statuses: ['waiting', 'scheduled', 'someday'], tone: '#d29922' },
-  { key: 'done', label: '完成', statuses: ['done', 'cancelled'], tone: '#8b949e' },
+  { key: 'inbox', label: '待办', statuses: ['inbox'], tone: tokens.color.infoBlue },
+  { key: 'next', label: '进行', statuses: ['next'], tone: tokens.color.kbDone },
+  { key: 'waiting', label: '等待', statuses: ['waiting', 'scheduled', 'someday'], tone: tokens.color.kbDoing },
+  { key: 'done', label: '完成', statuses: ['done', 'cancelled'], tone: tokens.color.kbIdle },
 ];
 
 export default function KanbanBoard(props: {

@@ -32,8 +32,8 @@ interface Props {
 
 const RATINGS: Array<{ label: string; value: number; color: string }> = [
   { label: '忘记', value: 1, color: '#e5484d' },
-  { label: '困难', value: 2, color: '#d29922' },
-  { label: '良好', value: 3, color: '#3fb950' },
+  { label: '困难', value: 2, color: tokens.color.kbDoing },
+  { label: '良好', value: 3, color: tokens.color.kbDone },
   { label: '轻松', value: 4, color: '#58a6ff' },
 ];
 
@@ -158,7 +158,7 @@ export default function ReviewPanel({ invoke, onClose }: Props) {
                 return (
                   <div style={{ fontWeight: 600, marginBottom: 6 }}>
                     {isBlock && (
-                      <span style={{ color: '#c9a9ff', fontSize: tokens.typography.caption.size, marginRight: 6 }}>
+                      <span style={{ color: tokens.color.accentViolet, fontSize: tokens.typography.caption.size, marginRight: 6 }}>
                         ▸ 块
                       </span>
                     )}

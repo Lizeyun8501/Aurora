@@ -293,7 +293,7 @@ export default function QuickCapture({ invoke, onClose }: Props) {
               borderRadius: tokens.radius.sm,
               background: 'rgba(88,166,255,0.14)',
               border: '1px solid rgba(88,166,255,0.35)',
-              color: '#8ab8ff',
+              color: tokens.color.infoBlue,
               fontSize: 12,
             }}
           >

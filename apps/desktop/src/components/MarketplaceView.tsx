@@ -1,3 +1,4 @@
+import { tokens } from '../design/tokens';
 /**
  * DK-15c：marketplace 徽章视图（插件详情能力面）。
  *
@@ -61,7 +62,7 @@ export default function MarketplaceView({ pluginName, granted, acceptShare }: Ma
                   borderRadius: 999,
                   fontSize: 13,
                   border: '1px solid #868e96',
-                  color: '#495057',
+                  color: tokens.color.badgeText,
                   background: 'rgba(134,142,150,0.08)',
                 }}
               >
@@ -79,7 +80,7 @@ export default function MarketplaceView({ pluginName, granted, acceptShare }: Ma
                   borderRadius: 999,
                   fontSize: 13,
                   border: b.danger ? '1px solid #e03131' : '1px solid #4c6ef5',
-                  color: b.danger ? '#e03131' : '#4c6ef5',
+                  color: b.danger ? tokens.color.badgeDanger : tokens.color.badgeInfo,
                   background: b.danger ? 'rgba(224,49,49,0.08)' : 'rgba(76,110,245,0.08)',
                 }}
               >

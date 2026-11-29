@@ -26,7 +26,7 @@ interface ReviewDayStatDto {
   again_rate: number | null;
 }
 
-const HOT = '#c9a9ff';
+const HOT = tokens.color.accentViolet;
 // R18：again_rate 超过该阈值的柱体染警示色（克制小面积标记）。
 const WARN = '#F58323';
 const WARN_RATE = 0.3;

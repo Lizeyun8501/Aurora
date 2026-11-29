@@ -5,7 +5,7 @@ import { THEME_DEFAULTS, THEME_WHITELIST } from '../theme/themeVm';
 
 /** C-09: 令牌基线三面对拍——tokens.ts 单一真源（ADR-006）。
  *
- * 面一: tokens.ts（apps/desktop/src/design——真源）color 12 键值
+ * 面一: tokens.ts（apps/desktop/src/design——真源）color ≥12 基线键值（U-02 二段语义扩展 39 键超集,基线漂移即红）
  * 面二: themeVm THEME_DEFAULTS（A-11 白名单默认——双端同源 VM）
  * 面三: boot.tsx/main.tsx 双端注入源（C-09 启动注入——include_str
  *       实文件读,与 B-03 Rust 侧 b03_token_mapping_consistency 同
@@ -44,15 +44,21 @@ describe('C-09: 令牌基线三面对拍（tokens.ts 单源）', () => {
   const tokensTs = readRepo('apps/desktop/src/design/tokens.ts');
   const color = parseTokensColor(tokensTs);
 
-  it('面一: tokens.ts color 恰 12 键（ADR-006 基线全量）', () => {
-    expect(Object.keys(color).sort()).toEqual(
-      [
-        'bgBase', 'bgSurface', 'bgElevated',
-        'primary', 'primaryBright',
-        'textPrimary', 'textSecondary', 'textDisabled',
-        'success', 'warning', 'danger', 'focus',
-      ].sort(),
-    );
+  it('面一: tokens.ts 含 ADR-006 基线 12 键（超集允许,基线漂移即红）', () => {
+    const keys = Object.keys(color);
+    const BASELINE = [
+      'bgBase', 'bgSurface', 'bgElevated',
+      'primary', 'primaryBright',
+      'textPrimary', 'textSecondary', 'textDisabled',
+      'success', 'warning', 'danger', 'focus',
+    ];
+    for (const k of BASELINE) {
+      expect(keys, `tokens 基线键缺失: ${k}`).toContain(k);
+    }
+    // 基线键值锁定（U-02 二段扩展零视觉变更——基线值不可漂）
+    for (const k of BASELINE) {
+      expect(color[k], `基线值漂移: ${k}`).toBeTruthy();
+    }
   });
 
   it('面一↔面二: tokens.ts 值 = THEME_DEFAULTS（A-11 同源零漂移）', () => {

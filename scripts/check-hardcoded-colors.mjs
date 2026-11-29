@@ -11,7 +11,10 @@
  *   - 纯数字 #NNN（如 React #310 issue 号）不算颜色——正则要求
  *     十六进制串必须含 a-f 字符
  * 分段门禁：移动端（apps/mobile）使用面已清零=硬线阻断;
- * 桌面 TSX 面存量 548 处按卡分批清偿（阈值 600 只防恶化）,
+ * 桌面 TSX 面存量 470 处按卡分批清偿（U-02 二段已清 78 处: DesktopShell
+ * 四常量/CalendarPanel 六色/Kanban 状态系/GraphPanel 图谱系/Plugins+Marketplace
+ * 语义对/Canvas 深色系/CommandPalette 亮色对——tokens 语义域三轮扩展 39 令牌;
+ * 阈值 500 收紧防恶化,清零后升全量阻断——三段随 U-01 拆分联动）,
  * 清零后升全量阻断。
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -80,17 +83,17 @@ for (const [rel, n] of Object.entries(byFile).sort((a, b) => b[1] - a[1]).slice(
 for (const f of findings.slice(0, 20)) console.log(`   ${f.rel}:${f.line}  ${f.hit}`);
 console.log(`硬编码颜色扫描: ${scanned} 文件 · 违规 ${findings.length} 处（合法定义面: tokens.ts/themeVm.ts/CSS :root 段豁免）`);
 const mobileFindings = findings.filter((f) => f.rel.startsWith('apps/mobile'));
-const DESKTOP_WARN_THRESHOLD = 600;
+const DESKTOP_WARN_THRESHOLD = 500; // U-02 二段收紧: 600→500（470 存量+10 余量）
 if (mobileFindings.length > 0) {
   console.log(`❌ 移动端使用面违规 ${mobileFindings.length} 处（U-02 已清零——此为回归,阻断）`);
   process.exit(1);
 }
 if (findings.length > DESKTOP_WARN_THRESHOLD) {
-  console.log(`❌ 总违规 ${findings.length} > 阈值 ${DESKTOP_WARN_THRESHOLD}（桌面基线 548,只增不减——阻断防恶化）`);
+  console.log(`❌ 总违规 ${findings.length} > 阈值 ${DESKTOP_WARN_THRESHOLD}（桌面基线 470,只增不减——阻断防恶化）`);
   process.exit(1);
 }
 if (findings.length > 0) {
-  console.log(`⚠️  桌面面存量 ${findings.length} 处（≤阈值 600——U-02 第二/三段+U-01 拆分联动清偿中,清零后本门禁升全量阻断）`);
+  console.log(`⚠️  桌面面存量 ${findings.length} 处（≤阈值 500——U-02 三段+U-01 拆分联动清偿中,清零后本门禁升全量阻断）`);
 } else {
   console.log('✅ 零硬编码颜色违规（全量阻断模式）');
 }

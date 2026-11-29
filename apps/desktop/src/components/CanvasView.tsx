@@ -474,7 +474,7 @@ export default function CanvasView(): React.ReactElement {
       })
       .join('\n');
     const rects = d.nodes
-      .map((n) => `<g><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="${n.kind === 'note' ? '#2d4a7a' : '#3a3a4a'}" stroke="#5a8fd0"/><text x="${n.x + 12}" y="${n.y + 28}" fill="#fff" font-size="14" font-family="sans-serif">${esc(n.title)}</text></g>`)
+      .map((n) => `<g><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="${n.kind === 'note' ? tokens.color.canvasNodeFill : tokens.color.canvasPanel}" stroke="#5a8fd0"/><text x="${n.x + 12}" y="${n.y + 28}" fill="#fff" font-size="14" font-family="sans-serif">${esc(n.title)}</text></g>`)
       .join('\n');
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${maxX}" height="${maxY}" viewBox="0 0 ${maxX} ${maxY}"><rect width="100%" height="100%" fill="#1a1a24"/>\n${edges}\n${rects}\n</svg>`;
     downloadBlob(svg, 'image/svg+xml', 'canvas.svg');
@@ -493,10 +493,10 @@ export default function CanvasView(): React.ReactElement {
     off.height = h;
     const ctx = off.getContext('2d');
     if (!ctx) return;
-    ctx.fillStyle = '#1a1a24';
+    ctx.fillStyle = tokens.color.canvasDark;
     ctx.fillRect(0, 0, w, h);
     const byId = new Map(d.nodes.map((n) => [n.id, n]));
-    ctx.strokeStyle = '#888';
+    ctx.strokeStyle = tokens.color.canvasGrid;
     for (const e of d.edges) {
       const a = byId.get(e.from);
       const b = byId.get(e.to);
@@ -507,15 +507,15 @@ export default function CanvasView(): React.ReactElement {
       ctx.stroke();
     }
     for (const n of d.nodes) {
-      ctx.fillStyle = n.kind === 'note' ? '#2d4a7a' : '#3a3a4a';
-      ctx.strokeStyle = '#5a8fd0';
+      ctx.fillStyle = n.kind === 'note' ? tokens.color.canvasNodeFill : tokens.color.canvasPanel;
+      ctx.strokeStyle = tokens.color.canvasNodeBorder;
       const x = n.x - minX;
       const y = n.y - minY;
       ctx.beginPath();
       ctx.roundRect(x, y, n.w, n.h, 10);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = tokens.color.onPrimary;
       ctx.font = '14px sans-serif';
       ctx.fillText(n.title, x + 12, y + 28);
     }

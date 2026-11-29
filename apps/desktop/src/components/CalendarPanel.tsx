@@ -26,7 +26,7 @@ type InvokeFn = (cmd: string, args?: Record<string, unknown>) => Promise<unknown
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const dateKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const EV_COLORS = ['#E0605A', '#5AA9E6', '#7BC96F', '#E6B35A', '#A78BFA', '#4EC9B0'];
+const EV_COLORS = [tokens.color.calRed, tokens.color.calBlue, tokens.color.calGreen, tokens.color.calGold, tokens.color.calPurple, tokens.color.calTeal];
 
 export default function CalendarPanel(props: {
   invoke: InvokeFn | null;

@@ -179,10 +179,10 @@ function formatBytes(n: number): string {
 
 // ADR-006（B-03）: 令牌纪律——专属扩展色常量化（非 tokens 12 键的语义域;
 // 禁新增裸 hex——ADR §5）
-const HOTKEY_VIOLET = '#c9a9ff';
-const FALLBACK_GRAY = '#8A97A0';
-const ON_PRIMARY_INK = '#FFFFFF';
-const HOTKEY_INK = '#1a1625';
+const HOTKEY_VIOLET = tokens.color.accentViolet;
+const FALLBACK_GRAY = tokens.color.fallbackGray;
+const ON_PRIMARY_INK = tokens.color.onPrimary;
+const HOTKEY_INK = tokens.color.onAccent;
 
 export type MainView =
   | 'notes'
@@ -1139,7 +1139,7 @@ function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null; onOpen
             style={{
               border: '1px solid rgba(138,184,255,0.35)',
               background: 'rgba(88,166,255,0.10)',
-              color: '#8ab8ff',
+              color: tokens.color.infoBlue,
               borderRadius: tokens.radius.sm,
               fontSize: tokens.typography.caption.size,
               padding: '1px 7px',
@@ -1220,7 +1220,7 @@ function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null; onOpen
               style={{
                 border: '1px solid rgba(138,184,255,0.45)',
                 background: 'rgba(88,166,255,0.14)',
-                color: '#8ab8ff',
+                color: tokens.color.infoBlue,
                 borderRadius: tokens.radius.sm,
                 padding: '5px 14px',
                 cursor: 'pointer',
