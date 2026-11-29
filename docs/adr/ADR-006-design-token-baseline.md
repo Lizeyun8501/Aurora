@@ -66,6 +66,28 @@ Rust DesignTokens（插件投影，字段名对齐、值自由）。
 | spacing.* | `--space-xs/sm/md/lg/xl` | 4/8/16/24/32 |
 | radius.* | `--radius-sm/md/lg` | 4/8/12 |
 
+#### 3.1.1 V26.1 扩展域（U-03 修订 2026-11-30——U-02 二段语义收编登记）
+
+> 背线 12 键之上,桌面 TSX 消费面 hex 收编产生**语义扩展域 42 键**（原值
+> 直迁零视觉变更）。扩展域为**登记制**：新增须同步本表+`system_settings.rs`
+> `V261_REGISTERED_TOTAL`（54）常量——b03 单测锁总量防无序膨胀。
+
+| 域 | 键（tokens.ts） | 消费面（原散点） |
+|---|---|---|
+| 品牌与墨水 | accentViolet/onPrimary/onAccent/fallbackGray | DesktopShell 快捷键四常量 |
+| 信息色 | infoBlue | 任务类标/链接 |
+| 日历六色 | calRed/calBlue/calGreen/calGold/calPurple/calTeal | CalendarPanel EV_COLORS |
+| 看板状态 | kbDone/kbDoing/kbIdle | KanbanBoard 列色 |
+| 画布 | canvasNodeFill/canvasNodeBorder/canvasPanel/canvasDark/canvasGrid | CanvasView 节点/面板 |
+| 图谱十色 | graphLink/graphIdle/graphNodeFill/graphRootFill/graphText/graphMeta/graphPanelBorder/graphPanelBg/graphTitle/graphSvgBorder | GraphPanel |
+| 语义对 | cvDanger/cvWarn/cvSuccess | CollectionView 导入预览 |
+| 徽章 | badgeDanger/badgeInfo/badgeText | MarketplaceView |
+| 软底钮 | dangerDeep/dangerSoftBg/dangerSoftBorder/neutralBorder/neutralMeta | PluginsView |
+| 亮色对 | cpSky/cpLight | CommandPalette |
+
+清理基线刷新（U-02 二段时点）：桌面存量 548→**470**（清偿 78 处）;
+门禁阈值 600→**500**（check-hardcoded-colors.mjs）。清零后升全量阻断。
+
 ### 3.2 tokens.ts color 键 → Rust DesignTokens 字段（插件投影）
 
 | Rust 字段 | tokens.ts 键（语义映射） | 说明 |

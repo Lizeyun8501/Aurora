@@ -1266,13 +1266,20 @@ mod tests {
             }
         }
         let expected: std::collections::BTreeSet<&str> = TS_COLOR_KEYS.iter().copied().collect();
+        // U-03/V26.1: ADR-006 修订——基线 12 键锁定（核心语义面,缺失/漂移
+        // 即红）+ 扩展域超集允许（U-02 二段语义域 39 键——消费面收编登记）。
+        // 总量登记防无序膨胀: 超过 V26.1 登记数须先改本常量+ADR 同步。
+        const V261_REGISTERED_TOTAL: usize = 54;
+        for k in expected.iter() {
+            assert!(
+                parsed.contains(*k),
+                "ADR-006 基线键缺失: {k}（真源漂移——ADR/代码两方同改）"
+            );
+        }
         assert_eq!(
-            parsed,
-            expected
-                .iter()
-                .map(|s| s.to_string())
-                .collect::<std::collections::BTreeSet<_>>(),
-            "tokens.ts color 键集合与 ADR-006 映射表漂移——两方须同步修订（ADR/代码同改）"
+            parsed.len(),
+            V261_REGISTERED_TOTAL,
+            "tokens.ts color 键总量与 ADR-006 §3.1 V26.1 登记数不符——             新增令牌须同步 ADR 登记表+本常量（防无序膨胀）"
         );
         // Rust 投影字段（ADR §3.2）——结构字段名编译期存在性由下断言锁
         let d = DesignTokens::dark();

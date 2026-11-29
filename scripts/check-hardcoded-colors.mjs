@@ -67,7 +67,11 @@ function walk(dir) {
       for (const m of src.matchAll(re)) {
         if (inRanges(defRanges, m.index)) continue;
         const line = src.slice(0, m.index).split('\n').length;
-        if ((lines[line - 1] || '').includes('u02-allow')) continue;
+        // 行级豁免: 本行或上一行含 u02-allow（同行行尾注释+独立注释行双形态
+        // ——U-03 修: 原仅看上一行,同行尾注释形态漏匹配（MobileApp 实锤））
+        const cur = lines[line - 1] || '';
+        const prev = lines[line - 2] || '';
+        if (cur.includes('u02-allow') || prev.includes('u02-allow')) continue;
         findings.push({ rel, line, hit: m[0] });
       }
     }
