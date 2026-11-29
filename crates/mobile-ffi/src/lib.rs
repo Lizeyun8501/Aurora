@@ -209,6 +209,9 @@ pub struct UniffiAppCore {
     /// F-11: 插件市场（aurora-plugin Marketplace——只读列表/详情桥;
     /// 构造期空注册表,宿主经 register_local/publish 注入条目）。
     pub marketplace: std::sync::Arc<aurora_plugin::marketplace::Marketplace>,
+    /// F-01: 发布防护域（ShareCommands——四重防护;内存装配起步,
+    /// workspace 源/状态存储后续接 KV 持久化另段）。
+    pub share: std::sync::Arc<aurora_core::l3_domain::share_commands::ShareCommands>,
     /// DK-49：已挂接的 P2P 引擎（drain 补发通道 — MainActivity 生命周期
     /// 显式注入 attach/detach；不建全局态，照移动端装配模式）。
     #[cfg(feature = "p2p-sync")]
@@ -278,6 +281,8 @@ impl UniffiAppCore {
                     // F-11: 市场实例（Ed25519 provider 由 security 侧注入——
                     // 构造期即建,空 listings;宿主 publish 后列表面生效）
                     marketplace: Self::build_marketplace(),
+                    // F-01: 防护域（内存装配——KV workspace 持久化随协作 v2 后续段）
+                    share: Self::build_share(),
                     #[cfg(feature = "p2p-sync")]
                     sync_engine: Mutex::new(None),
                 }))
@@ -310,6 +315,8 @@ impl UniffiAppCore {
                     attachments: None,
                     // F-11: 降级模式市场仍可用（纯内存注册表不依赖 core）
                     marketplace: Self::build_marketplace(),
+                    // F-01: 降级模式防护域仍可用（纯内存——默认 deny 全拒）
+                    share: Self::build_share(),
                     #[cfg(feature = "p2p-sync")]
                     sync_engine: Mutex::new(None),
                 }))
@@ -323,6 +330,35 @@ impl UniffiAppCore {
         let crypto: std::sync::Arc<aurora_security::SecurityCryptoProvider> =
             std::sync::Arc::new(aurora_security::SecurityCryptoProvider::new());
         std::sync::Arc::new(aurora_plugin::marketplace::Marketplace::new(crypto))
+    }
+
+    /// F-01: 防护域装配（内存默认 deny——所有 workspace 查询回 private 段
+    /// 即全拒;KV 源接线后按真实段放行——fail-closed 起步语义）。
+    fn build_share() -> std::sync::Arc<aurora_core::l3_domain::share_commands::ShareCommands> {
+        use aurora_core::l3_domain::share_commands::{
+            PublishStateStore, PublishWorkspaceSource, ShareCommands,
+        };
+        /// 全 private 源（KV 接线前缺省——can_publish/intent 全拒）。
+        struct DenyAllWs;
+        impl PublishWorkspaceSource for DenyAllWs {
+            fn workspace_of(&self, _note_id: &str) -> Option<String> {
+                Some("private".into()) // fail-closed: 未知即 private
+            }
+        }
+        /// 内存状态存储（PublishState——顶栏标识源;KV 持久化后续段）。
+        struct MemState(std::sync::Mutex<std::collections::HashMap<String, aurora_core::l3_domain::share_commands::PublishState>>);
+        impl PublishStateStore for MemState {
+            fn get_publish_state(&self, note_id: &str) -> Option<aurora_core::l3_domain::share_commands::PublishState> {
+                self.0.lock().unwrap().get(note_id).copied()
+            }
+            fn set_publish_state(&self, note_id: &str, state: aurora_core::l3_domain::share_commands::PublishState) {
+                self.0.lock().unwrap().insert(note_id.into(), state);
+            }
+        }
+        std::sync::Arc::new(ShareCommands::new(
+            Box::new(DenyAllWs),
+            Box::new(MemState(std::sync::Mutex::new(std::collections::HashMap::new()))),
+        ))
     }
 
     /// 创建（或从 KVStore 恢复）笔记的 NoteDoc 并放入缓存。
@@ -1698,6 +1734,37 @@ impl UniffiAppCore {
         }
     }
 
+    /// F-01: 发布防护四命令（JSON 面——两段式 token 由 TS 侧持对象;
+    /// 错误 {error: …} 显式返回非静默——防护域 fail-loud）。
+    pub fn publish_intent_json(self: &Arc<Self>, note_id: &str) -> String {
+        match self.share.intent(note_id) {
+            Ok(tok) => serde_json::to_string(&tok).unwrap_or_default(),
+            Err(e) => serde_json::json!({ "error": e.to_string() }).to_string(),
+        }
+    }
+
+    pub fn publish_commit_json(self: &Arc<Self>, token_json: &str) -> String {
+        let token: Result<aurora_core::l3_domain::share_commands::PublishIntentToken, _> =
+            serde_json::from_str(token_json);
+        match token {
+            Ok(t) => match self.share.publish(&t) {
+                Ok(()) => serde_json::json!({ "ok": true }).to_string(),
+                Err(e) => serde_json::json!({ "error": e.to_string() }).to_string(),
+            },
+            Err(e) => serde_json::json!({ "error": format!("token 解析失败: {e}") }).to_string(),
+        }
+    }
+
+    pub fn publish_state_json(self: &Arc<Self>, note_id: &str) -> String {
+        let published = self.share.publish_state(note_id)
+            == aurora_core::l3_domain::share_commands::PublishState::Published;
+        serde_json::json!({ "published": published }).to_string()
+    }
+
+    pub fn publish_unpublish(self: &Arc<Self>, note_id: &str) {
+        self.share.unpublish(note_id);
+    }
+
     /// F-11: 插件市场列表 JSON（只读面——PluginListing 数组 serde snake_case;
     /// 市场域在 aurora-plugin Marketplace,宿主装配处注入。本 FFI 面为静态注册表
     /// 模式: 宿主 publish 进来的 listings 经此吐出。空装配返 []（非静默——
@@ -2766,6 +2833,74 @@ pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeCalendarVm(
     let core = unsafe { core_from_handle(handle) };
     let json = core.calendar_vm_json();
     dk49_json_to_jstring(&mut env, &serde_json::Value::String(json))
+}
+
+// F-01: 发布防护四 JNI 导出（intent/commit/state/unpublish）。
+#[no_mangle]
+pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativePublishIntent(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+    note_id: jstring,
+) -> jstring {
+    let nid: String = unsafe {
+        env.get_string(&JString::from_raw(note_id))
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    };
+    let core = unsafe { core_from_handle(handle) };
+    let json = core.publish_intent_json(&nid);
+    dk49_json_to_jstring(&mut env, &serde_json::Value::String(json))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativePublishCommit(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+    token_json: jstring,
+) -> jstring {
+    let tj: String = unsafe {
+        env.get_string(&JString::from_raw(token_json))
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    };
+    let core = unsafe { core_from_handle(handle) };
+    let json = core.publish_commit_json(&tj);
+    dk49_json_to_jstring(&mut env, &serde_json::Value::String(json))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativePublishState(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+    note_id: jstring,
+) -> jstring {
+    let nid: String = unsafe {
+        env.get_string(&JString::from_raw(note_id))
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    };
+    let core = unsafe { core_from_handle(handle) };
+    let json = core.publish_state_json(&nid);
+    dk49_json_to_jstring(&mut env, &serde_json::Value::String(json))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativePublishUnpublish(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+    note_id: jstring,
+) {
+    let nid: String = unsafe {
+        env.get_string(&JString::from_raw(note_id))
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    };
+    let core = unsafe { core_from_handle(handle) };
+    core.publish_unpublish(&nid);
 }
 
 // F-11: 插件市场列表/详情 JNI 导出（只读桥——list/get 两面）。
@@ -4334,6 +4469,21 @@ mod tests {
         let one = core.marketplace_get_json("demo-plugin");
         assert!(one.contains("demo-plugin"));
         assert_eq!(core.marketplace_get_json("no-such"), "");
+    }
+
+
+    /// F-01: 发布防护 FFI 面——DenyAllWs 缺省全拒（private 禁出+fail-closed）。
+    #[test]
+    fn f01_publish_guard_denyall_by_default() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = UniffiAppCore::new(dir.path().to_str().unwrap().to_string()).unwrap();
+        // 防护 3: 未知 workspace（DenyAllWs）→ intent 拒,error 显式可见
+        let r = core.publish_intent_json("n-any");
+        assert!(r.contains("error"), "deny-all 必须显式 error: {r}");
+        assert!(r.contains("private"), "错误语义含 private 禁出: {r}");
+        // 防护 1: state 默认未发布
+        let st = core.publish_state_json("n-any");
+        assert!(st.contains("false"), "默认未发布: {st}");
     }
 
     /// F-03: 任务依赖 FFI 三方法（写边→读边→环拒→移除→幂等）。

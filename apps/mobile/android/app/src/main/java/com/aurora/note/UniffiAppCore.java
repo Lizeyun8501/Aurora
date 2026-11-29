@@ -435,6 +435,23 @@ public class UniffiAppCore {
         return nativeMarketplaceGet(handle, id);
     }
 
+    /** F-01: 发布防护四方法（JSON 面——显式 error 非静默）。 */
+    public String publishIntentJson(String noteId) {
+        return nativePublishIntent(handle, noteId);
+    }
+
+    public String publishCommitJson(String tokenJson) {
+        return nativePublishCommit(handle, tokenJson);
+    }
+
+    public String publishStateJson(String noteId) {
+        return nativePublishState(handle, noteId);
+    }
+
+    public void publishUnpublish(String noteId) {
+        nativePublishUnpublish(handle, noteId);
+    }
+
     /** A-08: 任务改期（TaskRescheduled 事件;newDue 空串=清除截止）。 */
     public boolean taskReschedule(String taskId, String newDue) {
         return nativeTaskReschedule(handle, taskId, newDue);
@@ -509,6 +526,14 @@ public class UniffiAppCore {
     private static native String nativeMarketplaceList(long handle);
 
     private static native String nativeMarketplaceGet(long handle, String id);
+
+    private static native String nativePublishIntent(long handle, String noteId);
+
+    private static native String nativePublishCommit(long handle, String tokenJson);
+
+    private static native String nativePublishState(long handle, String noteId);
+
+    private static native void nativePublishUnpublish(long handle, String noteId);
     private static native String nativeReadAttachmentBase64(long handle, String attachmentId, long rangeStart, long rangeLen); // C-13
     private static native boolean nativeTaskReschedule(long handle, String taskId, String newDue);
     // F-03: 任务依赖三方法（错误消息走返回串——"ok"=成功）

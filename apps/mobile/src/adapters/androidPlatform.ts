@@ -81,6 +81,12 @@ interface AndroidBridge {
    *  aurora.plugins 条目同契约 snake 形——E2E 可造数）。列表/详情两面。 */
   marketplaceList?(): string;
   marketplaceGet?(id: string): string;
+  /** F-01: 发布防护四命令（真桥=ShareCommands 两段式;mock=内存 map——
+   *  E2E 可全链。intent→token 对象;commit(token)→ok/error;state/unpublish）。 */
+  publishIntent?(noteId: string): string;
+  publishCommit?(tokenJson: string): string;
+  publishState?(noteId: string): string;
+  publishUnpublish?(noteId: string): void;
   /** C-13: 附件 base64 通道（失败/未装配返空串——JSON DTO 契约同桌面）。 */
   readAttachmentBase64?(attachmentId: string, rangeStart: number, rangeLen: number): string;
   // A-09: 高级搜索（5 运算符+徽章面——与桌面 cmd_search_advanced 同源）
@@ -799,6 +805,34 @@ export const platform = {
     } catch {
       return '';
     }
+  },
+
+  // ===== F-01: 发布防护（真桥优先;mock=内存 map 两段式同契约）=====
+  _pubState: {} as Record<string, boolean>,
+  _pubTokens: {} as Record<string, { note_id: string; issued_at_ms: number; nonce: string } | null>,
+
+  publishIntent(noteId: string): string {
+    const b = bridge();
+    if (b?.publishIntent) return b.publishIntent(noteId);
+    // mock: 默认 deny-all（private 禁出——fail-closed 同真桥 DenyAllWs）
+    return JSON.stringify({ error: 'private 工作区笔记禁止公开发布（加密区禁出——防护 3）' });
+  },
+
+  publishCommit(tokenJson: string): string {
+    const b = bridge();
+    if (b?.publishCommit) return b.publishCommit(tokenJson);
+    return JSON.stringify({ error: '防护域未装配（mock deny-all）' });
+  },
+
+  publishState(noteId: string): string {
+    const b = bridge();
+    if (b?.publishState) return b.publishState(noteId);
+    return JSON.stringify({ published: false });
+  },
+
+  publishUnpublish(noteId: string): void {
+    const b = bridge();
+    if (b?.publishUnpublish) b.publishUnpublish(noteId);
   },
 
   // ===== F-03: 任务依赖（真桥优先;mock 走 localStorage deps 形——E2E 可全链）=====

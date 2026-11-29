@@ -524,6 +524,43 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** F-01: 发布防护四命令（两段式 token+状态——fail-loud 显式 error）。 */
+        @JavascriptInterface
+        public String publishIntent(String noteId) {
+            try {
+                return core != null ? core.publishIntentJson(noteId) : "{\"error\":\"core 未装配\"}";
+            } catch (Exception e) {
+                return "{\"error\":\"" + e.getMessage() + "\"}";
+            }
+        }
+
+        @JavascriptInterface
+        public String publishCommit(String tokenJson) {
+            try {
+                return core != null ? core.publishCommitJson(tokenJson) : "{\"error\":\"core 未装配\"}";
+            } catch (Exception e) {
+                return "{\"error\":\"" + e.getMessage() + "\"}";
+            }
+        }
+
+        @JavascriptInterface
+        public String publishState(String noteId) {
+            try {
+                return core != null ? core.publishStateJson(noteId) : "{\"published\":false}";
+            } catch (Exception e) {
+                return "{\"published\":false}";
+            }
+        }
+
+        @JavascriptInterface
+        public void publishUnpublish(String noteId) {
+            try {
+                if (core != null) core.publishUnpublish(noteId);
+            } catch (Exception e) {
+                // void 面: 失败静默（状态查询面会显示真实态）
+            }
+        }
+
         /**
          * C-13: 附件 base64 通道（WebView 无法 fetch file://——桥传 JSON DTO）。
          * rangeStart/len &lt;=0 = 全量;失败/未装配返空串（logcat warn 非静默）。

@@ -25,6 +25,32 @@ export function NoteEditor({ noteId, title, isFav, onToggleFav, onClose, onDelet
   showToast: (t: string | ToastAction) => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  /* F-01: 发布防护（四重——醒目非默认+二次确认+顶栏红条;private 禁出
+   * 由 Rust 域硬拒,UI 侧 error 显式可见）。 */
+  const [pubConfirm, setPubConfirm] = useState<string | null>(null);
+  const [pubErr, setPubErr] = useState('');
+  const [pubPublished, setPubPublished] = useState(false);
+  useEffect(() => {
+    try {
+      const r = JSON.parse(platform.publishState(noteId)) as { published?: boolean };
+      setPubPublished(!!r.published);
+    } catch { /* fail-closed: 查询失败=未发布 */ }
+  }, [noteId]);
+  const onPublishIntent = () => {
+    setPubErr('');
+    const r = platform.publishIntent(noteId);
+    const v = JSON.parse(r) as { error?: string };
+    if (v.error) { setPubErr(v.error); return; }
+    setPubConfirm(r);
+    setMenuOpen(false);
+  };
+  const onPublishCommit = () => {
+    if (!pubConfirm) return;
+    const v = JSON.parse(platform.publishCommit(pubConfirm)) as { ok?: boolean; error?: string };
+    if (v.error) { setPubErr(v.error); setPubConfirm(null); return; }
+    setPubConfirm(null);
+    setPubPublished(true);
+  };
   const [syncOpen, setSyncOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
@@ -206,6 +232,18 @@ export function NoteEditor({ noteId, title, isFav, onToggleFav, onClose, onDelet
             <button className="menu-item" onClick={() => { setMenuOpen(false); doExport('txt'); }}>
               {I.sync} 导出 TXT
             </button>
+            <button
+              className="menu-item"
+              style={{ color: 'var(--danger)', fontWeight: 600 }}
+              onClick={onPublishIntent}
+            >
+              {I.wifi} {pubPublished ? '已公开发布（管理）' : '公开发布…'}
+            </button>
+            {pubPublished && (
+              <button className="menu-item" onClick={() => { platform.publishUnpublish(noteId); setPubPublished(false); setMenuOpen(false); }}>
+                {I.x} 撤销发布
+              </button>
+            )}
             <button className="menu-item" onClick={() => { setSnapOpen(!snapOpen); setMenuOpen(false); }}>
               {I.note} 版本历史（时间机器）
             </button>
@@ -259,6 +297,32 @@ export function NoteEditor({ noteId, title, isFav, onToggleFav, onClose, onDelet
         />
       </React.Suspense>
 
+      {/* F-01 防护 4: 已发布顶栏常驻红条（Published 状态源） */}
+      {pubPublished && (
+        <div className="pub-banner" role="status">
+          <span>此笔记已公开发布——内容对公网可见</span>
+          <button onClick={() => { platform.publishUnpublish(noteId); setPubPublished(false); }}>撤销</button>
+        </div>
+      )}
+      {/* F-01 防护 2: 二次确认弹窗（红底醒目） */}
+      {pubConfirm && (
+        <>
+          <div className="sheet-mask" onClick={() => setPubConfirm(null)} />
+          <div className="pub-confirm" role="alertdialog" aria-label="确认公开发布">
+            <p style={{ margin: 0, fontWeight: 700 }}>确认公开发布？</p>
+            <p style={{ margin: '8px 0 0', fontSize: 13 }}>
+              发布后<b>任何人可通过链接查看此笔记</b>（加密内容将以明文对公网可见）。此操作可撤销,但已被他人复制的内容无法收回。
+            </p>
+            <div style={{ display: 'flex', gap: 8, marginTop: 16, justifyContent: 'flex-end' }}>
+              <button className="btn" onClick={() => setPubConfirm(null)}>取消</button>
+              <button className="btn pub-confirm-yes" onClick={onPublishCommit}>确认发布</button>
+            </div>
+          </div>
+        </>
+      )}
+      {pubErr && (
+        <div className="pub-error" role="alert">{pubErr}</div>
+      )}
       {/* C-13: 附件条（正文 attachment:// 引用——与桌面 AttachmentStrip 同模式
           移动简化: 无 shell 导出/系统打开,预览主链走 platform.readAttachment 桥） */}
       <MobileAttachmentStrip

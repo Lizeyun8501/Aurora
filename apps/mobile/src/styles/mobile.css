@@ -2147,3 +2147,24 @@ button:focus, button:focus-visible { outline: none; } /* E28c: focus 残影清�
   background: var(--bg-secondary); color: var(--text-tertiary); font-size: 12px; }
 .page-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .page-title { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+
+/* ===== F-01: 发布防护四重（红条/确认弹窗/错误条——语义令牌） ===== */
+.pub-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px; margin-bottom: 8px; border-radius: 8px;
+  background: var(--danger); color: #fff; font-size: 13px; font-weight: 600;
+}
+.pub-banner button { border: none; background: rgba(255,255,255,0.2); color: #fff;
+  padding: 4px 10px; border-radius: 6px; font-size: 12px; }
+.pub-confirm {
+  position: fixed; inset: 0; margin: auto; width: min(320px, 86vw); height: fit-content;
+  background: var(--bg-elevated); border: 1px solid var(--danger); border-radius: 12px;
+  padding: 20px; z-index: 60; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.pub-confirm-yes { background: var(--danger); color: #fff; border: none;
+  padding: 8px 16px; border-radius: 8px; font-weight: 700; }
+.pub-error {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px;
+  background: var(--danger); color: #fff; padding: 8px 14px; border-radius: 8px;
+  font-size: 12px; z-index: 61; max-width: 86vw;
+}
