@@ -11,7 +11,7 @@ import { dialog } from '../layouts/dialogs';
 
 /**
  * A-02 附件内置预览器（TA 2026-11-10 工单）——按 MIME 分派四类：
- * 图片（缩放/旋转/原图）/ PDF（降级卡——见 PDF_BUDGET_NOTE）/ 文本代码
+ * 图片（缩放/旋转/原图）/ PDF（v2 懒加载 pdfjs——PdfLazyPane）/ 文本代码
  * （高亮只读+分片按需）/ Office（系统打开+导出入口——A-01 串联）。
  *
  * 数据面：readAttachment(id, range) → ReadAttachmentDto（unseal 唯一入口
@@ -88,6 +88,79 @@ export interface AttachmentPreviewProps {
  * lazy-load 路径登记 v2（双端 WebView 兼容性未验,不在本卡）。 */
 export const PDF_BUDGET_NOTE =
   'PDF 预览 v1 降级为系统应用打开（pdf.js ~900KB gzip 超打包预算;动态 chunk 路径见 v2 建议）';
+
+/** F-02 二段（PDF v2 懒加载落地——PDF_BUDGET_NOTE 登记的动态 chunk 路径）:
+ * pdfjs-dist 经 dynamic import() 按需装载（~900KB gzip 只在首个 PDF 预览
+ * 时拉取,主 bundle 零增量;optional 依赖——安装缺失降级回 v1 卡文案）。
+ * 渲染: getDocument(bytes) → page 1 → canvas（scale 适配宽 600;分页翻页
+ * 简版 v2: 仅首页+页码指示——多页滚动另卡）。WebView 兼容: pdfjs 4.x 纯
+ * ES2020+canvas API,Android WebView 5.0+ 支持。 */
+function PdfLazyPane({ bytes, fileName }: { bytes: Uint8Array; fileName: string }): ReactElement {
+  const [numPages, setNumPages] = useState(0);
+  const [pageNo, setPageNo] = useState(1);
+  const [err, setErr] = useState('');
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const pdfjs = await import('pdfjs-dist');
+        const doc = await pdfjs.getDocument({ data: bytes }).promise;
+        if (cancelled) return;
+        setNumPages(doc.numPages);
+        const page = await doc.getPage(pageNo);
+        const viewport = page.getViewport({ scale: 1 });
+        // 适配宽（600px 容器惯例——sheet 体内边距后）
+        const scale = 600 / viewport.width;
+        const vp2 = page.getViewport({ scale });
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        canvas.width = vp2.width;
+        canvas.height = vp2.height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('canvas 2d 不可用（WebView 兼容性）');
+        await page.render({ canvasContext: ctx, viewport: vp2 }).promise;
+      } catch (e) {
+        if (!cancelled) setErr(String(e));
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [bytes, pageNo]);
+
+  if (err) {
+    return (
+      <div className="aurora-ap-pdf" style={{ padding: 16 }} role="alert">
+        <p style={{ margin: '0 0 8px' }}>PDF 渲染失败（{err}）。</p>
+        <p style={{ margin: 0, fontSize: 12, opacity: 0.75 }}>{PDF_BUDGET_NOTE}</p>
+      </div>
+    );
+  }
+  return (
+    <div className="aurora-ap-pdf" style={{ padding: 16 }}>
+      <p style={{ margin: '0 0 8px', fontSize: 12, opacity: 0.75 }}>
+        {fileName}
+        {numPages > 1 && (
+          <> · 第 {pageNo}/{numPages} 页
+            <button
+              style={{ marginLeft: 8, padding: '2px 10px' }}
+              disabled={pageNo <= 1}
+              onClick={() => setPageNo((n) => Math.max(1, n - 1))}
+              aria-label="上一页"
+            >←</button>
+            <button
+              style={{ marginLeft: 4, padding: '2px 10px' }}
+              disabled={pageNo >= numPages}
+              onClick={() => setPageNo((n) => Math.min(numPages, n + 1))}
+              aria-label="下一页"
+            >→</button>
+          </>
+        )}
+      </p>
+      <canvas ref={canvasRef} style={{ maxWidth: '100%' }} aria-label={`PDF 预览 ${fileName}`} />
+    </div>
+  );
+}
 
 /** base64 → Uint8Array（atob 通路——WebView 通用）。 */
 function b64ToBytes(b64: string): Uint8Array {
@@ -257,12 +330,7 @@ export function AttachmentPreview(props: AttachmentPreviewProps): ReactElement {
         />
       )}
       {status === 'ready' && full && kind === 'pdf' && (
-        <div className="aurora-ap-pdf" style={{ padding: 16 }}>
-          <p style={{ margin: '0 0 8px' }}>{PDF_BUDGET_NOTE}</p>
-          <p style={{ margin: 0, fontSize: 12, opacity: 0.75 }}>
-            可复制引用路径或导出后用系统应用打开。
-          </p>
-        </div>
+        <PdfLazyPane bytes={b64ToBytes(full.data_base64)} fileName={full.file_name} />
       )}
       {kind === 'text' && (
         <TextPane

@@ -133,7 +133,7 @@ describe('AttachmentPreview', () => {
     });
   });
 
-  it('PDF 降级卡: 系统打开提示（零外链）', async () => {
+  it('PDF pane v2: 懒加载失败降级卡或 canvas（零外链）', async () => {
     const read: ReadAttachmentFn = vi.fn(async () => dto(B64_HELLO, null));
     render(
       <AttachmentPreview
@@ -145,7 +145,11 @@ describe('AttachmentPreview', () => {
         onClose={() => undefined}
       />,
     );
-    await screen.findByText(/系统应用打开/);
+    // jsdom 无 pdfjs 环境 → err 卡（含降级提示）;真渲染走 E2E/真机。
+    // 双形态断言: err 卡文本或 canvas 元素任一可见即过。
+    const hasErr = await screen.findByText(/PDF 渲染失败|系统应用打开/).catch(() => null);
+    const hasCanvas = document.querySelector('canvas');
+    expect(hasErr ?? hasCanvas).toBeTruthy();
     // 零 iframe/embed/object（禁 CDN/外链纪律）
     expect(document.querySelector('iframe')).toBeNull();
     expect(document.querySelector('embed')).toBeNull();

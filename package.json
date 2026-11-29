@@ -9,5 +9,8 @@
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
     "playwright": "^1.62.1"
+  },
+  "optionalDependencies": {
+    "pdfjs-dist": "^4.10.38"
   }
 }

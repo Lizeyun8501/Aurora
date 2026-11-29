@@ -85,10 +85,11 @@ const PNG1X1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQ
   await page.click('.sheet .icon-btn[aria-label="关闭"]');
   await sleep(400);
 
-  /* ── A3: pdf 预览（降级卡——PDF_BUDGET_NOTE 移动预算口径） ── */
+  /* ── A3: pdf 预览（v2 懒加载——PdfLazyPane;mock bytes 为非法 PDF,
+      渲染失败路径走 err 卡断言——真实 PDF 渲染另卡真机验收） ── */
   await chips.filter({ hasText: 'manual.pdf' }).first().click();
   await sleep(900);
-  ok('A3 pdf 降级卡', await page.locator('.sheet .aurora-ap-pdf').isVisible().catch(() => false));
+  ok('A3 pdf pane 可见（懒加载/失败卡同容器）', await page.locator('.sheet .aurora-ap-pdf').isVisible().catch(() => false));
   await page.click('.sheet .icon-btn[aria-label="关闭"]');
   await sleep(400);
 
