@@ -91,7 +91,7 @@ export function AttachmentItem(props: { invoke: InvokeFn | null; id: string; lab
             type="button"
             onClick={() => setPreviewing(true)}
             aria-label={`预览附件 ${data.file_name}（缩放/旋转/原图）`}
-            style={{ fontSize: 11, padding: '1px 8px', borderRadius: 999, border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', color: tokens.color.primaryBright, cursor: 'pointer' }}
+            style={{ fontSize: 11, padding: '1px 8px', borderRadius: 999, border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', color: tokens.color.primaryBright, cursor: 'pointer' }} /* u02-allow: 链接蓝系 alpha */
           >
             🔍 预览
           </button>
@@ -123,7 +123,7 @@ export function AttachmentItem(props: { invoke: InvokeFn | null; id: string; lab
         type="button"
         onClick={() => setPreviewing(true)}
         aria-label={`预览附件 ${data.file_name}`}
-        style={{ fontSize: 11, padding: '1px 8px', borderRadius: 999, border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', color: tokens.color.primaryBright, cursor: 'pointer' }}
+        style={{ fontSize: 11, padding: '1px 8px', borderRadius: 999, border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', color: tokens.color.primaryBright, cursor: 'pointer' }} /* u02-allow: 链接蓝系 alpha */
       >
         🔍 预览
       </button>

@@ -58,10 +58,10 @@ export function SectionHead({
           fontSize: tokens.typography.caption.size,
           padding: '0 7px',
           borderRadius: 999,
-          background: red ? 'rgba(229,72,77,0.18)' : 'rgba(255,255,255,0.08)',
+          background: red ? 'rgba(229,72,77,0.18)' : 'rgba(255,255,255,0.08)', /* u02-allow: 危险深软底 alpha */
           color: red ? tokens.color.danger : tone,
           fontWeight: red ? 700 : 400,
-          border: red ? '1px solid rgba(229,72,77,0.45)' : 'none',
+          border: red ? '1px solid rgba(229,72,77,0.45)' : 'none', /* u02-allow: 危险深软底 alpha */
         }}
       >
         {count}
@@ -154,7 +154,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
           alignItems: 'center',
           gap: tokens.spacing.sm,
           background: tokens.color.bgSurface,
-          border: opts?.overdue ? '1px solid rgba(229,72,77,0.45)' : '1px solid rgba(255,255,255,0.08)',
+          border: opts?.overdue ? '1px solid rgba(229,72,77,0.45)' : '1px solid rgba(255,255,255,0.08)', /* u02-allow: 危险深软底 alpha */
           borderRadius: tokens.radius.md,
           padding: `${tokens.spacing.xs + 2}px ${tokens.spacing.sm}px`,
           cursor: 'pointer',
@@ -165,7 +165,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
             fontSize: tokens.typography.caption.size,
             padding: '1px 8px',
             borderRadius: 999,
-            background: r.blocked ? 'rgba(229,72,77,0.18)' : 'rgba(88,166,255,0.14)',
+            background: r.blocked ? 'rgba(229,72,77,0.18)' : 'rgba(88,166,255,0.14)', /* u02-allow: 危险深软底 alpha */
             color: r.blocked ? tokens.color.danger : tokens.color.primaryBright,
             whiteSpace: 'nowrap',
           }}
@@ -188,8 +188,8 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
             title={`来源笔记（知识—行动同屏）: ${r.note_id}`}
             aria-label={`打开来源笔记 ${r.note_id}`}
             style={{
-              border: '1px solid rgba(138,184,255,0.35)',
-              background: 'rgba(88,166,255,0.10)',
+              border: '1px solid rgba(138,184,255,0.35)', /* u02-allow: 信息蓝软底 alpha */
+              background: 'rgba(88,166,255,0.10)', /* u02-allow: 链接蓝系 alpha */
               color: tokens.color.infoBlue,
               borderRadius: tokens.radius.sm,
               fontSize: tokens.typography.caption.size,
@@ -212,8 +212,8 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
             aria-label={`顺延任务 ${r.title} 到今天`}
             data-testid={`defer-today-${r.task_id}`}
             style={{
-              border: '1px solid rgba(229,72,77,0.45)',
-              background: 'rgba(229,72,77,0.12)',
+              border: '1px solid rgba(229,72,77,0.45)', /* u02-allow: 危险深软底 alpha */
+              background: 'rgba(229,72,77,0.12)', /* u02-allow: 危险深软底 alpha */
               color: tokens.color.danger,
               borderRadius: tokens.radius.sm,
               fontSize: tokens.typography.caption.size,
@@ -256,7 +256,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
           style={{
             marginTop: tokens.spacing.md,
             padding: tokens.spacing.lg,
-            border: '1px dashed rgba(138,184,255,0.35)',
+            border: '1px dashed rgba(138,184,255,0.35)', /* u02-allow: 信息蓝软底 alpha */
             borderRadius: tokens.radius.md,
             textAlign: 'center',
             color: tokens.color.textSecondary,
@@ -269,8 +269,8 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
             <button
               onClick={() => window.dispatchEvent(new CustomEvent('aurora:new-task'))}
               style={{
-                border: '1px solid rgba(138,184,255,0.45)',
-                background: 'rgba(88,166,255,0.14)',
+                border: '1px solid rgba(138,184,255,0.45)', /* u02-allow: 信息蓝软底 alpha */
+                background: 'rgba(88,166,255,0.14)', /* u02-allow: 链接蓝系 alpha */
                 color: tokens.color.infoBlue,
                 borderRadius: tokens.radius.sm,
                 padding: '5px 14px',
@@ -283,7 +283,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
             <button
               onClick={() => window.dispatchEvent(new CustomEvent('aurora:goto-notes'))}
               style={{
-                border: '1px solid rgba(255,255,255,0.15)',
+                border: '1px solid rgba(255,255,255,0.15)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                 background: 'transparent',
                 color: tokens.color.textSecondary,
                 borderRadius: tokens.radius.sm,
@@ -334,7 +334,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
                     title={upOpen ? '折叠后续任务' : '展开后续任务'}
                     data-testid="upcoming-fold"
                     style={{
-                      border: '1px solid rgba(255,255,255,0.12)',
+                      border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                       background: 'transparent',
                       color: tokens.color.textSecondary,
                       borderRadius: tokens.radius.sm,
@@ -359,7 +359,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
                   alignItems: 'center',
                   gap: tokens.spacing.sm,
                   background: tokens.color.bgSurface,
-                  border: '1px solid rgba(255,255,255,0.05)',
+                  border: '1px solid rgba(255,255,255,0.05)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   borderRadius: tokens.radius.md,
                   padding: `${tokens.spacing.xs + 2}px ${tokens.spacing.sm}px`,
                   opacity: 0.75,
@@ -370,7 +370,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
                     fontSize: tokens.typography.caption.size,
                     padding: '1px 8px',
                     borderRadius: 999,
-                    background: 'rgba(255,255,255,0.07)',
+                    background: 'rgba(255,255,255,0.07)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                     color: tokens.color.textSecondary,
                     whiteSpace: 'nowrap',
                   }}

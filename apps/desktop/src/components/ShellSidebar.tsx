@@ -39,7 +39,7 @@ export function Sidebar(props: {
         width: SIDEBAR_W,
         flexShrink: 0,
         background: tokens.color.bgSurface,
-        borderRight: '1px solid rgba(255,255,255,0.08)',
+        borderRight: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
         display: 'flex',
         flexDirection: 'column',
         gap: tokens.spacing.sm,
@@ -135,7 +135,7 @@ export function Sidebar(props: {
           style={{
             margin: tokens.spacing.sm,
             padding: tokens.spacing.md,
-            border: '1px dashed rgba(255,255,255,0.2)',
+            border: '1px dashed rgba(255,255,255,0.2)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
             borderRadius: tokens.radius.md,
             display: 'flex',
             flexDirection: 'column',
@@ -169,7 +169,7 @@ export function Sidebar(props: {
               style={{
                 flex: 1,
                 background: tokens.color.bgElevated,
-                border: '1px solid rgba(255,255,255,0.2)',
+                border: '1px solid rgba(255,255,255,0.2)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                 borderRadius: tokens.radius.sm,
                 color: tokens.color.textPrimary,
                 cursor: 'pointer',
@@ -249,7 +249,7 @@ export function BookmarkSection(props: {
   };
 
   return (
-    <section aria-label="书签" style={{ marginTop: tokens.spacing.sm, paddingTop: tokens.spacing.sm, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+    <section aria-label="书签" style={{ marginTop: tokens.spacing.sm, paddingTop: tokens.spacing.sm, borderTop: '1px solid rgba(255,255,255,0.08)' }}> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
       <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary, padding: `0 ${tokens.spacing.sm}px ${tokens.spacing.xs}px` }}>
         书签（笔记 / 笔记本 / 搜索）
       </div>

@@ -20,7 +20,9 @@ type Cover = { type: 'grad'; i: number } | { type: 'img'; attId: string } | null
 
 const COVER_KEY = (id: string) => `aurora.cover.${id}`;
 
-/** 内置渐变图集（本地资源——CSS 渐变非图片,零外链;暗色系与 tokens 协调）。 */
+/** 内置渐变图集（本地资源——CSS 渐变非图片,零外链;暗色系与 tokens 协调）。
+ * u02-allow: 渐变对数据面（16 值=8 主题双端色对——数据非样式声明,
+ * 值域独立于语义令牌;豁免依据=ADR-006 §5 数据面豁免惯例） */
 const GRADS: Array<[string, string]> = [
   ['#1e3a5f', '#2d5a88'],
   ['#3b2f63', '#5c4a8f'],

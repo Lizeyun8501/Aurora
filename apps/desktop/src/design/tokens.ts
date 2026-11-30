@@ -91,6 +91,18 @@ export const tokens = {
     /** CommandPalette（38BDF8 天蓝/DDE8EC 亮灰——既有语义色外深亮对） */
     cpSky: "#38BDF8",
     cpLight: "#DDE8EC",
+    /** U-02 三段软底域（rgba 同值三元组语义收编——alpha 属装饰层参数,
+     * 令牌锁基色;白 84/蓝 33/黑 12 高频三值+危险/成功软底） */
+    softWhite: "#FFFFFF",
+    softBlue: "#58A6FF",
+    softBlack: "#000000",
+    softDanger: "#E8484D",
+    softSuccess: "#86EFAC",
+    softInfo: "#8AB8FF",
+    softWarn: "#FBBF24",
+    softViolet: "#A78BFA",
+    softTeal: "#2DD4BF",
+    softCyan: "#37DCF2",
   },
   spacing: {
     /** 4pt 网格 */

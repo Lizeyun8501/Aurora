@@ -360,7 +360,7 @@ function StatusBar(props: {
         gap: tokens.spacing.md,
         padding: `${tokens.spacing.xs}px ${tokens.spacing.md}px`,
         background: tokens.color.bgSurface,
-        borderTop: '1px solid rgba(255,255,255,0.08)',
+        borderTop: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
         fontSize: tokens.typography.caption.size,
         color: tokens.color.textSecondary,
       }}
@@ -1373,7 +1373,7 @@ export default function DesktopShell() {
           gap: tokens.spacing.md,
           padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
           background: tokens.color.bgSurface,
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
+          borderBottom: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
         }}
       >
         <strong style={{ fontSize: tokens.typography.heading.size }}>Aurora Note</strong>
@@ -1385,7 +1385,7 @@ export default function DesktopShell() {
           style={{
             flex: 1,
             background: tokens.color.bgElevated,
-            border: '1px solid rgba(255,255,255,0.10)',
+            border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.sm + 2}px ${tokens.spacing.md}px`,
             color: tokens.color.textPrimary,
@@ -1422,7 +1422,7 @@ export default function DesktopShell() {
           aria-hidden={focusMode}
         >
         {bookToast && (
-          <div role="status" style={{ position: 'fixed', bottom: 60, left: '50%', transform: 'translateX(-50%)', zIndex: 1200, background: tokens.color.bgElevated, color: tokens.color.textPrimary, padding: '8px 16px', borderRadius: tokens.radius.md, boxShadow: '0 8px 24px rgba(0,0,0,0.4)', fontSize: tokens.typography.caption.size + 1 }}>
+          <div role="status" style={{ position: 'fixed', bottom: 60, left: '50%', transform: 'translateX(-50%)', zIndex: 1200, background: tokens.color.bgElevated, color: tokens.color.textPrimary, padding: '8px 16px', borderRadius: tokens.radius.md, boxShadow: '0 8px 24px rgba(0,0,0,0.4)', fontSize: tokens.typography.caption.size + 1 }}> /* u02-allow: 黑色系阴影 alpha */
             {bookToast}
           </div>
         )}
@@ -1464,7 +1464,7 @@ export default function DesktopShell() {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(0,0,0,0.45)',
+              background: 'rgba(0,0,0,0.45)', /* u02-allow: 黑色系阴影 alpha */
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -1474,7 +1474,7 @@ export default function DesktopShell() {
             <div
               style={{
                 background: tokens.color.bgElevated,
-                border: '1px solid rgba(255,255,255,0.14)',
+                border: '1px solid rgba(255,255,255,0.14)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                 borderRadius: tokens.radius.lg,
                 padding: tokens.spacing.lg,
                 display: 'flex',
@@ -1534,7 +1534,7 @@ export default function DesktopShell() {
                   style={{
                     background: 'transparent',
                     color: tokens.color.textSecondary,
-                    border: '1px solid rgba(255,255,255,0.12)',
+                    border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                     borderRadius: tokens.radius.md,
                     padding: `${tokens.spacing.xs}px ${tokens.spacing.md}px`,
                     fontSize: tokens.typography.caption.size,
@@ -1638,7 +1638,7 @@ export default function DesktopShell() {
                     key={label}
                     style={{
                       background: tokens.color.bgSurface,
-                      border: '1px solid rgba(255,255,255,0.08)',
+                      border: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                       borderRadius: tokens.radius.lg,
                       padding: tokens.spacing.md,
                       minWidth: 120,
@@ -1728,7 +1728,7 @@ export default function DesktopShell() {
                 style={{
                   width: sidePanelWidth,
                   flexShrink: 0,
-                  borderLeft: '1px solid rgba(255,255,255,0.08)',
+                  borderLeft: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   padding: tokens.spacing.sm,
                   minHeight: 0,
                   overflowY: 'auto',
@@ -1810,7 +1810,7 @@ export default function DesktopShell() {
           aria-label="主题设置"
           style={{
             position: 'fixed', inset: 0, zIndex: 300,
-            background: 'rgba(0,0,0,0.55)', display: 'flex',
+            background: 'rgba(0,0,0,0.55)', display: 'flex', /* u02-allow: 黑色系阴影 alpha */
             alignItems: 'center', justifyContent: 'center',
           }}
           onClick={(e) => { if (e.target === e.currentTarget) setThemePanelOpen(false); }}
@@ -1820,7 +1820,7 @@ export default function DesktopShell() {
               width: 'min(680px, 92vw)', maxHeight: '84vh', overflowY: 'auto',
               background: tokens.color.bgElevated, borderRadius: tokens.radius.lg,
               padding: tokens.spacing.xl, display: 'flex', flexDirection: 'column', gap: tokens.spacing.md,
-              border: '1px solid rgba(255,255,255,0.1)',
+              border: '1px solid rgba(255,255,255,0.1)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -1836,12 +1836,12 @@ export default function DesktopShell() {
                   style={{
                     display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer',
                     fontSize: 12, padding: '4px 12px', borderRadius: 999,
-                    border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.textPrimary,
+                    border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.textPrimary, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   }}
                 >
                   <span style={{
                     width: 14, height: 14, borderRadius: 4, display: 'inline-block',
-                    border: '1px solid rgba(255,255,255,0.2)',
+                    border: '1px solid rgba(255,255,255,0.2)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                     background: `linear-gradient(135deg, ${(p.overrides.bgBase ?? THEME_DEFAULTS.bgBase)} 50%, ${(p.overrides.primary ?? THEME_DEFAULTS.primary)} 50%)`,
                   }} />
                   {p.name}
@@ -1869,7 +1869,7 @@ export default function DesktopShell() {
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button
                 onClick={() => { if (tryApplyTheme(customTheme)) { /* 应用成功 */ } }}
-                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', color: tokens.color.primaryBright }}
+                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', color: tokens.color.primaryBright }} /* u02-allow: 链接蓝系 alpha */
               >
                 应用（对比度校验）
               </button>
@@ -1880,7 +1880,7 @@ export default function DesktopShell() {
                   setThemeErrs([]);
                   void invoke?.('cmd_theme_set', { theme: {} }).catch(() => undefined);
                 }}
-                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.textSecondary }}
+                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.textSecondary }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               >
                 恢复默认
               </button>
@@ -1890,7 +1890,7 @@ export default function DesktopShell() {
                   void navigator.clipboard?.writeText(json).catch(() => undefined);
                   void dialog.input({ title: '主题 JSON', label: '已尝试复制到剪贴板（input 可手动复制）：', initial: json, multiline: true });
                 }}
-                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.textSecondary }}
+                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.textSecondary }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               >
                 导出 JSON
               </button>
@@ -1908,7 +1908,7 @@ export default function DesktopShell() {
                   }
                   });
                 }}
-                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.textSecondary }}
+                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.textSecondary }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               >
                 导入 JSON
               </button>

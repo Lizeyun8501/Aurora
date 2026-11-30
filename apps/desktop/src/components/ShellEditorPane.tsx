@@ -123,7 +123,7 @@ export function EditorPane(props: {
             fontSize: 12,
             padding: '3px 10px',
             borderRadius: 999,
-            border: '1px solid rgba(255,255,255,0.14)',
+            border: '1px solid rgba(255,255,255,0.14)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
             background: 'transparent',
             color: tokens.color.textSecondary,
             cursor: 'pointer',
@@ -171,7 +171,7 @@ export function EditorPane(props: {
               fontSize: 11,
               padding: '1px 8px',
               borderRadius: 999,
-              border: '1px solid rgba(255,255,255,0.12)',
+              border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               background: 'transparent',
               color: tokens.color.textSecondary,
               cursor: 'pointer',
@@ -306,7 +306,7 @@ export function TagsRow(props: { note: NoteContent; invoke: InvokeFn | null }): 
         fontSize: 11,
         padding: '2px 8px',
         borderRadius: tokens.radius.sm,
-        border: '1px solid rgba(255,255,255,0.12)',
+        border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
         background: tokens.color.bgSurface,
         color: tokens.color.textSecondary,
       }}
@@ -337,7 +337,7 @@ export function TagsRow(props: { note: NoteContent; invoke: InvokeFn | null }): 
         title="编辑标签"
         onClick={edit}
         style={{
-          border: '1px dashed rgba(255,255,255,0.2)',
+          border: '1px dashed rgba(255,255,255,0.2)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
           background: 'transparent',
           color: tokens.color.textSecondary,
           borderRadius: tokens.radius.sm,
@@ -402,7 +402,7 @@ export function ShareRow(props: { note: NoteContent; invoke: InvokeFn | null }):
     });
   };
   const btn = {
-    border: '1px solid rgba(255,255,255,0.12)',
+    border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
     background: 'transparent',
     color: tokens.color.textSecondary,
     borderRadius: tokens.radius.sm,

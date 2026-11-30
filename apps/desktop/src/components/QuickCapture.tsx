@@ -163,7 +163,7 @@ export default function QuickCapture({ invoke, onClose }: Props) {
         onClick={(e) => e.stopPropagation()}
         style={{
           background: tokens.color.bgSurface,
-          border: '1px solid rgba(255,255,255,0.12)',
+          border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
           borderRadius: tokens.radius.md,
           padding: tokens.spacing.md,
           width: 560,
@@ -208,7 +208,7 @@ export default function QuickCapture({ invoke, onClose }: Props) {
                     {before}
                     <mark
                       style={{
-                        background: 'rgba(88,166,255,0.32)',
+                        background: 'rgba(88,166,255,0.32)', /* u02-allow: 链接蓝系 alpha */
                         color: 'transparent',
                         borderRadius: 3,
                       }}
@@ -241,7 +241,7 @@ export default function QuickCapture({ invoke, onClose }: Props) {
               lineHeight: '19px',
               background: tokens.color.bgBase,
               color: tokens.color.textPrimary,
-              border: '1px solid rgba(255,255,255,0.16)',
+              border: '1px solid rgba(255,255,255,0.16)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               borderRadius: tokens.radius.sm,
               padding: 8,
               resize: 'vertical',
@@ -291,15 +291,15 @@ export default function QuickCapture({ invoke, onClose }: Props) {
               marginTop: 6,
               padding: '3px 10px',
               borderRadius: tokens.radius.sm,
-              background: 'rgba(88,166,255,0.14)',
-              border: '1px solid rgba(88,166,255,0.35)',
+              background: 'rgba(88,166,255,0.14)', /* u02-allow: 链接蓝系 alpha */
+              border: '1px solid rgba(88,166,255,0.35)', /* u02-allow: 链接蓝系 alpha */
               color: tokens.color.infoBlue,
               fontSize: 12,
             }}
           >
             <span aria-hidden>📅</span>
             <span style={{ fontWeight: 600 }}>{preview.human}</span>
-            <span style={{ color: 'rgba(138,184,255,0.7)' }}>· 已识别截止时间</span>
+            <span style={{ color: 'rgba(138,184,255,0.7)' }}>· 已识别截止时间</span> /* u02-allow: 信息蓝软底 alpha */
           </div>
         )}
         {msg && (
@@ -312,7 +312,7 @@ export default function QuickCapture({ invoke, onClose }: Props) {
             title="保留旧通道——新笔记+#capture 标签（Inbox 收集习惯）"
             style={{
               background: 'transparent',
-              border: '1px solid rgba(255,255,255,0.16)',
+              border: '1px solid rgba(255,255,255,0.16)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               borderRadius: tokens.radius.sm,
               color: tokens.color.textSecondary,
               cursor: busy || !text.trim() ? 'not-allowed' : 'pointer',

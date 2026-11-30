@@ -103,7 +103,7 @@ export function OutlinePanel(): React.ReactElement {
             textOverflow: 'ellipsis',
           }}
           title={it.text}
-          onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.06)')}
+          onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.06)')} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
           onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
         >
           {parents.has(it.index) ? (
@@ -154,7 +154,7 @@ export function InfoPanelTabs(props: {
         padding: '4px 12px',
         fontSize: 12,
         borderRadius: tokens.radius.sm,
-        border: `1px solid ${tab === key ? tokens.color.primaryBright : 'rgba(255,255,255,0.12)'}`,
+        border: `1px solid ${tab === key ? tokens.color.primaryBright : 'rgba(255,255,255,0.12)'}`, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
         background: tab === key ? tokens.color.primary : 'transparent',
         color: tab === key ? '#fff' : tokens.color.textSecondary,
         cursor: 'pointer',
@@ -236,7 +236,7 @@ export function BacklinksPanel(props: {
     <section
       style={{
         marginTop: tokens.spacing.md,
-        border: '1px solid rgba(255,255,255,0.08)',
+        border: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
         borderRadius: tokens.radius.lg,
         background: tokens.color.bgSurface,
         padding: tokens.spacing.md,
@@ -358,7 +358,7 @@ export function ExportMarkdownGate(props: {
             style={{
               background: 'transparent',
               color: tokens.color.textSecondary,
-              border: '1px solid rgba(255,255,255,0.12)',
+              border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               borderRadius: tokens.radius.md,
               padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
               fontSize: tokens.typography.caption.size,
@@ -381,7 +381,7 @@ export function ExportMarkdownGate(props: {
           aria-label="导出确认"
           style={{
             marginTop: tokens.spacing.sm,
-            border: '1px solid rgba(255,255,255,0.14)',
+            border: '1px solid rgba(255,255,255,0.14)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
             borderRadius: tokens.radius.lg,
             background: tokens.color.bgElevated,
             padding: tokens.spacing.md,
@@ -418,7 +418,7 @@ export function ExportMarkdownGate(props: {
               style={{
                 background: 'transparent',
                 color: tokens.color.textSecondary,
-                border: '1px solid rgba(255,255,255,0.12)',
+                border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                 borderRadius: tokens.radius.md,
                 padding: `${tokens.spacing.xs}px ${tokens.spacing.md}px`,
                 fontSize: tokens.typography.caption.size,

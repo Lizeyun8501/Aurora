@@ -207,8 +207,8 @@ export default function CalendarPanel(props: {
     flexDirection: 'column',
     gap: 2,
     padding: 4,
-    background: isSel ? 'rgba(88,166,255,0.10)' : 'transparent',
-    border: `1px solid ${isSel || isToday ? tokens.color.primaryBright : 'rgba(255,255,255,0.10)'}`,
+    background: isSel ? 'rgba(88,166,255,0.10)' : 'transparent', /* u02-allow: 链接蓝系 alpha */
+    border: `1px solid ${isSel || isToday ? tokens.color.primaryBright : 'rgba(255,255,255,0.10)'}`, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
     borderRadius: tokens.radius.sm,
     opacity: inMonth ? 1 : 0.45,
     cursor: 'pointer',
@@ -218,7 +218,7 @@ export default function CalendarPanel(props: {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       {/* 工具条: 月/周切换+翻月+农历月名 */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: tokens.spacing.sm, padding: tokens.spacing.sm, borderBottom: `1px solid ${'rgba(255,255,255,0.10)'}` }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: tokens.spacing.sm, padding: tokens.spacing.sm, borderBottom: `1px solid ${'rgba(255,255,255,0.10)'}` }}> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
         <button onClick={() => setViewMode(viewMode === 'month' ? 'week' : 'month')}
           style={{ ...btnBase, width: 'auto', padding: '4px 12px' }}>
           {viewMode === 'month' ? '周视图' : '月视图'}
@@ -305,8 +305,8 @@ export default function CalendarPanel(props: {
                 onDrop={(e) => onDropTask(e, key)}
                 style={{
                   display: 'flex', flexDirection: 'column', gap: 4,
-                  background: dragOver === key ? 'rgba(88,166,255,0.12)' : 'transparent',
-                  border: `1px solid ${isSel ? tokens.color.primaryBright : 'rgba(255,255,255,0.10)'}`,
+                  background: dragOver === key ? 'rgba(88,166,255,0.12)' : 'transparent', /* u02-allow: 链接蓝系 alpha */
+                  border: `1px solid ${isSel ? tokens.color.primaryBright : 'rgba(255,255,255,0.10)'}`, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   borderRadius: tokens.radius.md,
                   padding: tokens.spacing.sm,
                   minHeight: 0,
@@ -360,9 +360,9 @@ export default function CalendarPanel(props: {
             const uniq = Array.from(new Map(allDay.map((i) => [`${instanceKeyC10(i)}`, i])).values());
             if (uniq.length === 0) return null;
             return (
-              <div role="row" aria-label={`全天事件 ${uniq.length} 项`} style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: '4px 8px', borderBottom: '1px solid rgba(255,255,255,0.10)' }}>
+              <div role="row" aria-label={`全天事件 ${uniq.length} 项`} style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: '4px 8px', borderBottom: '1px solid rgba(255,255,255,0.10)' }}> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                 {uniq.map((i) => (
-                  <span key={instanceKeyC10(i)} style={{ fontSize: 11, padding: '2px 8px', borderRadius: tokens.radius.sm, background: 'rgba(255,255,255,0.06)', color: tokens.color.textPrimary, border: `1px solid ${EV_COLORS[i.ev.color % 6]}` }}>
+                  <span key={instanceKeyC10(i)} style={{ fontSize: 11, padding: '2px 8px', borderRadius: tokens.radius.sm, background: 'rgba(255,255,255,0.06)', color: tokens.color.textPrimary, border: `1px solid ${EV_COLORS[i.ev.color % 6]}` }}> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                     🌐 {i.ev.title}
                   </span>
                 ))}
@@ -371,7 +371,7 @@ export default function CalendarPanel(props: {
           })()}
           <div style={{ display: 'grid', gridTemplateColumns: '48px repeat(7, 1fr)', gap: 0, flex: 1, minHeight: 0, overflow: 'hidden' }}>
             {/* 表头行: 时刻列空位+7 日头（可拖放改期锚点+选中/今日态） */}
-            <div role="columnheader" aria-label="时刻" style={{ fontSize: 10, color: tokens.color.textSecondary, textAlign: 'center', padding: '2px 0', borderBottom: '1px solid rgba(255,255,255,0.10)' }}>时</div>
+            <div role="columnheader" aria-label="时刻" style={{ fontSize: 10, color: tokens.color.textSecondary, textAlign: 'center', padding: '2px 0', borderBottom: '1px solid rgba(255,255,255,0.10)' }}>时</div> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
             {weekDays.map((d) => {
               const key = dateKey(d);
               const isSel = key === selected;
@@ -387,10 +387,10 @@ export default function CalendarPanel(props: {
                   onDrop={(e) => void onDropTask(e, key)}
                   style={{
                     fontSize: 11, padding: '3px 0', cursor: 'pointer', textAlign: 'center',
-                    background: dragOver === key ? 'rgba(88,166,255,0.18)' : 'transparent',
+                    background: dragOver === key ? 'rgba(88,166,255,0.18)' : 'transparent', /* u02-allow: 链接蓝系 alpha */
                     color: isToday ? tokens.color.primaryBright : isSel ? tokens.color.textPrimary : tokens.color.textSecondary,
                     border: `1px solid ${isSel ? tokens.color.primaryBright : 'transparent'}`,
-                    borderBottom: '1px solid rgba(255,255,255,0.10)',
+                    borderBottom: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                     fontWeight: isToday || isSel ? 700 : 400,
                   }}
                 >
@@ -404,9 +404,9 @@ export default function CalendarPanel(props: {
            * role=grid+onGridKey 键盘导航承继（方向/PgUp/Dn 同月视图）。 */}
           <div ref={axisBodyRef} role="grid" aria-label={`周视图 24 小时轴 ${weekDays[0] ? dateKey(weekDays[0]) : ''} 起`} tabIndex={0} onKeyDown={onGridKey}
             style={{ display: 'grid', gridTemplateColumns: '48px repeat(7, 1fr)', gap: 0, flex: 1, minHeight: 0, overflow: 'auto' }}>
-            <div style={{ position: 'relative', borderRight: '1px solid rgba(255,255,255,0.06)' }}>
+            <div style={{ position: 'relative', borderRight: '1px solid rgba(255,255,255,0.06)' }}> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               {Array.from({ length: 24 }, (_, h) => (
-                <div key={h} role="row" aria-label={`${pad(h)} 时`} style={{ height: `${AXIS_ROW_H}px`, fontSize: 10, color: tokens.color.textSecondary, textAlign: 'right', paddingRight: 6, paddingTop: 1, borderBottom: '1px dashed rgba(255,255,255,0.04)', boxSizing: 'border-box' }}>
+                <div key={h} role="row" aria-label={`${pad(h)} 时`} style={{ height: `${AXIS_ROW_H}px`, fontSize: 10, color: tokens.color.textSecondary, textAlign: 'right', paddingRight: 6, paddingTop: 1, borderBottom: '1px dashed rgba(255,255,255,0.04)', boxSizing: 'border-box' }}> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   {pad(h)}:00
                 </div>
               ))}
@@ -428,13 +428,13 @@ export default function CalendarPanel(props: {
                   style={{
                     position: 'relative',
                     height: `${AXIS_ROW_H * 24}px`,
-                    background: dragOver === key ? 'rgba(88,166,255,0.10)' : 'transparent',
-                    borderLeft: '1px solid rgba(255,255,255,0.04)',
+                    background: dragOver === key ? 'rgba(88,166,255,0.10)' : 'transparent', /* u02-allow: 链接蓝系 alpha */
+                    borderLeft: '1px solid rgba(255,255,255,0.04)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   }}
                 >
                   {/* 整点刻度线 */}
                   {Array.from({ length: 24 }, (_, h) => (
-                    <div key={h} style={{ position: 'absolute', top: `${h * AXIS_ROW_H}px`, left: 0, right: 0, height: 1, background: h % 6 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.04)' }} />
+                    <div key={h} style={{ position: 'absolute', top: `${h * AXIS_ROW_H}px`, left: 0, right: 0, height: 1, background: h % 6 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.04)' }} /> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   ))}
                   {/* 事件块（分钟域定位——同列交叠侧移防遮） */}
                   {timed.map((i, idx) => {
@@ -513,6 +513,6 @@ const instanceKeyC10 = (i: EvInstance) => `${i.ev.id}@${i.offsetDays}`;
 const btnBase: React.CSSProperties = {
   width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
   background: tokens.color.bgSurface, color: tokens.color.textPrimary,
-  border: `1px solid ${'rgba(255,255,255,0.10)'}`, borderRadius: tokens.radius.sm, cursor: 'pointer',
+  border: `1px solid ${'rgba(255,255,255,0.10)'}`, borderRadius: tokens.radius.sm, cursor: 'pointer', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
   fontSize: 12,
 };

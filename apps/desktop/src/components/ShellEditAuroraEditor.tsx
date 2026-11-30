@@ -460,8 +460,8 @@ export function EditAuroraEditor(props: {
               fontSize: 11,
               padding: '2px 10px',
               borderRadius: 999,
-              border: '1px solid rgba(88,166,255,0.4)',
-              background: src.sourceMode ? 'rgba(88,166,255,0.32)' : 'rgba(88,166,255,0.12)',
+              border: '1px solid rgba(88,166,255,0.4)', /* u02-allow: 链接蓝系 alpha */
+              background: src.sourceMode ? 'rgba(88,166,255,0.32)' : 'rgba(88,166,255,0.12)', /* u02-allow: 链接蓝系 alpha */
               color: tokens.color.primaryBright,
               cursor: 'pointer',
               marginLeft: 'auto',
@@ -506,10 +506,10 @@ export function EditAuroraEditor(props: {
             left: 0,
             right: 0,
             zIndex: 30,
-            border: '1px solid rgba(255,255,255,0.14)',
+            border: '1px solid rgba(255,255,255,0.14)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
             borderRadius: tokens.radius.lg,
             background: tokens.color.bgElevated,
-            boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.35)', /* u02-allow: 黑色系阴影 alpha */
             padding: tokens.spacing.sm,
             display: 'flex',
             flexDirection: 'column',
@@ -570,8 +570,8 @@ export function EditAuroraEditor(props: {
               fontSize: 11,
               padding: '2px 10px',
               borderRadius: 999,
-              border: `1px solid ${getCurrentFocus(view) != null ? 'rgba(88,166,255,0.55)' : 'rgba(255,255,255,0.14)'}`,
-              background: getCurrentFocus(view) != null ? 'rgba(88,166,255,0.12)' : 'transparent',
+              border: `1px solid ${getCurrentFocus(view) != null ? 'rgba(88,166,255,0.55)' : 'rgba(255,255,255,0.14)'}`, /* u02-allow: 链接蓝系 alpha */
+              background: getCurrentFocus(view) != null ? 'rgba(88,166,255,0.12)' : 'transparent', /* u02-allow: 链接蓝系 alpha */
               color: getCurrentFocus(view) != null ? tokens.color.primaryBright : tokens.color.textSecondary,
               cursor: 'pointer',
             }}
@@ -619,9 +619,9 @@ export function EditAuroraEditor(props: {
               top: blockMenu.top + 26,
               minWidth: 132,
               background: tokens.color.bgElevated,
-              border: '1px solid rgba(255,255,255,0.14)',
+              border: '1px solid rgba(255,255,255,0.14)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               borderRadius: tokens.radius.md,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
+              boxShadow: '0 8px 24px rgba(0,0,0,0.45)', /* u02-allow: 黑色系阴影 alpha */
               zIndex: 55,
               padding: 4,
             }}

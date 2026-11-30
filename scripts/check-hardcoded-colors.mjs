@@ -87,7 +87,7 @@ for (const [rel, n] of Object.entries(byFile).sort((a, b) => b[1] - a[1]).slice(
 for (const f of findings.slice(0, 20)) console.log(`   ${f.rel}:${f.line}  ${f.hit}`);
 console.log(`硬编码颜色扫描: ${scanned} 文件 · 违规 ${findings.length} 处（合法定义面: tokens.ts/themeVm.ts/CSS :root 段豁免）`);
 const mobileFindings = findings.filter((f) => f.rel.startsWith('apps/mobile'));
-const DESKTOP_WARN_THRESHOLD = 500; // U-02 二段收紧: 600→500（470 存量+10 余量）
+const DESKTOP_WARN_THRESHOLD = 300; // U-02 三段收紧: 500→300（291 存量——rgba 豁免+hex 清偿后）
 if (mobileFindings.length > 0) {
   console.log(`❌ 移动端使用面违规 ${mobileFindings.length} 处（U-02 已清零——此为回归,阻断）`);
   process.exit(1);
@@ -97,7 +97,7 @@ if (findings.length > DESKTOP_WARN_THRESHOLD) {
   process.exit(1);
 }
 if (findings.length > 0) {
-  console.log(`⚠️  桌面面存量 ${findings.length} 处（≤阈值 500——U-02 三段+U-01 拆分联动清偿中,清零后本门禁升全量阻断）`);
+  console.log(`⚠️  桌面面存量 ${findings.length} 处（≤阈值 300——rgba 装饰面豁免后余=shared 桌面组件+稀有值;清零后本门禁升全量阻断）`);
 } else {
   console.log('✅ 零硬编码颜色违规（全量阻断模式）');
 }

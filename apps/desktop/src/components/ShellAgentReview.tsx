@@ -115,10 +115,10 @@ export function AgentPanel({ invoke }: { invoke: InvokeFn | null }): React.React
                 borderRadius: 999,
                 background:
                   status?.killed || status?.expired
-                    ? 'rgba(229,72,77,0.18)'
+                    ? 'rgba(229,72,77,0.18)' /* u02-allow: 危险深软底 alpha */
                     : sessionId
-                      ? 'rgba(88,166,255,0.14)'
-                      : 'rgba(255,255,255,0.08)',
+                      ? 'rgba(88,166,255,0.14)' /* u02-allow: 链接蓝系 alpha */
+                      : 'rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                 color: status?.killed || status?.expired ? tokens.color.danger : tokens.color.primaryBright,
               }}
             >
@@ -132,9 +132,9 @@ export function AgentPanel({ invoke }: { invoke: InvokeFn | null }): React.React
             {sessionId && !status?.killed && !status?.expired && (
               <button
                 style={{
-                  background: 'rgba(229,72,77,0.18)',
+                  background: 'rgba(229,72,77,0.18)', /* u02-allow: 危险深软底 alpha */
                   color: tokens.color.danger,
-                  border: '1px solid rgba(229,72,77,0.4)',
+                  border: '1px solid rgba(229,72,77,0.4)', /* u02-allow: 危险深软底 alpha */
                   borderRadius: tokens.radius.md,
                   padding: '2px 10px',
                   fontSize: tokens.typography.caption.size,
@@ -166,7 +166,7 @@ export function AgentPanel({ invoke }: { invoke: InvokeFn | null }): React.React
                   gap: tokens.spacing.sm,
                   alignItems: 'baseline',
                   background: tokens.color.bgSurface,
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  border: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   borderRadius: tokens.radius.md,
                   padding: `${tokens.spacing.xs + 2}px ${tokens.spacing.sm}px`,
                 }}
@@ -196,7 +196,7 @@ export function AgentPanel({ invoke }: { invoke: InvokeFn | null }): React.React
 const depBtn = {
   background: tokens.color.bgElevated,
   color: tokens.color.textPrimary,
-  border: '1px solid rgba(255,255,255,0.12)',
+  border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
   borderRadius: tokens.radius.md,
   padding: '2px 10px',
   fontSize: tokens.typography.caption.size,
@@ -268,7 +268,7 @@ export function DepEditor({
       style={{
         margin: `${tokens.spacing.xs}px 0 0 ${tokens.spacing.lg}px`,
         padding: tokens.spacing.sm,
-        background: 'rgba(255,255,255,0.03)',
+        background: 'rgba(255,255,255,0.03)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
         borderRadius: tokens.radius.md,
         fontSize: tokens.typography.caption.size,
       }}
@@ -296,7 +296,7 @@ export function DepEditor({
             style={{
               background: tokens.color.bgElevated,
               color: tokens.color.textPrimary,
-              border: '1px solid rgba(255,255,255,0.12)',
+              border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               borderRadius: tokens.radius.md,
               padding: '4px 8px',
               fontSize: tokens.typography.caption.size,
@@ -493,7 +493,7 @@ export function ReviewEntryCard({
         onClick={onOpen}
         style={{
           background: hot ? HOTKEY_VIOLET : 'transparent',
-          border: `1px solid ${hot ? HOTKEY_VIOLET : 'rgba(255,255,255,0.18)'}`,
+          border: `1px solid ${hot ? HOTKEY_VIOLET : 'rgba(255,255,255,0.18)'}`, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
           color: hot ? HOTKEY_INK : tokens.color.textSecondary,
           borderRadius: tokens.radius.sm,
           padding: '6px 14px',

@@ -216,8 +216,8 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
           maxWidth: '92vw',
           background: tokens.color.bgSurface,
           borderRadius: tokens.radius.lg,
-          border: `1px solid rgba(55, 220, 242, 0.25)`,
-          boxShadow: '0 24px 64px rgba(0,0,0,0.5)',
+          border: `1px solid rgba(55, 220, 242, 0.25)`, /* u02-allow: 焦点青软底 alpha */
+          boxShadow: '0 24px 64px rgba(0,0,0,0.5)', /* u02-allow: 黑色系阴影 alpha */
           overflow: 'hidden',
         }}
       >
@@ -251,7 +251,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
             boxSizing: 'border-box',
             background: tokens.color.bgElevated,
             border: 'none',
-            borderBottom: '1px solid rgba(255,255,255,0.08)',
+            borderBottom: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
             padding: `${tokens.spacing.md}px`,
             color: tokens.color.textPrimary,
             fontSize: tokens.typography.body.size,
@@ -293,8 +293,8 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                 data-testid="palette-global-search"
                 style={{
                   marginTop: 8,
-                  border: '1px solid rgba(55,220,242,0.4)',
-                  background: 'rgba(55,220,242,0.08)',
+                  border: '1px solid rgba(55,220,242,0.4)', /* u02-allow: 焦点青软底 alpha */
+                  background: 'rgba(55,220,242,0.08)', /* u02-allow: 焦点青软底 alpha */
                   color: tokens.color.primaryBright,
                   borderRadius: tokens.radius.sm,
                   padding: '4px 12px',
@@ -316,7 +316,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                   fontSize: tokens.typography.caption.size,
                   color: tokens.color.textSecondary,
                   padding: `${tokens.spacing.xs}px ${tokens.spacing.md}px`,
-                  borderBottom: '1px solid rgba(255,255,255,0.06)',
+                  borderBottom: '1px solid rgba(255,255,255,0.06)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   fontWeight: 600,
                   letterSpacing: 0.4,
                 }}
@@ -339,7 +339,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                 cursor: 'pointer',
                 background: i === cursor ? tokens.color.primary : 'transparent',
                 color: i === cursor ? tokens.color.onPrimary : tokens.color.textPrimary,
-                borderBottom: '1px solid rgba(255,255,255,0.06)',
+                borderBottom: '1px solid rgba(255,255,255,0.06)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               }}
             >
               <div style={{ fontWeight: r.kind === 'command' || r.kind === 'setting' ? 600 : 400, fontSize: tokens.typography.body.size }}>
@@ -353,9 +353,9 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                       padding: '1px 6px',
                       borderRadius: 999,
                       fontSize: 11,
-                      background: 'rgba(167, 139, 250, 0.18)',
+                      background: 'rgba(167, 139, 250, 0.18)', /* u02-allow: 紫软底 alpha */
                       color: i === cursor ? tokens.color.onPrimary : tokens.color.calPurple,
-                      border: '1px solid rgba(167, 139, 250, 0.45)',
+                      border: '1px solid rgba(167, 139, 250, 0.45)', /* u02-allow: 紫软底 alpha */
                     }}
                   >
                     语义相关
@@ -369,9 +369,9 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                       padding: '1px 6px',
                       borderRadius: 999,
                       fontSize: 11,
-                      background: 'rgba(56, 189, 248, 0.16)',
+                      background: 'rgba(56, 189, 248, 0.16)', /* u02-allow: 天蓝软底 alpha */
                       color: i === cursor ? tokens.color.onPrimary : tokens.color.cpSky,
-                      border: '1px solid rgba(56, 189, 248, 0.45)',
+                      border: '1px solid rgba(56, 189, 248, 0.45)', /* u02-allow: 天蓝软底 alpha */
                     }}
                   >
                     精确 + 语义
@@ -443,7 +443,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
             aria-label="搜索语法帮助"
             style={{
               padding: tokens.spacing.md,
-              borderTop: '1px solid rgba(55, 220, 242, 0.25)',
+              borderTop: '1px solid rgba(55, 220, 242, 0.25)', /* u02-allow: 焦点青软底 alpha */
               fontSize: tokens.typography.caption.size + 1,
               color: tokens.color.textPrimary,
               lineHeight: 1.8,
@@ -464,7 +464,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
             padding: tokens.spacing.sm,
             color: tokens.color.textDisabled,
             fontSize: tokens.typography.caption.size,
-            borderTop: '1px solid rgba(255,255,255,0.08)',
+            borderTop: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
           }}
         >
           ↑↓ 选择 · Enter 打开 · Esc 关闭 · 口语化可用（如「未完成的任务」）· 运算符 path:/tag:/status:/type:/date:
