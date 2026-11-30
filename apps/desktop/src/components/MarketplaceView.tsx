@@ -62,7 +62,7 @@ export default function MarketplaceView({ pluginName, granted, acceptShare }: Ma
                   borderRadius: 999,
                   fontSize: 13,
                   border: '1px solid #868e96',
-                  color: tokens.color.badgeText,
+                  color: tokens.color.textPrimary, /* U-11 实测修: badgeText 暗灰 1.86:1 暗底不可读——换正文亮色 */
                   background: 'rgba(134,142,150,0.08)',
                 }}
               >
