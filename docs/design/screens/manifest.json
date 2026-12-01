@@ -1,0 +1,100 @@
+{
+  "generated": "2026-12-01",
+  "views": [
+    {
+      "view": "today",
+      "file": "today.png",
+      "bytes": 107577,
+      "viewport": "1440x900",
+      "caption": "今日视图（收件箱/今日/后续三区+红徽标逾期）",
+      "date": "2026-12-01",
+      "nav_ok": true
+    },
+    {
+      "view": "notes",
+      "file": "notes.png",
+      "bytes": 69353,
+      "viewport": "1440x900",
+      "caption": "笔记列表（树形侧栏+列表+编辑器三栏）",
+      "date": "2026-12-01",
+      "nav_ok": true
+    },
+    {
+      "view": "tasks",
+      "file": "tasks.png",
+      "bytes": 5851,
+      "viewport": "1440x900",
+      "caption": "任务视图（TodoView——F-03 依赖 UI 宿主）",
+      "date": "2026-12-01",
+      "nav_ok": true
+    },
+    {
+      "view": "calendar",
+      "file": "calendar.png",
+      "bytes": 65242,
+      "viewport": "1440x900",
+      "caption": "日历面板（A-08 双端对称——周格）",
+      "date": "2026-12-01",
+      "nav_ok": true
+    },
+    {
+      "view": "canvas",
+      "file": "canvas.png",
+      "bytes": 5851,
+      "viewport": "1440x900",
+      "caption": "画布视图（CanvasView 节点/面板）",
+      "date": "2026-12-01",
+      "nav_ok": true
+    },
+    {
+      "view": "graph",
+      "file": "graph.png",
+      "bytes": 69353,
+      "viewport": "1440x900",
+      "caption": "图谱视图（GraphPanel 十色）",
+      "date": "2026-12-01",
+      "nav_ok": false
+    },
+    {
+      "view": "tag",
+      "file": "tag.png",
+      "bytes": 82566,
+      "viewport": "1440x900",
+      "caption": "标签视图",
+      "date": "2026-12-01",
+      "nav_ok": true
+    },
+    {
+      "view": "review",
+      "file": "review.png",
+      "bytes": 69353,
+      "viewport": "1440x900",
+      "caption": "复习视图（FSRS 统计面板 R17）",
+      "date": "2026-12-01",
+      "nav_ok": false
+    },
+    {
+      "view": "plugins",
+      "file": "plugins.png",
+      "bytes": 81050,
+      "viewport": "1440x900",
+      "caption": "插件视图（PluginsView 软底钮）",
+      "date": "2026-12-01",
+      "nav_ok": true
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-01",
+      "count": 2
+    },
+    {
+      "date": "2026-12-01",
+      "count": 2
+    },
+    {
+      "date": "2026-12-01",
+      "count": 9
+    }
+  ]
+}
