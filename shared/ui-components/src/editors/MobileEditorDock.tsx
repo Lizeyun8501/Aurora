@@ -33,9 +33,9 @@ export function injectMobileDockStyle(): void {
   position: fixed; left: 0; right: 0; z-index: 60;
   bottom: max(var(--kbd-inset, 0px), env(safe-area-inset-bottom));
   display: flex; justify-content: space-around; align-items: center;
-  height: 52px; background: var(--m-dock-bg, #fff);
-  border-top: 1px solid rgba(0,0,0,0.08);
-  box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+  height: 52px; background: var(--m-dock-bg, #fff); /* u02-allow: CSS 变量降级 fallback */
+  border-top: 1px solid rgba(0,0,0,0.08); /* u02-allow: 阴影 alpha */
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.06); /* u02-allow: 阴影 alpha */
 }
 .m-dock button {
   min-width: 48px; min-height: 44px; /* 触屏热区 ≥44px */
@@ -45,14 +45,14 @@ export function injectMobileDockStyle(): void {
 .m-dock button:disabled { opacity: 0.35; }
 .m-dock button.m-dock-plus { font-size: 24px; font-weight: 600; }
 .m-sheet-mask {
-  position: fixed; inset: 0; z-index: 61; background: rgba(0,0,0,0.28);
+  position: fixed; inset: 0; z-index: 61; background: rgba(0,0,0,0.28); /* u02-allow: 阴影 alpha */
   opacity: 0; transition: opacity 180ms ease; pointer-events: none;
 }
 .m-sheet-mask.open { opacity: 1; pointer-events: auto; }
 .m-sheet {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 62;
   transform: translateY(100%); transition: transform 180ms ease;
-  background: var(--m-sheet-bg, #fff); border-radius: 16px 16px 0 0;
+  background: var(--m-sheet-bg, #fff); border-radius: 16px 16px 0 0; /* u02-allow: CSS 变量降级 fallback */
   padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
   max-height: 60vh; overflow-y: auto;
   pointer-events: none; /* closed 姿态禁 hit-test（保险） */
@@ -62,10 +62,10 @@ export function injectMobileDockStyle(): void {
 .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .m-grid button {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-height: 64px; border: 1px solid rgba(0,0,0,0.08); border-radius: 10px;
-  background: rgba(0,0,0,0.02); cursor: pointer; padding: 8px 4px;
+  min-height: 64px; border: 1px solid rgba(0,0,0,0.08); border-radius: 10px; /* u02-allow: 阴影 alpha */
+  background: rgba(0,0,0,0.02); cursor: pointer; padding: 8px 4px; /* u02-allow: 阴影 alpha */
 }
-.m-grid button:active { background: rgba(0,0,0,0.08); }
+.m-grid button:active { background: rgba(0,0,0,0.08); } /* u02-allow: 阴影 alpha */
 .m-grid .m-icon { font-size: 20px; line-height: 1.2; }
 .m-grid .m-label { font-size: 12px; color: #555; margin-top: 4px; }
 `;

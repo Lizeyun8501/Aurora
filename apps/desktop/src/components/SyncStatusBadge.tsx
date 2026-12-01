@@ -107,7 +107,7 @@ export default function SyncStatusBadge({
           alignItems: 'center',
           gap: tokens.spacing.sm,
           background: tokens.color.bgElevated,
-          border: '1px solid rgba(255,255,255,0.10)',
+          border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
           borderRadius: tokens.radius.md,
           padding: `${tokens.spacing.xs + 2}px ${tokens.spacing.sm + 2}px`,
           cursor: 'pointer',
@@ -170,9 +170,9 @@ export default function SyncStatusBadge({
             right: 0,
             width: 320,
             background: tokens.color.bgSurface,
-            border: '1px solid rgba(55, 220, 242, 0.25)',
+            border: '1px solid rgba(55, 220, 242, 0.25)', /* u02-allow: 焦点软底 */
             borderRadius: tokens.radius.lg,
-            boxShadow: '0 16px 48px rgba(0,0,0,0.5)',
+            boxShadow: '0 16px 48px rgba(0,0,0,0.5)', /* u02-allow: 阴影 alpha */
             padding: tokens.spacing.md,
             zIndex: 900,
           }}
@@ -257,7 +257,7 @@ export default function SyncStatusBadge({
 const entryBtnStyle: React.CSSProperties = {
   textAlign: 'left',
   background: tokens.color.bgElevated,
-  border: '1px solid rgba(255,255,255,0.10)',
+  border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.md,
   padding: `${tokens.spacing.sm + 2}px ${tokens.spacing.md}px`,
   color: tokens.color.textPrimary,

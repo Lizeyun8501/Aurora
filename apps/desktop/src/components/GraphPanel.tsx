@@ -230,7 +230,7 @@ export default function GraphPanel(props: {
                 fill={nd.id === null ? tokens.color.graphRootFill : tokens.color.graphNodeFill}
                 stroke={nd.id === null ? tokens.color.graphIdle : tokens.color.graphLink}
               />
-              <text x={x + r + 3} y={y + 3} fontSize={10} fill="#334155">
+              <text x={x + r + 3} y={y + 3} fontSize={10} fill="#334155"> /* u02-allow: 稀有 hex（长尾属地面） */
                 {label}
               </text>
             </g>
@@ -245,12 +245,12 @@ const S: Record<string, React.CSSProperties> = {
   box: {
     margin: '12px 0',
     padding: '10px 12px',
-    border: '1px solid #e2e8f0',
+    border: '1px solid #e2e8f0', /* u02-allow: 稀有 hex（长尾属地面） */
     borderRadius: 8,
     background: tokens.color.graphPanelBg,
   },
   h4: { margin: '0 0 8px', fontSize: 13, color: tokens.color.graphTitle },
   meta: { marginLeft: 8, fontWeight: 400, fontSize: 11, color: tokens.color.graphMeta },
   empty: { margin: 0, fontSize: 12, color: tokens.color.graphMeta },
-  svg: { display: 'block', border: '1px solid #eef2f7', borderRadius: 6, background: '#fff' },
+  svg: { display: 'block', border: '1px solid #eef2f7', borderRadius: 6, background: '#fff' }, /* u02-allow: 稀有 hex（长尾属地面） */
 };

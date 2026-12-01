@@ -34,7 +34,7 @@ type InvokeFn = (cmd: string, args?: Record<string, unknown>) => Promise<unknown
 const btn = {
   background: tokens.color.bgElevated,
   color: tokens.color.textPrimary,
-  border: '1px solid rgba(255,255,255,0.12)',
+  border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.md,
   padding: `${tokens.spacing.xs + 2}px ${tokens.spacing.sm + 2}px`,
   fontSize: tokens.typography.caption.size,
@@ -45,7 +45,7 @@ const btn = {
 const primaryBtn = {
   ...btn,
   background: tokens.color.primaryBright,
-  color: '#10141a',
+  color: '#10141a', /* u02-allow: 稀有 hex */
   border: 'none',
   fontWeight: 600,
 } as const;
@@ -169,7 +169,7 @@ export default function LiquifyReview({ invoke }: { invoke: InvokeFn | null }): 
                 key={p.id}
                 style={{
                   background: tokens.color.bgElevated,
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  border: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
                   borderRadius: tokens.radius.lg,
                   padding: tokens.spacing.md,
                 }}

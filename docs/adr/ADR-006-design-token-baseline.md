@@ -70,7 +70,7 @@ Rust DesignTokens（插件投影，字段名对齐、值自由）。
 
 > 背线 12 键之上,桌面 TSX 消费面 hex 收编产生**语义扩展域 42 键**（原值
 > 直迁零视觉变更）。扩展域为**登记制**：新增须同步本表+`system_settings.rs`
-> `V261_REGISTERED_TOTAL`（64——含三段软底域 10 键）常量——b03 单测锁总量防无序膨胀。
+> `V261_REGISTERED_TOTAL`（103——三段软底 10+四段族 39 键）常量——b03 单测锁总量防无序膨胀。
 
 | 域 | 键（tokens.ts） | 消费面（原散点） |
 |---|---|---|
@@ -85,6 +85,11 @@ Rust DesignTokens（插件投影，字段名对齐、值自由）。
 | 软底钮 | dangerDeep/dangerSoftBg/dangerSoftBorder/neutralBorder/neutralMeta | PluginsView |
 | 亮色对 | cpSky/cpLight | CommandPalette |
 | 软底域（三段） | softWhite/softBlue/softBlack/softDanger/softSuccess/softInfo/softWarn/softViolet/softTeal/softCyan | rgba 三元组语义收编（alpha 装饰参数随用点） |
+| 高亮族（四段） | hlYellow/hlRed/hlOrange/hlGold/hlGreen/hlBlue/hlViolet+hlBg 五底 | RichEditor mark 前景对 |
+| 导出族（四段） | exGray100/400/500/600·exPaper/exMint/exInk/exInkDeep | noteExport 亮底导出主题 |
+| 亮面族（四段） | mdInk/mdPaper/mdGray/mdTeal 三阶/mdRedDeep | Modal/EmptyState 亮面 |
+| 图标族（四段） | niRed/Blue/Green/Amber/Violet/Slate/Rose/Gold/Sky/Purple/Ink | NoteIcon 13 调色族 |
+| 调色板（四段） | cpIndigo | CommandPalette 深蓝对 |
 
 清理基线刷新（U-02 二段时点）：桌面存量 548→**470**（清偿 78 处）;
 门禁阈值 600→**500**（check-hardcoded-colors.mjs）。清零后升全量阻断。

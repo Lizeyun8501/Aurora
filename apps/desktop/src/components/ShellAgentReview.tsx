@@ -472,7 +472,7 @@ export function ReviewEntryCard({
       style={{
         marginTop: tokens.spacing.lg,
         background: tokens.color.bgSurface,
-        border: `1px solid ${hot ? 'rgba(201,169,255,0.35)' : 'rgba(255,255,255,0.08)'}`,
+        border: `1px solid ${hot ? 'rgba(201,169,255,0.35)' : 'rgba(255,255,255,0.08)'}`, /* u02-allow: 稀有 rgba */
         borderRadius: tokens.radius.lg,
         padding: tokens.spacing.md,
         display: 'flex',

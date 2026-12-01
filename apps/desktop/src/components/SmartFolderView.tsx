@@ -114,7 +114,7 @@ export default function SmartFolderView({ invoke, folderId, folderTitle, onOpenN
           style={{
             flex: 1,
             background: tokens.color.bgSurface,
-            border: '1px solid rgba(255,255,255,0.12)',
+            border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
             color: tokens.color.textPrimary,
@@ -136,7 +136,7 @@ export default function SmartFolderView({ invoke, folderId, folderTitle, onOpenN
           style={{
             flex: 1,
             background: tokens.color.bgSurface,
-            border: '1px solid rgba(255,255,255,0.12)',
+            border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
             color: tokens.color.textPrimary,
@@ -155,7 +155,7 @@ export default function SmartFolderView({ invoke, folderId, folderTitle, onOpenN
           style={{
             flex: 1,
             background: tokens.color.bgSurface,
-            border: '1px solid rgba(255,255,255,0.12)',
+            border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
             color: tokens.color.textPrimary,
@@ -169,7 +169,7 @@ export default function SmartFolderView({ invoke, folderId, folderTitle, onOpenN
           style={{
             padding: `${tokens.spacing.sm}px ${tokens.spacing.lg}px`,
             background: tokens.color.primary,
-            color: '#fff',
+            color: '#fff', /* u02-allow: 稀有 hex */
             border: 'none',
             borderRadius: tokens.radius.md,
             cursor: saving ? 'wait' : 'pointer',
@@ -202,7 +202,7 @@ export default function SmartFolderView({ invoke, folderId, folderTitle, onOpenN
               onClick={() => onOpenNote(it.note_id)}
               style={{
                 padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
-                borderBottom: '1px solid rgba(255,255,255,0.06)',
+                borderBottom: '1px solid rgba(255,255,255,0.06)', /* u02-allow: 白色系装饰 alpha */
                 cursor: 'pointer',
               }}
             >

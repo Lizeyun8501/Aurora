@@ -104,7 +104,7 @@ export default function TodayDailyNote({ invoke, onOpenNote }: Props) {
     <div
       style={{
         background: tokens.color.bgSurface,
-        border: '1px solid rgba(255,255,255,0.08)',
+        border: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
         borderRadius: tokens.radius.lg,
         padding: tokens.spacing.md,
         display: 'flex',
@@ -117,7 +117,7 @@ export default function TodayDailyNote({ invoke, onOpenNote }: Props) {
           onClick={() => void openToday()}
           style={{
             background: tokens.color.primary,
-            color: '#fff',
+            color: '#fff', /* u02-allow: 稀有 hex */
             border: 'none',
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
@@ -134,7 +134,7 @@ export default function TodayDailyNote({ invoke, onOpenNote }: Props) {
           style={{
             background: tokens.color.bgElevated,
             color: tokens.color.textPrimary,
-            border: '1px solid rgba(255,255,255,0.12)',
+            border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
             fontSize: tokens.typography.caption.size,
@@ -149,7 +149,7 @@ export default function TodayDailyNote({ invoke, onOpenNote }: Props) {
           style={{
             background: 'transparent',
             color: tokens.color.textSecondary,
-            border: '1px solid rgba(255,255,255,0.12)',
+            border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
             fontSize: tokens.typography.caption.size,
@@ -174,7 +174,7 @@ export default function TodayDailyNote({ invoke, onOpenNote }: Props) {
             style={{
               background: tokens.color.bgElevated,
               color: tokens.color.textPrimary,
-              border: '1px solid rgba(255,255,255,0.12)',
+              border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
               borderRadius: tokens.radius.md,
               padding: tokens.spacing.sm,
               fontSize: tokens.typography.caption.size,
@@ -188,7 +188,7 @@ export default function TodayDailyNote({ invoke, onOpenNote }: Props) {
               alignSelf: 'flex-start',
               background: 'transparent',
               color: tokens.color.primaryBright,
-              border: '1px solid rgba(55,220,242,0.4)',
+              border: '1px solid rgba(55,220,242,0.4)', /* u02-allow: 焦点软底 */
               borderRadius: tokens.radius.md,
               padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
               fontSize: tokens.typography.caption.size,

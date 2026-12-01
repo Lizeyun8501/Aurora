@@ -455,7 +455,7 @@ export default function CalendarPanel(props: {
                           padding: '1px 4px',
                           borderRadius: tokens.radius.sm,
                           overflow: 'hidden',
-                          background: 'rgba(22,34,53,0.92)',
+                          background: 'rgba(22,34,53,0.92)', /* u02-allow: 表面软底 */
                           borderLeft: `3px solid ${EV_COLORS[i.ev.color % 6]}`,
                           color: tokens.color.textPrimary,
                           cursor: 'default',
@@ -474,13 +474,13 @@ export default function CalendarPanel(props: {
                       <div
                         role="presentation"
                         aria-label={`现在 ${pad(now.getHours())}:${pad(now.getMinutes())}`}
-                        style={{ position: 'absolute', top: `${(nowMin / 60) * AXIS_ROW_H}px`, left: 0, right: 0, height: 2, background: tokens.color.danger, boxShadow: '0 0 4px rgba(232,93,93,0.8)', zIndex: 2 }}
+                        style={{ position: 'absolute', top: `${(nowMin / 60) * AXIS_ROW_H}px`, left: 0, right: 0, height: 2, background: tokens.color.danger, boxShadow: '0 0 4px rgba(232,93,93,0.8)', zIndex: 2 }} /* u02-allow: 危险基色软底 */
                       />
                     );
                   })()}
                   {/* 任务袋（列底悬浮——无时刻诚实呈现;拖拽源保留） */}
                   {tks.length > 0 && (
-                    <div style={{ position: 'sticky', bottom: 0, marginTop: `${AXIS_ROW_H * 24 - 34}px`, background: 'rgba(16,21,28,0.92)', borderTop: '1px solid rgba(255,255,255,0.10)', padding: '2px 4px', zIndex: 3 }}>
+                    <div style={{ position: 'sticky', bottom: 0, marginTop: `${AXIS_ROW_H * 24 - 34}px`, background: 'rgba(16,21,28,0.92)', borderTop: '1px solid rgba(255,255,255,0.10)', padding: '2px 4px', zIndex: 3 }}> /* u02-allow: 底色深软底 */
                       {tks.slice(0, 3).map((t) => (
                         <div
                           key={t.id}

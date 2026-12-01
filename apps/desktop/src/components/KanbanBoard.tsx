@@ -112,8 +112,8 @@ export default function KanbanBoard(props: {
             style={{
               flex: 1,
               minWidth: 170,
-              background: dragOver === col.key ? 'rgba(88,166,255,0.08)' : tokens.color.bgSurface,
-              border: `1px solid ${dragOver === col.key ? 'rgba(88,166,255,0.45)' : 'rgba(255,255,255,0.07)'}`,
+              background: dragOver === col.key ? 'rgba(88,166,255,0.08)' : tokens.color.bgSurface, /* u02-allow: 链接蓝 alpha */
+              border: `1px solid ${dragOver === col.key ? 'rgba(88,166,255,0.45)' : 'rgba(255,255,255,0.07)'}`, /* u02-allow: 链接蓝 alpha */
               borderRadius: tokens.radius.md,
               padding: tokens.spacing.sm,
               minHeight: 180,
@@ -127,7 +127,7 @@ export default function KanbanBoard(props: {
                   fontSize: 11,
                   padding: '0 7px',
                   borderRadius: 999,
-                  background: 'rgba(255,255,255,0.08)',
+                  background: 'rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
                   color: tokens.color.textSecondary,
                 }}
               >
@@ -172,7 +172,7 @@ export default function KanbanBoard(props: {
                   title="拖拽换列 · 点击打开源笔记"
                   style={{
                     background: tokens.color.bgElevated,
-                    border: `1px solid ${dragId === t.task_id ? 'rgba(88,166,255,0.6)' : 'rgba(255,255,255,0.08)'}`,
+                    border: `1px solid ${dragId === t.task_id ? 'rgba(88,166,255,0.6)' : 'rgba(255,255,255,0.08)'}`, /* u02-allow: 链接蓝 alpha */
                     borderRadius: tokens.radius.sm,
                     padding: `${tokens.spacing.xs + 1}px ${tokens.spacing.sm}px`,
                     cursor: 'grab',

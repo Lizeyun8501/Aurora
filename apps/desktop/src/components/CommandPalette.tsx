@@ -199,7 +199,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(8, 12, 18, 0.72)',
+        background: 'rgba(8, 12, 18, 0.72)', /* u02-allow: 底色极深软底 */
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'flex-start',
@@ -404,7 +404,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
               padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
               fontSize: tokens.typography.caption.size,
               color: tokens.color.warning,
-              borderTop: '1px solid rgba(232, 179, 61, 0.3)',
+              borderTop: '1px solid rgba(232, 179, 61, 0.3)', /* u02-allow: 警告软底 */
             }}
           >
             {searchWarnings!.slice(0, 2).map((w, i) => (

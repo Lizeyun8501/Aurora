@@ -183,13 +183,13 @@ function injectSourceStyle(): void {
   el.id = 'aurora-md-source-style';
   el.textContent = `
 .aurora-md-source { display: flex; flex-direction: column; gap: 6px; }
-.aurora-md-source .cm-editor { border: 1px solid rgba(88,166,255,0.35); border-radius: 8px; background: rgba(13,17,23,0.55); }
-.aurora-md-source .cm-editor.cm-focused { outline: 2px solid rgba(88,166,255,0.55); }
+.aurora-md-source .cm-editor { border: 1px solid rgba(88,166,255,0.35); border-radius: 8px; background: rgba(13,17,23,0.55); } /* u02-allow: 链接蓝 alpha */
+.aurora-md-source .cm-editor.cm-focused { outline: 2px solid rgba(88,166,255,0.55); } /* u02-allow: 链接蓝 alpha */
 .aurora-md-source .cm-scroller { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.6; max-height: 60vh; }
 .aurora-md-source-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.aurora-md-src-btn { font-size: 12px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(88,166,255,0.4); background: rgba(88,166,255,0.12); cursor: pointer; }
-.aurora-md-src-btn.danger { border-color: rgba(229,72,77,0.5); background: rgba(229,72,77,0.12); }
-.aurora-md-src-err { border: 1px solid rgba(229,72,77,0.5); background: rgba(229,72,77,0.1); color: #ff8a8d; border-radius: 8px; padding: 8px 12px; font-size: 12px; }
+.aurora-md-src-btn { font-size: 12px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(88,166,255,0.4); background: rgba(88,166,255,0.12); cursor: pointer; } /* u02-allow: 链接蓝 alpha */
+.aurora-md-src-btn.danger { border-color: rgba(229,72,77,0.5); background: rgba(229,72,77,0.12); } /* u02-allow: 危险深软底 */
+.aurora-md-src-err { border: 1px solid rgba(229,72,77,0.5); background: rgba(229,72,77,0.1); color: #ff8a8d; border-radius: 8px; padding: 8px 12px; font-size: 12px; } /* u02-allow: CSS 变量 fallback 降级保险值（var 缺失兜底——合法设计形态,ADR-006 §5） */
 `;
   document.head.appendChild(el);
 }

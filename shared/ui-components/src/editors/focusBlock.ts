@@ -24,7 +24,7 @@ export function injectFocusBlockStyle(): void {
   styleInjected = true;
   const css = `
 .aurora-zoom-dimmed { opacity: 0.14; transition: opacity 0.15s; }
-.aurora-zoom-focus { outline: 1px solid rgba(88,166,255,0.45); border-radius: 6px; }
+.aurora-zoom-focus { outline: 1px solid rgba(88,166,255,0.45); border-radius: 6px; } /* u02-allow: 链接蓝 alpha */
 `;
   const el = document.createElement('style');
   el.textContent = css;

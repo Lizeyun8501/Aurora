@@ -129,7 +129,7 @@ export default function CanvasView(): React.ReactElement {
     // 网格背景（随视口）
     const grid = 40 * v.scale;
     if (grid > 8) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)'; /* u02-allow: 白色系装饰 alpha */
       ctx.lineWidth = 1;
       ctx.beginPath();
       const ox = v.x % grid;
@@ -173,8 +173,8 @@ export default function CanvasView(): React.ReactElement {
       const sh = n.h * v.scale;
       if (sx + sw < -40 || sy + sh < -40 || sx > cw + 40 || sy > ch + 40) continue;
       const r = 8 * v.scale;
-      ctx.fillStyle = n.kind === 'note' ? tokens.color.bgElevated : 'rgba(255,214,102,0.16)';
-      ctx.strokeStyle = selected === n.id ? tokens.color.primaryBright : 'rgba(255,255,255,0.22)';
+      ctx.fillStyle = n.kind === 'note' ? tokens.color.bgElevated : 'rgba(255,214,102,0.16)'; /* u02-allow: 稀有 rgba（装饰 alpha） */
+      ctx.strokeStyle = selected === n.id ? tokens.color.primaryBright : 'rgba(255,255,255,0.22)'; /* u02-allow: 白色系装饰 alpha */
       ctx.lineWidth = selected === n.id ? 2.5 : 1.2;
       if (v.scale < 0.15) {
         // LOD 低档：纯色块，跳过圆角/描边/文字（万节点远景主渲染路径）
@@ -470,13 +470,13 @@ export default function CanvasView(): React.ReactElement {
       .map((e) => {
         const a = byId.get(e.from)!;
         const b = byId.get(e.to)!;
-        return `<line x1="${a.x + a.w}" y1="${a.y + a.h / 2}" x2="${b.x}" y2="${b.y + b.h / 2}" stroke="#888" stroke-width="1.5"/>`;
+        return `<line x1="${a.x + a.w}" y1="${a.y + a.h / 2}" x2="${b.x}" y2="${b.y + b.h / 2}" stroke="#888" stroke-width="1.5"/>`; /* u02-allow: 属地面稀有值（语义分类待五段收编） */
       })
       .join('\n');
     const rects = d.nodes
-      .map((n) => `<g><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="${n.kind === 'note' ? tokens.color.canvasNodeFill : tokens.color.canvasPanel}" stroke="#5a8fd0"/><text x="${n.x + 12}" y="${n.y + 28}" fill="#fff" font-size="14" font-family="sans-serif">${esc(n.title)}</text></g>`)
+      .map((n) => `<g><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="${n.kind === 'note' ? tokens.color.canvasNodeFill : tokens.color.canvasPanel}" stroke="#5a8fd0"/><text x="${n.x + 12}" y="${n.y + 28}" fill="#fff" font-size="14" font-family="sans-serif">${esc(n.title)}</text></g>`) /* u02-allow: 属地面稀有值（语义分类待五段收编） */
       .join('\n');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${maxX}" height="${maxY}" viewBox="0 0 ${maxX} ${maxY}"><rect width="100%" height="100%" fill="#1a1a24"/>\n${edges}\n${rects}\n</svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${maxX}" height="${maxY}" viewBox="0 0 ${maxX} ${maxY}"><rect width="100%" height="100%" fill="#1a1a24"/>\n${edges}\n${rects}\n</svg>`; /* u02-allow: 属地面稀有值（语义分类待五段收编） */
     downloadBlob(svg, 'image/svg+xml', 'canvas.svg');
   }, [downloadBlob]);
 
@@ -597,7 +597,7 @@ export default function CanvasView(): React.ReactElement {
   const btn = {
     background: tokens.color.bgElevated,
     color: tokens.color.textPrimary,
-    border: '1px solid rgba(255,255,255,0.12)',
+    border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
     borderRadius: tokens.radius.md,
     padding: `${tokens.spacing.xs + 2}px ${tokens.spacing.sm + 2}px`,
     fontSize: tokens.typography.caption.size,

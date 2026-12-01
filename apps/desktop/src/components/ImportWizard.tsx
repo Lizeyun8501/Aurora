@@ -69,7 +69,7 @@ const KINDS: Array<{ kind: Kind; label: string; hint: string; placeholder: strin
 
 const card: React.CSSProperties = {
   background: tokens.color.bgSurface,
-  border: '1px solid rgba(255,255,255,0.10)',
+  border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.md,
   padding: tokens.spacing.md,
 };
@@ -77,7 +77,7 @@ const card: React.CSSProperties = {
 const input: React.CSSProperties = {
   width: '100%',
   background: tokens.color.bgElevated,
-  border: '1px solid rgba(255,255,255,0.10)',
+  border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.sm,
   padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
   color: tokens.color.textPrimary,

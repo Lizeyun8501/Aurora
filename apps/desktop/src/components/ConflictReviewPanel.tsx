@@ -152,7 +152,7 @@ export default function ConflictReviewPanel({ invoke, onClose, onChanged }: Prop
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(8, 12, 18, 0.72)',
+        background: 'rgba(8, 12, 18, 0.72)', /* u02-allow: 底色极深软底 */
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
@@ -171,8 +171,8 @@ export default function ConflictReviewPanel({ invoke, onClose, onChanged }: Prop
           flexDirection: 'column',
           background: tokens.color.bgSurface,
           borderRadius: tokens.radius.lg,
-          border: '1px solid rgba(55, 220, 242, 0.25)',
-          boxShadow: '0 24px 64px rgba(0,0,0,0.5)',
+          border: '1px solid rgba(55, 220, 242, 0.25)', /* u02-allow: 焦点软底 */
+          boxShadow: '0 24px 64px rgba(0,0,0,0.5)', /* u02-allow: 阴影 alpha */
           overflow: 'hidden',
         }}
       >
@@ -183,7 +183,7 @@ export default function ConflictReviewPanel({ invoke, onClose, onChanged }: Prop
             justifyContent: 'space-between',
             gap: tokens.spacing.sm,
             padding: tokens.spacing.md,
-            borderBottom: '1px solid rgba(255,255,255,0.08)',
+            borderBottom: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
           }}
         >
           <strong style={{ fontSize: tokens.typography.heading.size }}>
@@ -248,7 +248,7 @@ export default function ConflictReviewPanel({ invoke, onClose, onChanged }: Prop
               key={it.id}
               style={{
                 background: tokens.color.bgElevated,
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
                 borderRadius: tokens.radius.md,
                 padding: tokens.spacing.md,
                 marginBottom: tokens.spacing.sm,
@@ -260,8 +260,8 @@ export default function ConflictReviewPanel({ invoke, onClose, onChanged }: Prop
                   style={{
                     background:
                       it.kind === 'artifact'
-                        ? 'rgba(232, 93, 93, 0.16)'
-                        : 'rgba(232, 179, 61, 0.16)',
+                        ? 'rgba(232, 93, 93, 0.16)' /* u02-allow: 危险基色软底 */
+                        : 'rgba(232, 179, 61, 0.16)', /* u02-allow: 警告软底 */
                     color: it.kind === 'artifact' ? tokens.color.danger : tokens.color.warning,
                     borderRadius: 999,
                     padding: '1px 8px',
@@ -340,7 +340,7 @@ export default function ConflictReviewPanel({ invoke, onClose, onChanged }: Prop
 
 const btnStyle: React.CSSProperties = {
   background: tokens.color.bgSurface,
-  border: '1px solid rgba(255,255,255,0.10)',
+  border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.md,
   padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
   color: tokens.color.textPrimary,

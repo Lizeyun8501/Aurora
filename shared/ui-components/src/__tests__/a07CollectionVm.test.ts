@@ -29,7 +29,7 @@ describe('collectionVm', () => {
   });
 
   it('selectOptions: Select 变体取 value 列表', () => {
-    expect(selectOptions(P('s', { Select: [{ value: '待办', color: null }, { value: '完成', color: '#f00' }] }))).toEqual(['待办', '完成']);
+    expect(selectOptions(P('s', { Select: [{ value: '待办', color: null }, { value: '完成', color: '#f00' }] }))).toEqual(['待办', '完成']); /* u02-allow: 稀有 hex */
   });
 
   it('matchConds: title 包含 + AND/OR 合成', () => {

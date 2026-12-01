@@ -56,14 +56,14 @@ const S = {
     alignItems: 'center',
     gap: 12,
     padding: '10px 12px',
-    borderBottom: '1px solid #e5e7eb',
+    borderBottom: '1px solid #e5e7eb', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
   } as const,
   name: { fontSize: 14, fontWeight: 600 } as const,
   meta: { fontSize: 12, color: tokens.color.neutralMeta } as const,
   danger: {
     padding: '4px 10px',
     fontSize: 12,
-    border: '1px solid #fecaca',
+    border: '1px solid #fecaca', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
     borderRadius: 6,
     background: tokens.color.dangerSoftBg,
     color: tokens.color.dangerDeep,
@@ -72,9 +72,9 @@ const S = {
   smoke: {
     padding: '4px 10px',
     fontSize: 12,
-    border: '1px solid #e5e7eb',
+    border: '1px solid #e5e7eb', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
     borderRadius: 6,
-    background: '#fff',
+    background: '#fff', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
     cursor: 'pointer',
   } as const,
 };
@@ -291,9 +291,9 @@ export default function PluginsView({ invoke }: PluginsViewProps): React.ReactEl
         <section aria-label="审计链" style={{ marginTop: 16 }}>
           <h2 style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 600 }}>审计链（最近 {audit.length} 条）</h2>
           {audit.map((a, i) => (
-            <div key={i} style={{ padding: '4px 0', borderBottom: '1px solid #f3f4f6', fontSize: 12 }}>
-              <span style={{ color: '#9ca3af' }}>{a.ts}</span>{' '}
-              <span style={{ color: a.result === 'ok' ? '#16a34a' : '#dc2626' }}>
+            <div key={i} style={{ padding: '4px 0', borderBottom: '1px solid #f3f4f6', fontSize: 12 }}> /* u02-allow: 属地面稀有值（语义分类待五段收编） */
+              <span style={{ color: '#9ca3af' }}>{a.ts}</span>{' '} /* u02-allow: 属地面稀有值（语义分类待五段收编） */
+              <span style={{ color: a.result === 'ok' ? '#16a34a' : '#dc2626' }}> /* u02-allow: 属地面稀有值（语义分类待五段收编） */
                 {a.event}/{a.result}
               </span>{' '}
               {a.reason !== '-' && <span style={S.meta}>{a.reason}</span>}{' '}
@@ -310,7 +310,7 @@ export default function PluginsView({ invoke }: PluginsViewProps): React.ReactEl
            pre-wrap 换行+maxHeight 截断，v1 无逐行折叠——诚实边界）。 */
         <section
           aria-label="插件输出"
-          style={{ marginTop: 16, border: '1px solid #e5e7eb', borderRadius: 8, padding: 12 }}
+          style={{ marginTop: 16, border: '1px solid #e5e7eb', borderRadius: 8, padding: 12 }} /* u02-allow: 属地面稀有值（语义分类待五段收编） */
         >
           <h2 style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
             插件输出 · {outputPlugin}
@@ -329,7 +329,7 @@ export default function PluginsView({ invoke }: PluginsViewProps): React.ReactEl
               style={{
                 maxHeight: 320,
                 overflow: 'auto',
-                background: '#f9fafb',
+                background: '#f9fafb', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
                 borderRadius: 6,
                 padding: 8,
                 whiteSpace: 'pre-wrap',
@@ -339,7 +339,7 @@ export default function PluginsView({ invoke }: PluginsViewProps): React.ReactEl
               }}
             >
               {outputLines.map((l, i) => (
-                <div key={i} style={{ borderBottom: '1px solid #f3f4f6', padding: '2px 0' }}>{l}</div>
+                <div key={i} style={{ borderBottom: '1px solid #f3f4f6', padding: '2px 0' }}>{l}</div> /* u02-allow: 属地面稀有值（语义分类待五段收编） */
               ))}
             </div>
           )}

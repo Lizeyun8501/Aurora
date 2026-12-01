@@ -42,9 +42,9 @@ export default function MarketplaceView({ pluginName, granted, acceptShare }: Ma
               padding: '2px 10px',
               borderRadius: 999,
               fontSize: 13,
-              border: '1px solid #2f9e44',
-              color: '#2f9e44',
-              background: 'rgba(47,158,68,0.08)',
+              border: '1px solid #2f9e44', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
+              color: '#2f9e44', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
+              background: 'rgba(47,158,68,0.08)', /* u02-allow: 稀有 rgba */
             }}
           >
             {ZERO_GRANT_LABEL}
@@ -61,9 +61,9 @@ export default function MarketplaceView({ pluginName, granted, acceptShare }: Ma
                   padding: '2px 10px',
                   borderRadius: 999,
                   fontSize: 13,
-                  border: '1px solid #868e96',
+                  border: '1px solid #868e96', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
                   color: tokens.color.textPrimary, /* U-11 实测修: badgeText 暗灰 1.86:1 暗底不可读——换正文亮色 */
-                  background: 'rgba(134,142,150,0.08)',
+                  background: 'rgba(134,142,150,0.08)', /* u02-allow: 稀有 rgba */
                 }}
               >
                 {shareBadge.label}
@@ -79,9 +79,9 @@ export default function MarketplaceView({ pluginName, granted, acceptShare }: Ma
                   padding: '2px 10px',
                   borderRadius: 999,
                   fontSize: 13,
-                  border: b.danger ? '1px solid #e03131' : '1px solid #4c6ef5',
+                  border: b.danger ? '1px solid #e03131' : '1px solid #4c6ef5', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
                   color: b.danger ? tokens.color.badgeDanger : tokens.color.badgeInfo,
-                  background: b.danger ? 'rgba(224,49,49,0.08)' : 'rgba(76,110,245,0.08)',
+                  background: b.danger ? 'rgba(224,49,49,0.08)' : 'rgba(76,110,245,0.08)', /* u02-allow: 稀有 rgba */
                 }}
               >
                 {b.label}

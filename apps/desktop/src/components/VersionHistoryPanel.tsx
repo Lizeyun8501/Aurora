@@ -137,9 +137,9 @@ export default function VersionHistoryPanel(props: {
           textAlign: 'left',
           padding: '5px 6px',
           background: selTs === t.ts ? tokens.color.primary : 'transparent',
-          border: `1px solid ${selTs === t.ts ? tokens.color.primaryBright : 'rgba(255,255,255,0.08)'}`,
+          border: `1px solid ${selTs === t.ts ? tokens.color.primaryBright : 'rgba(255,255,255,0.08)'}`, /* u02-allow: 白色系装饰 alpha */
           borderRadius: tokens.radius.sm,
-          color: selTs === t.ts ? '#fff' : tokens.color.textSecondary,
+          color: selTs === t.ts ? '#fff' : tokens.color.textSecondary, /* u02-allow: 稀有 hex */
           cursor: 'pointer',
           fontSize: 12,
         }}
@@ -178,7 +178,7 @@ export default function VersionHistoryPanel(props: {
                 borderRadius: tokens.radius.sm,
                 border: `1px solid ${tokens.color.danger}`,
                 background: busy ? 'transparent' : tokens.color.danger,
-                color: busy ? tokens.color.textSecondary : '#fff',
+                color: busy ? tokens.color.textSecondary : '#fff', /* u02-allow: 稀有 hex */
                 cursor: busy ? 'wait' : 'pointer',
               }}
             >
@@ -193,7 +193,7 @@ export default function VersionHistoryPanel(props: {
               fontSize: 11,
               lineHeight: 1.5,
               background: tokens.color.bgSurface,
-              border: '1px solid rgba(255,255,255,0.08)',
+              border: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
               borderRadius: tokens.radius.sm,
               padding: tokens.spacing.xs,
               whiteSpace: 'pre-wrap',

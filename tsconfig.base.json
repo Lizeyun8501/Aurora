@@ -24,7 +24,8 @@
     "paths": {
       "@aurora/shared-types": ["./shared/types/src/index.ts"],
       "@aurora/shared-types/*": ["./shared/types/src/*"],
-      "@aurora/ui-components": ["./shared/ui-components/src/index.ts"]
+      "@aurora/ui-components": ["./shared/ui-components/src/index.ts"],
+      "@aurora/design-tokens": ["./apps/desktop/src/design/tokens.ts"]
     }
   }
 }

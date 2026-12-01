@@ -33,14 +33,14 @@ export interface DueChipPreviewProps {
 }
 
 const CHIP_BG: Record<string, string> = {
-  开始: 'rgba(86,182,94,0.14)',
-  截止: 'rgba(88,166,255,0.14)',
-  未分类: 'rgba(150,150,160,0.12)',
+  开始: 'rgba(86,182,94,0.14)', /* u02-allow: 稀有 rgba */
+  截止: 'rgba(88,166,255,0.14)', /* u02-allow: 链接蓝 alpha */
+  未分类: 'rgba(150,150,160,0.12)', /* u02-allow: 稀有 rgba */
 };
 const CHIP_FG: Record<string, string> = {
-  开始: '#6fcf7a',
-  截止: '#8ab8ff',
-  未分类: '#a8a8b0',
+  开始: '#6fcf7a', /* u02-allow: 稀有 hex */
+  截止: '#8ab8ff', /* u02-allow: 稀有 hex */
+  未分类: '#a8a8b0', /* u02-allow: 稀有 hex */
 };
 
 export default function DueChipPreview({ chips, removed, onRemove, onCorrect }: DueChipPreviewProps) {

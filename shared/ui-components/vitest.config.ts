@@ -10,6 +10,10 @@ export default defineConfig({
       '@aurora/shared-types': fileURLToPath(
         new URL('../types/src/index.ts', import.meta.url),
       ),
+      // U-02 四段: tokens 单源引（shared 组件 hex 清偿——desktop 真源）
+      '@aurora/design-tokens': fileURLToPath(
+        new URL('../../apps/desktop/src/design/tokens.ts', import.meta.url),
+      ),
     },
   },
   test: {

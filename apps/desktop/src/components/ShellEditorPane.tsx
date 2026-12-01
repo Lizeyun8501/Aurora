@@ -260,8 +260,8 @@ export function FlashcardRow({ note, invoke }: { note: NoteContent; invoke: Invo
         onClick={() => void add()}
         disabled={busy}
         style={{
-          background: 'rgba(163,113,247,0.16)',
-          border: '1px solid rgba(163,113,247,0.4)',
+          background: 'rgba(163,113,247,0.16)', /* u02-allow: 稀有 rgba */
+          border: '1px solid rgba(163,113,247,0.4)', /* u02-allow: 稀有 rgba */
           borderRadius: tokens.radius.sm,
           color: HOTKEY_VIOLET,
           padding: '4px 12px',
@@ -276,8 +276,8 @@ export function FlashcardRow({ note, invoke }: { note: NoteContent; invoke: Invo
         onClick={() => void addFromBlocks()}
         disabled={busy}
         style={{
-          background: 'rgba(163,113,247,0.10)',
-          border: '1px solid rgba(163,113,247,0.3)',
+          background: 'rgba(163,113,247,0.10)', /* u02-allow: 稀有 rgba */
+          border: '1px solid rgba(163,113,247,0.3)', /* u02-allow: 稀有 rgba */
           borderRadius: tokens.radius.sm,
           color: HOTKEY_VIOLET,
           padding: '4px 12px',

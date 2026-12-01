@@ -97,9 +97,9 @@ export default function TagView(props: {
           alignItems: 'center',
           gap: 8,
           padding: '5px 4px 5px ' + (4 + depth * 14) + 'px',
-          borderBottom: '1px solid rgba(255,255,255,0.05)',
+          borderBottom: '1px solid rgba(255,255,255,0.05)', /* u02-allow: 白色系装饰 alpha */
           cursor: 'pointer',
-          background: isIn ? 'rgba(60,120,255,0.14)' : isEx ? 'rgba(255,80,80,0.10)' : 'transparent',
+          background: isIn ? 'rgba(60,120,255,0.14)' : isEx ? 'rgba(255,80,80,0.10)' : 'transparent', /* u02-allow: 稀有 rgba */
           textDecoration: isEx ? 'line-through' : 'none',
         }}
         onClick={() => toggleInclude(t.tag)}
@@ -127,7 +127,7 @@ export default function TagView(props: {
           style={{
             fontSize: 10,
             color: isEx ? tokens.color.danger : tokens.color.textDisabled,
-            border: `1px solid ${isEx ? tokens.color.danger : 'rgba(255,255,255,0.14)'}`,
+            border: `1px solid ${isEx ? tokens.color.danger : 'rgba(255,255,255,0.14)'}`, /* u02-allow: 白色系装饰 alpha */
             borderRadius: 3,
             padding: '0 4px',
             flexShrink: 0,
@@ -168,7 +168,7 @@ export default function TagView(props: {
               style={{
                 marginLeft: 10,
                 fontSize: 11,
-                border: '1px solid rgba(255,255,255,0.14)',
+                border: '1px solid rgba(255,255,255,0.14)', /* u02-allow: 白色系装饰 alpha */
                 background: 'transparent',
                 color: tokens.color.textSecondary,
                 borderRadius: tokens.radius.sm,
@@ -192,7 +192,7 @@ export default function TagView(props: {
               onClick={() => onOpenNote(n.noteId)}
               style={{
                 padding: '6px 4px',
-                borderBottom: '1px solid rgba(255,255,255,0.05)',
+                borderBottom: '1px solid rgba(255,255,255,0.05)', /* u02-allow: 白色系装饰 alpha */
                 cursor: 'pointer',
               }}
               title="打开笔记"

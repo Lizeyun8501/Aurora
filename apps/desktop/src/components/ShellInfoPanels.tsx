@@ -156,7 +156,7 @@ export function InfoPanelTabs(props: {
         borderRadius: tokens.radius.sm,
         border: `1px solid ${tab === key ? tokens.color.primaryBright : 'rgba(255,255,255,0.12)'}`, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
         background: tab === key ? tokens.color.primary : 'transparent',
-        color: tab === key ? '#fff' : tokens.color.textSecondary,
+        color: tab === key ? '#fff' : tokens.color.textSecondary, /* u02-allow: 稀有 hex */
         cursor: 'pointer',
       }}
       onClick={() => setTab(key)}

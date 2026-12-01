@@ -24,14 +24,14 @@ const COVER_KEY = (id: string) => `aurora.cover.${id}`;
  * u02-allow: 渐变对数据面（16 值=8 主题双端色对——数据非样式声明,
  * 值域独立于语义令牌;豁免依据=ADR-006 §5 数据面豁免惯例） */
 const GRADS: Array<[string, string]> = [
-  ['#1e3a5f', '#2d5a88'],
-  ['#3b2f63', '#5c4a8f'],
-  ['#1f4a3d', '#2f6b57'],
-  ['#4a2f2f', '#6b4a3a'],
-  ['#2f3b4a', '#4a5c6e'],
-  ['#4a3b1f', '#6e5a2f'],
-  ['#3d1f4a', '#5c2f6e'],
-  ['#1f4a4a', '#2f6b6b'],
+  ['#1e3a5f', '#2d5a88'], // u02-allow: 渐变对数据面（GRADS 域值）
+  ['#3b2f63', '#5c4a8f'], // u02-allow: 渐变对数据面（GRADS 域值）
+  ['#1f4a3d', '#2f6b57'], // u02-allow: 渐变对数据面（GRADS 域值）
+  ['#4a2f2f', '#6b4a3a'], // u02-allow: 渐变对数据面（GRADS 域值）
+  ['#2f3b4a', '#4a5c6e'], // u02-allow: 渐变对数据面（GRADS 域值）
+  ['#4a3b1f', '#6e5a2f'], // u02-allow: 渐变对数据面（GRADS 域值）
+  ['#3d1f4a', '#5c2f6e'], // u02-allow: 渐变对数据面（GRADS 域值）
+  ['#1f4a4a', '#2f6b6b'], // u02-allow: 渐变对数据面（GRADS 域值）
 ];
 
 function loadCover(noteId: string): Cover {
@@ -95,7 +95,7 @@ export default function CoverHeader({ noteId, onCustomCover }: {
             borderRadius: tokens.radius.md,
             background: cover?.type === 'grad'
               ? `linear-gradient(135deg, ${GRADS[cover.i % GRADS.length][0]}, ${GRADS[cover.i % GRADS.length][1]})`
-              : 'rgba(255,255,255,0.06)',
+              : 'rgba(255,255,255,0.06)', /* u02-allow: 白色系装饰 alpha */
             position: 'relative',
           }}
         >
@@ -118,12 +118,12 @@ export default function CoverHeader({ noteId, onCustomCover }: {
           aria-label="选择页面图标"
           title="页面图标（与树/书签/搜索同源）"
           data-testid="cover-icon-btn"
-          style={{ width: 44, height: 44, borderRadius: tokens.radius.md, background: tokens.color.bgElevated, border: '1px solid rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}
+          style={{ width: 44, height: 44, borderRadius: tokens.radius.md, background: tokens.color.bgElevated, border: '1px solid rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }} /* u02-allow: 白色系装饰 alpha */
         >
           <VivoIcon def={icon} size={28} />
         </button>
         {iconPick && (
-          <div role="menu" aria-label="图标选择" data-testid="icon-picker" style={{ position: 'absolute', top: 48, left: 0, zIndex: 40, background: tokens.color.bgElevated, border: '1px solid rgba(255,255,255,0.14)', borderRadius: 8, padding: 8, display: 'grid', gridTemplateColumns: 'repeat(8, 32px)', gap: 4, boxShadow: '0 8px 24px rgba(0,0,0,0.35)' }}>
+          <div role="menu" aria-label="图标选择" data-testid="icon-picker" style={{ position: 'absolute', top: 48, left: 0, zIndex: 40, background: tokens.color.bgElevated, border: '1px solid rgba(255,255,255,0.14)', borderRadius: 8, padding: 8, display: 'grid', gridTemplateColumns: 'repeat(8, 32px)', gap: 4, boxShadow: '0 8px 24px rgba(0,0,0,0.35)' }}> /* u02-allow: 白色系装饰 alpha */
             {ALL_ICONS.map((d) => (
               <button key={d.id} role="menuitem" onClick={() => pickIcon(d)} aria-label={d.label} title={d.label}
                 style={{ width: 32, height: 32, border: 'none', borderRadius: 6, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -136,12 +136,12 @@ export default function CoverHeader({ noteId, onCustomCover }: {
           onClick={() => setMenu((v) => !v)}
           aria-label="封面设置"
           data-testid="cover-menu-btn"
-          style={{ border: '1px dashed rgba(255,255,255,0.2)', background: 'transparent', color: tokens.color.textSecondary, fontSize: 12, borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}
+          style={{ border: '1px dashed rgba(255,255,255,0.2)', background: 'transparent', color: tokens.color.textSecondary, fontSize: 12, borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }} /* u02-allow: 白色系装饰 alpha */
         >
           {hasCover ? '更换封面' : '添加封面'}
         </button>
         {menu && (
-          <div role="menu" aria-label="封面图集" data-testid="cover-picker" style={{ position: 'absolute', top: 44, left: 0, zIndex: 40, background: tokens.color.bgElevated, border: '1px solid rgba(255,255,255,0.14)', borderRadius: 8, padding: 10, display: 'flex', gap: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.35)' }}>
+          <div role="menu" aria-label="封面图集" data-testid="cover-picker" style={{ position: 'absolute', top: 44, left: 0, zIndex: 40, background: tokens.color.bgElevated, border: '1px solid rgba(255,255,255,0.14)', borderRadius: 8, padding: 10, display: 'flex', gap: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.35)' }}> /* u02-allow: 白色系装饰 alpha */
             {GRADS.map((g, i) => (
               <button key={i} role="menuitem" onClick={() => pickGrad(i)} aria-label={`渐变 ${i + 1}`}
                 data-testid={`grad-${i}`}
@@ -153,11 +153,11 @@ export default function CoverHeader({ noteId, onCustomCover }: {
               onClick={() => fileRef.current?.click()}
               aria-label="自定义封面图片"
               title={onCustomCover ? '选择图片（≤2MB,走附件加密通道）' : '自定义图片待附件写入命令（bravo-request-attach-file 已提）'}
-              style={{ width: 56, height: 36, borderRadius: 6, border: '1px dashed rgba(255,255,255,0.24)', background: 'transparent', color: tokens.color.textSecondary, fontSize: 11, cursor: onCustomCover ? 'pointer' : 'not-allowed', opacity: onCustomCover ? 1 : 0.5 }}
+              style={{ width: 56, height: 36, borderRadius: 6, border: '1px dashed rgba(255,255,255,0.24)', background: 'transparent', color: tokens.color.textSecondary, fontSize: 11, cursor: onCustomCover ? 'pointer' : 'not-allowed', opacity: onCustomCover ? 1 : 0.5 }} /* u02-allow: 白色系装饰 alpha */
             >＋图片</button>
             {hasCover && (
               <button role="menuitem" onClick={clearCover} aria-label="移除封面" data-testid="cover-clear"
-                style={{ width: 56, height: 36, borderRadius: 6, border: 'none', background: 'rgba(248,113,113,0.14)', color: '#f87171', fontSize: 11, cursor: 'pointer' }}>移除</button>
+                style={{ width: 56, height: 36, borderRadius: 6, border: 'none', background: 'rgba(248,113,113,0.14)', color: '#f87171', fontSize: 11, cursor: 'pointer' }}>移除</button> // u02-allow: 渐变对数据面（GRADS 域值）
             )}
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
           </div>

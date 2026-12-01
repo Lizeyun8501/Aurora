@@ -92,7 +92,7 @@ export default function QueuePanel({ invoke, onClose, onChanged }: Props) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(8, 12, 18, 0.72)',
+        background: 'rgba(8, 12, 18, 0.72)', /* u02-allow: 稀有 rgba */
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
@@ -111,8 +111,8 @@ export default function QueuePanel({ invoke, onClose, onChanged }: Props) {
           flexDirection: 'column',
           background: tokens.color.bgSurface,
           borderRadius: tokens.radius.lg,
-          border: '1px solid rgba(55, 220, 242, 0.25)',
-          boxShadow: '0 24px 64px rgba(0,0,0,0.5)',
+          border: '1px solid rgba(55, 220, 242, 0.25)', /* u02-allow: 焦点软底 */
+          boxShadow: '0 24px 64px rgba(0,0,0,0.5)', /* u02-allow: 阴影 alpha */
           overflow: 'hidden',
         }}
       >
@@ -122,7 +122,7 @@ export default function QueuePanel({ invoke, onClose, onChanged }: Props) {
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: tokens.spacing.md,
-            borderBottom: '1px solid rgba(255,255,255,0.08)',
+            borderBottom: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
           }}
         >
           <strong style={{ fontSize: tokens.typography.heading.size }}>
@@ -180,7 +180,7 @@ export default function QueuePanel({ invoke, onClose, onChanged }: Props) {
               </thead>
               <tbody>
                 {items.map((it) => (
-                  <tr key={it.id} style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+                  <tr key={it.id} style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}> /* u02-allow: 白色系装饰 alpha */
                     <td style={thTdStyle}>
                       <span
                         title="Priority 权重（数值越小越优先补发）"
@@ -265,7 +265,7 @@ const thTdStyle: React.CSSProperties = {
 
 const actionBtnStyle: React.CSSProperties = {
   background: tokens.color.bgElevated,
-  border: '1px solid rgba(255,255,255,0.10)',
+  border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.md,
   padding: `${tokens.spacing.sm + 2}px ${tokens.spacing.md}px`,
   color: tokens.color.textPrimary,

@@ -28,7 +28,7 @@ interface ReviewDayStatDto {
 
 const HOT = tokens.color.accentViolet;
 // R18：again_rate 超过该阈值的柱体染警示色（克制小面积标记）。
-const WARN = '#F58323';
+const WARN = '#F58323'; /* u02-allow: 属地面稀有值（语义分类待五段收编） */
 const WARN_RATE = 0.3;
 
 function StatCard({
@@ -45,7 +45,7 @@ function StatCard({
       style={{
         flex: 1,
         background: tokens.color.bgSurface,
-        border: `1px solid ${hot ? 'rgba(201,169,255,0.35)' : 'rgba(255,255,255,0.08)'}`,
+        border: `1px solid ${hot ? 'rgba(201,169,255,0.35)' : 'rgba(255,255,255,0.08)'}`, /* u02-allow: 稀有 rgba */
         borderRadius: tokens.radius.md,
         padding: tokens.spacing.sm,
         textAlign: 'center',
@@ -133,7 +133,7 @@ function ReviewStatsPanel({ invoke }: { invoke: InvokeFn | null }): React.ReactE
           marginTop: tokens.spacing.sm,
           padding: tokens.spacing.sm,
           background: tokens.color.bgSurface,
-          border: '1px solid rgba(255,255,255,0.08)',
+          border: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
           borderRadius: tokens.radius.md,
         }}
       >
@@ -156,7 +156,7 @@ function ReviewStatsPanel({ invoke }: { invoke: InvokeFn | null }): React.ReactE
                 style={{
                   width: '70%',
                   height: `${Math.max(v > 0 ? 8 : 2, (v / maxDue) * 100)}%`,
-                  background: i === 0 ? HOT : 'rgba(201,169,255,0.35)',
+                  background: i === 0 ? HOT : 'rgba(201,169,255,0.35)', /* u02-allow: 稀有 rgba */
                   borderRadius: 2,
                 }}
               />
@@ -175,7 +175,7 @@ function ReviewStatsPanel({ invoke }: { invoke: InvokeFn | null }): React.ReactE
           marginTop: tokens.spacing.sm,
           padding: tokens.spacing.sm,
           background: tokens.color.bgSurface,
-          border: '1px solid rgba(255,255,255,0.08)',
+          border: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
           borderRadius: tokens.radius.md,
         }}
       >
@@ -203,7 +203,7 @@ function ReviewStatsPanel({ invoke }: { invoke: InvokeFn | null }): React.ReactE
                 style={{
                   width: '70%',
                   height: `${Math.max(v > 0 ? 8 : 2, (v / maxRev) * 100)}%`,
-                  background: v === 0 ? 'rgba(201,169,255,0.18)' : warn ? WARN : HOT,
+                  background: v === 0 ? 'rgba(201,169,255,0.18)' : warn ? WARN : HOT, /* u02-allow: 稀有 rgba */
                   borderRadius: 2,
                 }}
               />

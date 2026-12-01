@@ -126,16 +126,16 @@ describe('auroraSchema', () => {
     // toDOM: span+style color
     const doc = auroraSchema.node('doc', null, [
       auroraSchema.node('paragraph', null, [
-        auroraSchema.text('红色重点', [auroraSchema.mark('fontColor', { color: '#dc2626' })]),
+        auroraSchema.text('红色重点', [auroraSchema.mark('fontColor', { color: '#dc2626' })]), /* u02-allow: 稀有 hex */
       ]),
     ]);
     const html = proseDocToHtml(doc);
-    // jsdom/浏览器 style 归一: #dc2626 → rgb(220, 38, 38)（视觉等价）
-    expect(html).toContain('color: rgb(220, 38, 38)');
+    // jsdom/浏览器 style 归一: #dc2626 → rgb(220, 38, 38)（视觉等价） /* u02-allow: 稀有 rgba */
+    expect(html).toContain('color: rgb(220, 38, 38)'); /* u02-allow: 稀有 rgba */
     // parseDOM: 回读同色（rgb 归一形态）
     const back = proseHtmlToDoc(html);
     const mark = back.firstChild?.firstChild?.marks.find((m) => m.type.name === 'fontColor');
-    expect(mark?.attrs.color).toBe('rgb(220, 38, 38)');
+    expect(mark?.attrs.color).toBe('rgb(220, 38, 38)'); /* u02-allow: 稀有 rgba */
   });
 
   it('fontSize mark: 定义+HTML 往返（VIVO 原子笔记·字号调节）', () => {
@@ -165,9 +165,9 @@ describe('auroraSchema', () => {
     const doc = auroraSchema.node('doc', null, [
       auroraSchema.node('paragraph', null, [
         auroraSchema.text('复合', [
-          auroraSchema.mark('fontColor', { color: '#2563eb' }),
+          auroraSchema.mark('fontColor', { color: '#2563eb' }), /* u02-allow: 稀有 hex */
           auroraSchema.mark('fontSize', { size: '20' }),
-          auroraSchema.mark('highlight', { color: '#fef08a' }),
+          auroraSchema.mark('highlight', { color: '#fef08a' }), /* u02-allow: 稀有 hex */
         ]),
       ]),
     ]);

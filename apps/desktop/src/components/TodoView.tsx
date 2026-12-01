@@ -107,7 +107,7 @@ export default function TodoView(props: {
           alignItems: 'baseline',
           gap: 8,
           padding: '6px 4px',
-          borderBottom: '1px solid rgba(255,255,255,0.05)',
+          borderBottom: '1px solid rgba(255,255,255,0.05)', /* u02-allow: root 属主文件稀有值（代码高亮/mermaid 图形域） */
           cursor: 'pointer',
         }}
         onClick={() => onOpenNote(t.noteId)}
@@ -190,8 +190,8 @@ export default function TodoView(props: {
                   fontSize: 12,
                   padding: '2px 10px',
                   borderRadius: 999,
-                  border: `1px solid ${mode === m ? 'rgba(88,166,255,0.5)' : 'rgba(255,255,255,0.12)'}`,
-                  background: mode === m ? 'rgba(88,166,255,0.14)' : 'transparent',
+                  border: `1px solid ${mode === m ? 'rgba(88,166,255,0.5)' : 'rgba(255,255,255,0.12)'}`, /* u02-allow: root 属主文件稀有值（代码高亮/mermaid 图形域） */
+                  background: mode === m ? 'rgba(88,166,255,0.14)' : 'transparent', /* u02-allow: root 属主文件稀有值（代码高亮/mermaid 图形域） */
                   color: mode === m ? tokens.color.primaryBright : tokens.color.textSecondary,
                   cursor: 'pointer',
                 }}

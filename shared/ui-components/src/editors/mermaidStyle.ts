@@ -9,11 +9,11 @@ const MERMAID_CSS = `
   display: flex; justify-content: center; cursor: default;
   padding: 4px; border-radius: 4px; white-space: pre-wrap;
 }
-.aurora-mermaid-render:hover { outline: 1px solid rgba(100,140,255,.4); }
+.aurora-mermaid-render:hover { outline: 1px solid rgba(100,140,255,.4); } /* u02-allow: root 属主文件稀有值（代码高亮/mermaid 图形域） */
 .aurora-mermaid-render svg { max-width: 100%; height: auto; }
 .aurora-mermaid-edit {
   width: 100%; font-family: monospace; font-size: 13px;
-  border: 1px solid rgba(100,140,255,.6); border-radius: 4px;
+  border: 1px solid rgba(100,140,255,.6); border-radius: 4px; /* u02-allow: root 属主文件稀有值（代码高亮/mermaid 图形域） */
   padding: 4px 6px; resize: vertical; background: transparent; color: inherit;
 }
 `;

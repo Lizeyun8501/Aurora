@@ -1,3 +1,4 @@
+import tokens from '@aurora/design-tokens';
 /**
  * C-04（TA 2026-11-18）: 笔记图标——单一事实源。
  *
@@ -9,24 +10,24 @@ import type { ReactElement } from 'react';
 
 export interface IconDef { id: string; label: string; color: string; glyph: string }
 export const BOOK_ICONS: IconDef[] = [
-  { id: 'book-red', label: '红本', color: '#ef4444', glyph: '📖' },
-  { id: 'book-blue', label: '蓝本', color: '#3b82f6', glyph: '📖' },
-  { id: 'book-green', label: '绿本', color: '#10b981', glyph: '📖' },
-  { id: 'book-amber', label: '橙本', color: '#f59e0b', glyph: '📖' },
-  { id: 'book-purple', label: '紫本', color: '#8b5cf6', glyph: '📖' },
-  { id: 'book-slate', label: '灰本', color: '#64748b', glyph: '📁' },
-  { id: 'book-rose', label: '粉本', color: '#f43f5e', glyph: '📚' },
-  { id: 'box-brown', label: '档案盒', color: '#a16207', glyph: '🗂' },
+  { id: 'book-red', label: '红本', color: tokens.color.niRed, glyph: '📖' },
+  { id: 'book-blue', label: '蓝本', color: tokens.color.niBlue, glyph: '📖' },
+  { id: 'book-green', label: '绿本', color: tokens.color.niGreen, glyph: '📖' },
+  { id: 'book-amber', label: '橙本', color: tokens.color.niAmber, glyph: '📖' },
+  { id: 'book-purple', label: '紫本', color: tokens.color.niViolet, glyph: '📖' },
+  { id: 'book-slate', label: '灰本', color: tokens.color.niSlate, glyph: '📁' },
+  { id: 'book-rose', label: '粉本', color: tokens.color.niRose, glyph: '📚' },
+  { id: 'box-brown', label: '档案盒', color: tokens.color.niGold, glyph: '🗂' },
 ];
 export const DOC_ICONS: IconDef[] = [
-  { id: 'doc-plain', label: '文档', color: '#94a3b8', glyph: '📄' },
-  { id: 'doc-note', label: '笔记', color: '#0ea5e9', glyph: '📝' },
-  { id: 'doc-star', label: '星标', color: '#f59e0b', glyph: '⭐' },
-  { id: 'doc-idea', label: '灵感', color: '#a855f7', glyph: '💡' },
-  { id: 'doc-task', label: '待办', color: '#10b981', glyph: '☑' },
-  { id: 'doc-diary', label: '日记', color: '#f43f5e', glyph: '📔' },
-  { id: 'doc-code', label: '代码', color: '#334155', glyph: '⌨' },
-  { id: 'doc-chart', label: '图表', color: '#6366f1', glyph: '📊' },
+  { id: 'doc-plain', label: '文档', color: tokens.color.niSlate, glyph: '📄' },
+  { id: 'doc-note', label: '笔记', color: tokens.color.niSky, glyph: '📝' },
+  { id: 'doc-star', label: '星标', color: tokens.color.niAmber, glyph: '⭐' },
+  { id: 'doc-idea', label: '灵感', color: tokens.color.niPurple, glyph: '💡' },
+  { id: 'doc-task', label: '待办', color: tokens.color.niGreen, glyph: '☑' },
+  { id: 'doc-diary', label: '日记', color: tokens.color.niRose, glyph: '📔' },
+  { id: 'doc-code', label: '代码', color: tokens.color.niInk, glyph: '⌨' },
+  { id: 'doc-chart', label: '图表', color: tokens.color.cpIndigo, glyph: '📊' },
 ];
 export const ALL_ICONS = [...BOOK_ICONS, ...DOC_ICONS];
 

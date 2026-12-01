@@ -1269,7 +1269,7 @@ mod tests {
         // U-03/V26.1: ADR-006 修订——基线 12 键锁定（核心语义面,缺失/漂移
         // 即红）+ 扩展域超集允许（U-02 二段语义域 39 键——消费面收编登记）。
         // 总量登记防无序膨胀: 超过 V26.1 登记数须先改本常量+ADR 同步。
-        const V261_REGISTERED_TOTAL: usize = 64;
+        const V261_REGISTERED_TOTAL: usize = 103;
         for k in expected.iter() {
             assert!(
                 parsed.contains(*k),

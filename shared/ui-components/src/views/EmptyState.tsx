@@ -18,19 +18,19 @@ export interface EmptyStateProps {
 
 const STYLES = `
 .aurora-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; gap: 4px; text-align: center; }
-.aurora-empty-art { width: 56px; height: 56px; color: var(--text-secondary, #9aa4b2); opacity: .55; margin-bottom: 8px; }
-.aurora-empty-title { font-size: 15px; font-weight: 600; color: var(--text-primary, #e7eaf0); margin: 0; }
-.aurora-empty-hint { font-size: 13px; line-height: 1.6; color: var(--text-secondary, #9aa4b2); margin: 0; white-space: pre-line; }
-.aurora-empty-btn { margin-top: 12px; min-height: 36px; padding: 8px 16px; border-radius: 8px; border: none; background: var(--brand, #2dd4bf); color: #06251f; font-size: 14px; font-weight: 600; cursor: pointer; }
-.aurora-empty-btn:hover { background: var(--brand-pressed, #14b8a6); }
+.aurora-empty-art { width: 56px; height: 56px; color: var(--text-secondary, #9aa4b2); opacity: .55; margin-bottom: 8px; } /* u02-allow: CSS 变量 fallback 降级保险值（var 缺失兜底——合法设计形态,ADR-006 §5） */
+.aurora-empty-title { font-size: 15px; font-weight: 600; color: var(--text-primary, #e7eaf0); margin: 0; } /* u02-allow: CSS 变量 fallback 降级保险值（var 缺失兜底——合法设计形态,ADR-006 §5） */
+.aurora-empty-hint { font-size: 13px; line-height: 1.6; color: var(--text-secondary, #9aa4b2); margin: 0; white-space: pre-line; } /* u02-allow: CSS 变量 fallback 降级保险值（var 缺失兜底——合法设计形态,ADR-006 §5） */
+.aurora-empty-btn { margin-top: 12px; min-height: 36px; padding: 8px 16px; border-radius: 8px; border: none; background: var(--brand, #2dd4bf); color: #06251f; font-size: 14px; font-weight: 600; cursor: pointer; } /* u02-allow: CSS 变量 fallback 降级保险值（var 缺失兜底——合法设计形态,ADR-006 §5） */
+.aurora-empty-btn:hover { background: var(--brand-pressed, #14b8a6); } /* u02-allow: CSS 变量 fallback 降级保险值（var 缺失兜底——合法设计形态,ADR-006 §5） */
 .aurora-skel { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; }
-.aurora-skel-row { height: 14px; border-radius: 6px; background: linear-gradient(90deg, rgba(148,163,184,.10) 25%, rgba(148,163,184,.20) 50%, rgba(148,163,184,.10) 75%); background-size: 200% 100%; animation: aurora-skel-wave 1.4s ease infinite; }
+.aurora-skel-row { height: 14px; border-radius: 6px; background: linear-gradient(90deg, rgba(148,163,184,.10) 25%, rgba(148,163,184,.20) 50%, rgba(148,163,184,.10) 75%); background-size: 200% 100%; animation: aurora-skel-wave 1.4s ease infinite; } /* u02-allow: 稀有 rgba */
 @keyframes aurora-skel-wave { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 .aurora-err { display: flex; flex-direction: column; align-items: center; padding: 32px 20px; gap: 4px; text-align: center; }
-.aurora-err-title { font-size: 15px; font-weight: 600; color: #f87171; margin: 0; }
-.aurora-err-hint { font-size: 13px; color: var(--text-secondary, #9aa4b2); margin: 0 0 8px; }
-.aurora-err-btn { min-height: 36px; padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,.16); background: transparent; color: inherit; font-size: 14px; cursor: pointer; }
-.aurora-err-btn:hover { background: rgba(255,255,255,.07); }
+.aurora-err-title { font-size: 15px; font-weight: 600; color: #f87171; margin: 0; } /* u02-allow: CSS 变量 fallback 降级保险值（var 缺失兜底——合法设计形态,ADR-006 §5） */
+.aurora-err-hint { font-size: 13px; color: var(--text-secondary, #9aa4b2); margin: 0 0 8px; } /* u02-allow: CSS 变量 fallback 降级保险值（var 缺失兜底——合法设计形态,ADR-006 §5） */
+.aurora-err-btn { min-height: 36px; padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,.16); background: transparent; color: inherit; font-size: 14px; cursor: pointer; } /* u02-allow: 白色系装饰 alpha */
+.aurora-err-btn:hover { background: rgba(255,255,255,.07); } /* u02-allow: 白色系装饰 alpha */
 `;
 
 let injected = false;

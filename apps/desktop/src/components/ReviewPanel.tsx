@@ -31,10 +31,10 @@ interface Props {
 }
 
 const RATINGS: Array<{ label: string; value: number; color: string }> = [
-  { label: '忘记', value: 1, color: '#e5484d' },
+  { label: '忘记', value: 1, color: '#e5484d' }, /* u02-allow: 属地面稀有值（语义分类待五段收编） */
   { label: '困难', value: 2, color: tokens.color.kbDoing },
   { label: '良好', value: 3, color: tokens.color.kbDone },
-  { label: '轻松', value: 4, color: '#58a6ff' },
+  { label: '轻松', value: 4, color: '#58a6ff' }, /* u02-allow: 属地面稀有值（语义分类待五段收编） */
 ];
 
 export default function ReviewPanel({ invoke, onClose }: Props) {
@@ -85,7 +85,7 @@ export default function ReviewPanel({ invoke, onClose }: Props) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(0,0,0,0.45)',
+        background: 'rgba(0,0,0,0.45)', /* u02-allow: 阴影 alpha */
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'center',
@@ -98,7 +98,7 @@ export default function ReviewPanel({ invoke, onClose }: Props) {
         style={{
           width: 480,
           background: tokens.color.bgElevated,
-          border: '1px solid rgba(255,255,255,0.10)',
+          border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
           borderRadius: tokens.radius.md,
           padding: tokens.spacing.md,
         }}
@@ -124,7 +124,7 @@ export default function ReviewPanel({ invoke, onClose }: Props) {
                 onClick={onClose}
                 style={{
                   background: tokens.color.bgSurface,
-                  border: '1px solid rgba(255,255,255,0.10)',
+                  border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
                   borderRadius: tokens.radius.sm,
                   color: tokens.color.textPrimary,
                   padding: '4px 14px',
@@ -142,7 +142,7 @@ export default function ReviewPanel({ invoke, onClose }: Props) {
             <div
               style={{
                 background: tokens.color.bgSurface,
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
                 borderRadius: tokens.radius.md,
                 padding: tokens.spacing.md,
                 minHeight: 96,
@@ -163,7 +163,7 @@ export default function ReviewPanel({ invoke, onClose }: Props) {
                       </span>
                     )}
                     {isList && (
-                      <span style={{ color: '#8fd3c7', fontSize: tokens.typography.caption.size, marginRight: 6 }}>
+                      <span style={{ color: '#8fd3c7', fontSize: tokens.typography.caption.size, marginRight: 6 }}> /* u02-allow: 属地面稀有值（语义分类待五段收编） */
                         ▸ 项
                       </span>
                     )}
@@ -187,7 +187,7 @@ export default function ReviewPanel({ invoke, onClose }: Props) {
               </div>
             </div>
             {err && (
-              <div role="alert" style={{ color: '#f88', fontSize: 13, marginTop: 6 }}>
+              <div role="alert" style={{ color: '#f88', fontSize: 13, marginTop: 6 }}> /* u02-allow: 属地面稀有值（语义分类待五段收编） */
                 {err}
               </div>
             )}

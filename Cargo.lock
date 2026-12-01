@@ -538,6 +538,7 @@ dependencies = [
  "aurora-core",
  "aurora-entity",
  "aurora-import",
+ "aurora-plugin",
  "aurora-security",
  "aurora-sync",
  "base64 0.22.1",

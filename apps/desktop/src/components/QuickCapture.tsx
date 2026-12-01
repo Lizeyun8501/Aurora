@@ -151,7 +151,7 @@ export default function QuickCapture({ invoke, onClose }: Props) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(8, 12, 18, 0.6)',
+        background: 'rgba(8, 12, 18, 0.6)', /* u02-allow: 稀有 rgba */
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'center',
@@ -251,7 +251,7 @@ export default function QuickCapture({ invoke, onClose }: Props) {
           />
         </div>
         {err && (
-          <div role="alert" style={{ color: '#f88', fontSize: 13, marginTop: 4 }}>
+          <div role="alert" style={{ color: '#f88', fontSize: 13, marginTop: 4 }}> /* u02-allow: 稀有 hex */
             {err}
           </div>
         )}

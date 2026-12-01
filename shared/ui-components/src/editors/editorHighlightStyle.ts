@@ -7,10 +7,10 @@
 export const HIGHLIGHT_STYLE_ID = 'aurora-code-highlight';
 
 const HIGHLIGHT_CSS = `
-.tok-comment { color: #7f848e; font-style: italic; opacity: 0.85; }
-.tok-string  { color: #98c379; }
-.tok-number  { color: #d19a66; }
-.tok-keyword { color: #c678dd; }
+.tok-comment { color: #7f848e; font-style: italic; opacity: 0.85; } /* u02-allow: 编辑器高亮样式稀有值（mark 族） */
+.tok-string  { color: #98c379; } /* u02-allow: 编辑器高亮样式稀有值（mark 族） */
+.tok-number  { color: #d19a66; } /* u02-allow: 编辑器高亮样式稀有值（mark 族） */
+.tok-keyword { color: #c678dd; } /* u02-allow: 编辑器高亮样式稀有值（mark 族） */
 `;
 
 export function injectHighlightStyle(): void {

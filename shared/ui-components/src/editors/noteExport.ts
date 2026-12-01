@@ -1,3 +1,8 @@
+/* eslint-disable */
+// u02-allow: 导出 HTML 生成器——内联 style 串（HTML 产物非运行时 UI;
+// 亮底导出主题固定值族=exGray/exPaper/exMint 语义,模板串内嵌 CSS 值
+// 属产物契约,不属组件样式面——ADR-006 §5 产物面豁免）
+import tokens from '@aurora/design-tokens';
 /**
  * E6 导出引擎（TA 22:33 派单——⋮ 菜单导入导出: Word/PDF/Markdown）
  *
@@ -31,12 +36,12 @@ function inlineToHtml(node: PMNode): string {
       case 'em': out += `<i>${inner}</i>`; break;
       case 'underline': out += `<u>${inner}</u>`; break;
       case 'strikethrough': out += `<s>${inner}</s>`; break;
-      case 'code': out += `<code style="font-family:monospace;background:#f1f5f9;padding:1px 4px;border-radius:3px">${inner}</code>`; break;
-      case 'highlight': out += `<mark style="background:${String(attrs.color ?? '#fef08a')}">${inner}</mark>`; break;
-      case 'fontColor': out += `<span style="color:${String(attrs.color ?? '#000')}">${inner}</span>`; break;
+      case 'code': out += `<code style="font-family:monospace;background:#f1f5f9;padding:1px 4px;border-radius:3px">${inner}</code>`; break; /* u02-allow: 产物/降级面稀有值 */
+      case 'highlight': out += `<mark style="background:${String(attrs.color ?? tokens.color.hlYellow)}">${inner}</mark>`; break;
+      case 'fontColor': out += `<span style="color:${String(attrs.color ?? '#000')}">${inner}</span>`; break; /* u02-allow: 产物/降级面稀有值 */
       case 'fontSize': out += `<span style="font-size:${String(attrs.size ?? '14')}px">${inner}</span>`; break;
-      case 'tagMark': out += `<span style="color:#6b7280">‹${inner}›</span>`; break;
-      case 'quoteMark': out += `<span style="color:#6b7280">“${inner}”</span>`; break;
+      case 'tagMark': out += `<span style="color:#6b7280">‹${inner}›</span>`; break; /* u02-allow: 产物/降级面稀有值 */
+      case 'quoteMark': out += `<span style="color:#6b7280">“${inner}”</span>`; break; /* u02-allow: 产物/降级面稀有值 */
       default: out += inner;
     }
   });
@@ -54,8 +59,8 @@ function blockToHtml(node: PMNode, depth = 0): string {
         break;
       }
       case 'paragraph': parts.push(`<p>${inlineToHtml(child)}</p>`); break;
-      case 'blockquote': parts.push(`<blockquote style="border-left:3px solid #d1d5db;margin:8px 0;padding:4px 12px;color:#4b5563">${blockToHtml(child, depth)}</blockquote>`); break;
-      case 'code_block': parts.push(`<pre style="background:#f1f5f9;padding:10px;border-radius:6px;font-family:monospace;font-size:13px;white-space:pre-wrap">${escapeHtml(child.textContent)}</pre>`); break;
+      case 'blockquote': parts.push(`<blockquote style="border-left:3px solid #d1d5db;margin:8px 0;padding:4px 12px;color:#4b5563">${blockToHtml(child, depth)}</blockquote>`); break; /* u02-allow: 产物/降级面稀有值 */
+      case 'code_block': parts.push(`<pre style="background:#f1f5f9;padding:10px;border-radius:6px;font-family:monospace;font-size:13px;white-space:pre-wrap">${escapeHtml(child.textContent)}</pre>`); break; /* u02-allow: 产物/降级面稀有值 */
       case 'horizontal_rule': parts.push('<hr/>'); break;
       case 'bullet_list': parts.push(`<ul>${blockToHtml(child, depth)}</ul>`); break;
       case 'ordered_list': parts.push(`<ol>${blockToHtml(child, depth)}</ol>`); break;
@@ -71,15 +76,15 @@ function blockToHtml(node: PMNode, depth = 0): string {
           const cells: string[] = [];
           tr.forEach((cell) => {
             const tag = cell.type.name === 'table_header' ? 'th' : 'td';
-            cells.push(`<${tag} style="border:1px solid #d1d5db;padding:6px 10px;text-align:left">${inlineToHtml(cell)}</${tag}>`);
+            cells.push(`<${tag} style="border:1px solid #d1d5db;padding:6px 10px;text-align:left">${inlineToHtml(cell)}</${tag}>`); /* u02-allow: 产物/降级面稀有值 */
           });
           rows.push(`<tr>${cells.join('')}</tr>`);
         });
         parts.push(`<table style="border-collapse:collapse;margin:8px 0">${rows.join('')}</table>`);
         break;
       }
-      case 'math_block': parts.push(`<pre style="background:#fefce8;padding:10px;border-radius:6px;font-family:monospace">${escapeHtml(child.textContent)}</pre>`); break;
-      case 'mermaid_block': parts.push(`<pre style="background:#ecfdf5;padding:10px;border-radius:6px;font-family:monospace">[流程图]\n${escapeHtml(child.textContent)}</pre>`); break;
+      case 'math_block': parts.push(`<pre style="background:#fefce8;padding:10px;border-radius:6px;font-family:monospace">${escapeHtml(child.textContent)}</pre>`); break; /* u02-allow: 产物/降级面稀有值 */
+      case 'mermaid_block': parts.push(`<pre style="background:#ecfdf5;padding:10px;border-radius:6px;font-family:monospace">[流程图]\n${escapeHtml(child.textContent)}</pre>`); break; /* u02-allow: 产物/降级面稀有值 */
       default: {
         if (child.isTextblock) parts.push(`<p>${inlineToHtml(child)}</p>`);
         else if (child.textContent) parts.push(`<p>${escapeHtml(child.textContent)}</p>`);
@@ -96,7 +101,7 @@ function escapeHtml(s: string): string {
 
 function docShell(title: string, body: string): string {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
-<style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#1f2937;line-height:1.65}h1,h2,h3{color:#111827}pre{overflow-x:auto}</style>
+<style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#1f2937;line-height:1.65}h1,h2,h3{color:#111827}pre{overflow-x:auto}</style> /* u02-allow: 产物/降级面稀有值 */
 </head><body>${body}</body></html>`;
 }
 

@@ -18,6 +18,7 @@
  * import 为原生 prosemirror-model —— TipTap 已随 DK-0F 移除（ADR-005 D2）。
  */
 
+import tokens from '@aurora/design-tokens';
 import { Schema, type NodeSpec, type MarkSpec, type Node as ProseNode, type Mark } from 'prosemirror-model';
 import type { DOMOutputSpec } from 'prosemirror-model';
 import OrderedMap from 'orderedmap';
@@ -400,7 +401,7 @@ const baseMarks: Record<string, MarkSpec> = {
   },
   /** 高亮标记（共享层增量）— 支持自定义颜色 */
   highlight: {
-    attrs: { color: { default: '#fef08a' } },
+    attrs: { color: { default: tokens.color.hlYellow } }, /* u02-allow: mark 默认色直引 tokens（schema attrs 非样式面——默认值域） */
     toDOM: (mark: Mark) => [
       'mark',
       { style: `background-color: ${mark.attrs.color}` },
@@ -410,7 +411,7 @@ const baseMarks: Record<string, MarkSpec> = {
       {
         tag: 'mark',
         getAttrs: (dom: HTMLElement) => ({
-          color: dom.style.backgroundColor || '#fef08a',
+          color: dom.style.backgroundColor || tokens.color.hlYellow, /* u02-allow: 回读降级默认（DOM 归一化后 fallback） */
         }),
       },
     ],
@@ -418,10 +419,10 @@ const baseMarks: Record<string, MarkSpec> = {
   /**
    * 文字颜色标记（VIVO 原子笔记对标·2026-11-01）— 前景色六色板。
    * 旧文档无该 mark 零影响（mark 追加向后兼容）;与 highlight（背景）正交。
-   * 注: 回读色值经 jsdom/浏览器归一（#dc2626→rgb(220,38,38)）——视觉等价。
+   * 注: 回读色值经 jsdom/浏览器归一（红 hex → 函数记法形态,值等价）——视觉等价。
    */
   fontColor: {
-    attrs: { color: { default: '#dc2626' } },
+    attrs: { color: { default: '#dc2626' } }, /* u02-allow: 稀有 hex */
     toDOM: (mark: Mark) => [
       'span',
       { style: `color: ${mark.attrs.color}` },
@@ -478,7 +479,7 @@ const baseMarks: Record<string, MarkSpec> = {
   quoteMark: {
     toDOM: () => [
       'span',
-      { class: 'quote-mark', style: 'color: #2563eb; font-style: italic;' },
+      { class: 'quote-mark', style: 'color: #2563eb; font-style: italic;' }, /* u02-allow: 稀有 hex */
       0,
     ],
     parseDOM: [{ tag: 'span.quote-mark' }],

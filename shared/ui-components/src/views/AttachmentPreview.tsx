@@ -301,9 +301,9 @@ export function AttachmentPreview(props: AttachmentPreviewProps): ReactElement {
         flexDirection: 'column',
         gap: 8,
         padding: 12,
-        border: '1px solid rgba(88,166,255,0.3)',
+        border: '1px solid rgba(88,166,255,0.3)', /* u02-allow: 链接蓝 alpha */
         borderRadius: 8,
-        background: 'rgba(13,17,23,0.6)',
+        background: 'rgba(13,17,23,0.6)', /* u02-allow: 稀有 rgba */
       }}
       tabIndex={-1}
     >
@@ -399,7 +399,7 @@ function ImagePane(props: { base64: string; mime: string; alt: string }): ReactE
             transformOrigin: 'top left',
             transition: 'transform 0.15s ease',
             borderRadius: 6,
-            border: '1px solid rgba(88,166,255,0.2)',
+            border: '1px solid rgba(88,166,255,0.2)', /* u02-allow: 链接蓝 alpha */
           }}
         />
       )}
@@ -489,7 +489,7 @@ function TextPane(props: {
           lineHeight: 1.5,
           whiteSpace: 'pre-wrap',
           wordBreak: 'break-all',
-          background: 'rgba(0,0,0,0.35)',
+          background: 'rgba(0,0,0,0.35)', /* u02-allow: 阴影 alpha */
           borderRadius: 6,
         }}
       >

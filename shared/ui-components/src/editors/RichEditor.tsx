@@ -1,3 +1,4 @@
+import tokens from '@aurora/design-tokens';
 // ProseMirror + Loro CRDT 富文本编辑器 — V19 §35（DEV-009）
 //
 // 初始化: platform.getNoteSnapshot(noteId) → LoroDoc.import → EditorView
@@ -80,10 +81,10 @@ function injectSourceModeStyle(): void {
 .aurora-src-toggle {
   position: absolute; top: -28px; right: 0; z-index: 30;
   font-size: 11px; padding: 2px 10px; border-radius: 999px;
-  border: 1px solid rgba(88,166,255,0.4); background: rgba(88,166,255,0.12);
+  border: 1px solid rgba(88,166,255,0.4); background: rgba(88,166,255,0.12); /* u02-allow: 链接蓝 alpha */
   cursor: pointer;
 }
-.aurora-src-toggle[aria-pressed="true"] { background: rgba(88,166,255,0.32); }
+.aurora-src-toggle[aria-pressed="true"] { background: rgba(88,166,255,0.32); } /* u02-allow: 链接蓝 alpha */
 `;
   document.head.appendChild(el);
 }
@@ -581,8 +582,8 @@ function FloatingMenu({ view }: { view: EditorView | null }) {
         title="高亮"
         aria-label="高亮"
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => runCmd(view, toggleMark(auroraSchema.marks.highlight, { color: '#fef08a' }))}
-        style={{ fontWeight: 700, boxShadow: 'inset 0 -0.45em #fef08a' }}
+        onClick={() => runCmd(view, toggleMark(auroraSchema.marks.highlight, { color: tokens.color.hlYellow }))}
+        style={{ fontWeight: 700, boxShadow: `inset 0 -0.45em ${tokens.color.hlYellow}` }}
       >
         ▮
       </button>
@@ -591,8 +592,8 @@ function FloatingMenu({ view }: { view: EditorView | null }) {
         title="红色文字"
         aria-label="红色文字"
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => runCmd(view, toggleMark(auroraSchema.marks.fontColor, { color: '#dc2626' }))}
-        style={{ color: '#dc2626', fontWeight: 800, textDecoration: 'underline' }}
+        onClick={() => runCmd(view, toggleMark(auroraSchema.marks.fontColor, { color: tokens.color.hlRed }))}
+        style={{ color: tokens.color.hlRed, fontWeight: 800, textDecoration: 'underline' }}
       >
         A
       </button>
@@ -730,8 +731,8 @@ export function EditorToolbar({ view, tick }: { view: EditorView | null; tick: n
     ro.observe(el);
     return () => ro.disconnect();
   }, [pop, styleTab]);
-  const FONT_COLORS = ['#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#2563eb', '#7c3aed', '#475569'];
-  const HL_COLORS = ['#fef08a', '#bbf7d0', '#bae6fd', '#fbcfe8', '#fed7aa', '#e9d5ff'];
+  const FONT_COLORS = [tokens.color.hlRed, tokens.color.hlOrange, tokens.color.hlGold, tokens.color.hlGreen, tokens.color.hlBlue, tokens.color.hlViolet, tokens.color.niSlate];
+  const HL_COLORS = [tokens.color.hlYellow, tokens.color.hlBgGreen, tokens.color.hlBgBlue, tokens.color.hlBgPink, tokens.color.hlBgOrange, tokens.color.hlBgViolet];
   // E26-③（TA 22:13）: 字号数字级——S/M/L/XL 抽象档改数字直接可读（12-30 七级）
   const SIZES: Array<[string, string]> = [
     ['12', '12'], ['14', '14'], ['16', '16'], ['18', '18'], ['20', '20'], ['24', '24'], ['30', '30'],
@@ -977,7 +978,7 @@ export function EditorToolbar({ view, tick }: { view: EditorView | null; tick: n
               onClick={() => { runCmd(view, toggleMark(auroraSchema.marks.quoteMark)); }}>引语</button>
             <button className="tb-style-btn hl-prev" title="高亮背景（黄）"
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => { runCmd(view, toggleMark(auroraSchema.marks.highlight, { color: '#fef08a' })); }}>高亮</button>
+              onClick={() => { runCmd(view, toggleMark(auroraSchema.marks.highlight, { color: tokens.color.hlYellow })); }}>高亮</button>
             <button className="tb-style-btn red-prev" title="红色强调（红+粗）"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
@@ -985,7 +986,7 @@ export function EditorToolbar({ view, tick }: { view: EditorView | null; tick: n
                 const { from, to } = view.state.selection;
                 const tr = view.state.tr;
                 tr.removeMark(from, to, auroraSchema.marks.fontColor);
-                tr.addMark(from, to, auroraSchema.mark('fontColor', { color: '#dc2626' }));
+                tr.addMark(from, to, auroraSchema.mark('fontColor', { color: tokens.color.hlRed }));
                 tr.addMark(from, to, auroraSchema.mark('strong'));
                 view.dispatch(tr);
                

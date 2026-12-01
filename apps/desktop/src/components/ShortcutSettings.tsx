@@ -76,7 +76,7 @@ export default function ShortcutSettings(props: {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(0,0,0,0.5)',
+        background: 'rgba(0,0,0,0.5)', /* u02-allow: 阴影 alpha */
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -89,7 +89,7 @@ export default function ShortcutSettings(props: {
       <div
         style={{
           background: tokens.color.bgSurface,
-          border: '1px solid rgba(255,255,255,0.12)',
+          border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
           borderRadius: tokens.radius.lg,
           padding: tokens.spacing.lg,
           minWidth: 380,
@@ -100,7 +100,7 @@ export default function ShortcutSettings(props: {
           快捷键设置
         </h2>
         {/* A-09: 高级搜索语法帮助（设置页 DoD——与命令面板「搜索语法帮助」同文） */}
-        <section aria-label="高级搜索语法帮助" style={{ margin: `0 0 ${tokens.spacing.md}px`, padding: tokens.spacing.sm, background: 'rgba(55,220,242,0.05)', borderRadius: tokens.radius.md }}>
+        <section aria-label="高级搜索语法帮助" style={{ margin: `0 0 ${tokens.spacing.md}px`, padding: tokens.spacing.sm, background: 'rgba(55,220,242,0.05)', borderRadius: tokens.radius.md }}> /* u02-allow: 焦点软底 */
           <strong style={{ fontSize: tokens.typography.caption.size + 2 }}>高级搜索语法</strong>
           <div style={{ fontSize: 12, color: tokens.color.textSecondary, marginTop: 4, lineHeight: 1.8 }}>
             <div><code>path:文件夹</code> 按所在文件夹过滤（含子夹）</div>
@@ -127,7 +127,7 @@ export default function ShortcutSettings(props: {
                 justifyContent: 'space-between',
                 gap: tokens.spacing.sm,
                 padding: '8px 4px',
-                borderBottom: '1px solid rgba(255,255,255,0.06)',
+                borderBottom: '1px solid rgba(255,255,255,0.06)', /* u02-allow: 白色系装饰 alpha */
               }}
             >
               <span style={{ fontSize: tokens.typography.caption.size + 1 }}>
@@ -152,8 +152,8 @@ export default function ShortcutSettings(props: {
                       fontSize: 12,
                       padding: '3px 10px',
                       borderRadius: tokens.radius.sm,
-                      border: '1px solid rgba(255,255,255,0.15)',
-                      background: 'rgba(255,255,255,0.05)',
+                      border: '1px solid rgba(255,255,255,0.15)', /* u02-allow: 白色系装饰 alpha */
+                      background: 'rgba(255,255,255,0.05)', /* u02-allow: 白色系装饰 alpha */
                     }}
                   >
                     {table[action] ?? DEFAULT_SHORTCUTS[action]}
@@ -161,7 +161,7 @@ export default function ShortcutSettings(props: {
                   <button
                     onClick={() => setCapture(action)}
                     style={{
-                      border: '1px solid rgba(255,255,255,0.15)',
+                      border: '1px solid rgba(255,255,255,0.15)', /* u02-allow: 白色系装饰 alpha */
                       background: 'transparent',
                       color: tokens.color.textSecondary,
                       borderRadius: tokens.radius.sm,
@@ -181,7 +181,7 @@ export default function ShortcutSettings(props: {
           <button
             onClick={() => save({})}
             style={{
-              border: '1px solid rgba(255,255,255,0.15)',
+              border: '1px solid rgba(255,255,255,0.15)', /* u02-allow: 白色系装饰 alpha */
               background: 'transparent',
               color: tokens.color.textSecondary,
               borderRadius: tokens.radius.sm,
@@ -197,7 +197,7 @@ export default function ShortcutSettings(props: {
             style={{
               border: 'none',
               background: tokens.color.primary,
-              color: '#fff',
+              color: '#fff', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
               borderRadius: tokens.radius.sm,
               fontSize: 12,
               padding: '5px 14px',

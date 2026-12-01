@@ -12,6 +12,12 @@ export default defineConfig({
         '../../shared/ui-components/src/index.ts',
         import.meta.url,
       ).pathname,
+      // U-02 四段: shared 组件 tokens 单源引（同移动 C-09 模式——
+      // tsconfig.base paths 管 tsc,vite alias 管运行时）
+      '@aurora/design-tokens': new URL(
+        './src/design/tokens.ts',
+        import.meta.url,
+      ).pathname,
     },
   },
   server: {

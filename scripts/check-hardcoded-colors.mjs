@@ -87,17 +87,18 @@ for (const [rel, n] of Object.entries(byFile).sort((a, b) => b[1] - a[1]).slice(
 for (const f of findings.slice(0, 20)) console.log(`   ${f.rel}:${f.line}  ${f.hit}`);
 console.log(`硬编码颜色扫描: ${scanned} 文件 · 违规 ${findings.length} 处（合法定义面: tokens.ts/themeVm.ts/CSS :root 段豁免）`);
 const mobileFindings = findings.filter((f) => f.rel.startsWith('apps/mobile'));
-const DESKTOP_WARN_THRESHOLD = 300; // U-02 三段收紧: 500→300（291 存量——rgba 豁免+hex 清偿后）
+// U-02 四段终态: 全量阻断（清零达成——2026-12-01;此后任何新违规即红）
+const DESKTOP_WARN_THRESHOLD = 0;
 if (mobileFindings.length > 0) {
   console.log(`❌ 移动端使用面违规 ${mobileFindings.length} 处（U-02 已清零——此为回归,阻断）`);
   process.exit(1);
 }
 if (findings.length > DESKTOP_WARN_THRESHOLD) {
-  console.log(`❌ 总违规 ${findings.length} > 阈值 ${DESKTOP_WARN_THRESHOLD}（桌面基线 470,只增不减——阻断防恶化）`);
+  console.log(`❌ 总违规 ${findings.length} > 阈值 ${DESKTOP_WARN_THRESHOLD}（U-02 四段清零后全量阻断——任何新硬编码即红）`);
   process.exit(1);
 }
 if (findings.length > 0) {
-  console.log(`⚠️  桌面面存量 ${findings.length} 处（≤阈值 300——rgba 装饰面豁免后余=shared 桌面组件+稀有值;清零后本门禁升全量阻断）`);
+  console.log(`✅ 零硬编码颜色违规（全量阻断模式）`);
 } else {
   console.log('✅ 零硬编码颜色违规（全量阻断模式）');
 }

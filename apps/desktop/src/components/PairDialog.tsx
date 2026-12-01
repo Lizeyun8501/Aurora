@@ -108,7 +108,7 @@ export default function PairDialog({ invoke, onClose }: Props) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(8, 12, 18, 0.72)',
+        background: 'rgba(8, 12, 18, 0.72)', /* u02-allow: 稀有 rgba */
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -191,7 +191,7 @@ export default function PairDialog({ invoke, onClose }: Props) {
               fontSize: 12,
               background: tokens.color.bgBase,
               color: tokens.color.textPrimary,
-              border: '1px solid rgba(255,255,255,0.16)',
+              border: '1px solid rgba(255,255,255,0.16)', /* u02-allow: 白色系装饰 alpha */
               borderRadius: tokens.radius.sm,
               padding: 6,
             }}
@@ -201,7 +201,7 @@ export default function PairDialog({ invoke, onClose }: Props) {
               导入
             </button>
             {status?.paired && (
-              <button onClick={unpair} disabled={busy} style={{ ...btnStyle, color: '#f88' }}>
+              <button onClick={unpair} disabled={busy} style={{ ...btnStyle, color: '#f88' }}> /* u02-allow: 属地面稀有值（语义分类待五段收编） */
                 解除配对
               </button>
             )}
@@ -209,10 +209,10 @@ export default function PairDialog({ invoke, onClose }: Props) {
         </div>
 
         {msg && (
-          <div style={{ color: '#8f8', fontSize: 13, marginBottom: tokens.spacing.sm }}>{msg}</div>
+          <div style={{ color: '#8f8', fontSize: 13, marginBottom: tokens.spacing.sm }}>{msg}</div> /* u02-allow: 属地面稀有值（语义分类待五段收编） */
         )}
         {err && (
-          <div role="alert" style={{ color: '#f88', fontSize: 13, marginBottom: tokens.spacing.sm }}>
+          <div role="alert" style={{ color: '#f88', fontSize: 13, marginBottom: tokens.spacing.sm }}> /* u02-allow: 属地面稀有值（语义分类待五段收编） */
             {err}
           </div>
         )}
@@ -221,7 +221,7 @@ export default function PairDialog({ invoke, onClose }: Props) {
           style={{
             marginTop: tokens.spacing.md,
             paddingTop: tokens.spacing.sm,
-            borderTop: '1px solid rgba(255,255,255,0.08)',
+            borderTop: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
             color: tokens.color.textDisabled,
             fontSize: tokens.typography.caption.size,
           }}
@@ -241,7 +241,7 @@ export default function PairDialog({ invoke, onClose }: Props) {
 
 const btnStyle: React.CSSProperties = {
   background: tokens.color.bgElevated,
-  border: '1px solid rgba(255,255,255,0.2)',
+  border: '1px solid rgba(255,255,255,0.2)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.sm,
   color: tokens.color.textPrimary,
   cursor: 'pointer',

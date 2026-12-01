@@ -20,7 +20,7 @@ type InvokeFn = (cmd: string, args?: Record<string, unknown>) => Promise<unknown
 const btn = {
   background: tokens.color.bgElevated,
   color: tokens.color.textPrimary,
-  border: '1px solid rgba(255,255,255,0.12)',
+  border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.md,
   padding: `${tokens.spacing.xs + 2}px ${tokens.spacing.sm + 2}px`,
   fontSize: tokens.typography.caption.size,
@@ -188,7 +188,7 @@ export default function TrashView({ invoke }: { invoke: InvokeFn | null }): Reac
                 padding: tokens.spacing.sm,
                 background: tokens.color.bgElevated,
                 borderRadius: tokens.radius.md,
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
               }}
             >
               <input

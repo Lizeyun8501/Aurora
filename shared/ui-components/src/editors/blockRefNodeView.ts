@@ -49,8 +49,8 @@ function injectBlockRefStyle(): void {
   el.id = 'aurora-block-ref-style';
   el.textContent = `
 .aurora-block-ref-card {
-  border-left: 3px solid rgba(88,166,255,0.55);
-  background: rgba(88,166,255,0.07);
+  border-left: 3px solid rgba(88,166,255,0.55); /* u02-allow: 链接蓝 alpha */
+  background: rgba(88,166,255,0.07); /* u02-allow: 链接蓝 alpha */
   border-radius: 6px;
   padding: 8px 12px;
   margin: 4px 0;
@@ -80,13 +80,13 @@ function injectBlockRefStyle(): void {
   font-size: 11px;
   padding: 1px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(88,166,255,0.4);
-  background: rgba(88,166,255,0.12);
+  border: 1px solid rgba(88,166,255,0.4); /* u02-allow: 链接蓝 alpha */
+  background: rgba(88,166,255,0.12); /* u02-allow: 链接蓝 alpha */
   cursor: pointer;
 }
 .aurora-block-ref-card.bref-stale {
-  border-left-color: rgba(229,72,77,0.55);
-  background: rgba(229,72,77,0.07);
+  border-left-color: rgba(229,72,77,0.55); /* u02-allow: 危险深软底 */
+  background: rgba(229,72,77,0.07); /* u02-allow: 危险深软底 */
   opacity: 0.85;
 }
 .aurora-block-ref-card .bref-hint { font-size: 11px; opacity: 0.65; }

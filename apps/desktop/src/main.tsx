@@ -119,7 +119,7 @@ function AppShell() {
           gap: tokens.spacing.md,
           padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
           background: tokens.color.bgSurface,
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
+          borderBottom: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
         }}
       >
         <strong style={{ fontSize: tokens.typography.title.size }}>Aurora Note</strong>
@@ -130,7 +130,7 @@ function AppShell() {
           style={{
             flex: 1,
             background: tokens.color.bgElevated,
-            border: '1px solid rgba(255,255,255,0.10)',
+            border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.sm + 2}px ${tokens.spacing.md}px`,
             color: tokens.color.textPrimary,
