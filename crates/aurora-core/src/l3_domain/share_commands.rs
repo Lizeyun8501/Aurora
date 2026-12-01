@@ -168,10 +168,7 @@ impl ShareCommands {
     pub fn unpublish(&self, note_id: &str) {
         self.state_store
             .set_publish_state(note_id, PublishState::Private);
-        self.pending
-            .lock()
-            .expect("pending poison")
-            .remove(note_id);
+        self.pending.lock().expect("pending poison").remove(note_id);
     }
 
     /// 防护 4: 发布态查询（顶栏常驻标识数据源——Published 即渲染红条）。
@@ -223,7 +220,10 @@ mod tests {
     #[test]
     fn f01_guard_private_workspace_forbidden() {
         let (c, _) = cmds();
-        assert_eq!(c.can_publish("n-private"), Err(PublishError::PrivateWorkspaceForbidden));
+        assert_eq!(
+            c.can_publish("n-private"),
+            Err(PublishError::PrivateWorkspaceForbidden)
+        );
         assert_eq!(
             c.intent("n-private").err(),
             Some(PublishError::PrivateWorkspaceForbidden)
@@ -239,7 +239,10 @@ mod tests {
         assert!(c.publish(&tok).is_ok());
         assert_eq!(c.publish_state("n-pub"), PublishState::Published);
         // 单次有效——同 token 重放拒
-        assert_eq!(c.publish(&tok).err(), Some(PublishError::IntentTokenInvalid));
+        assert_eq!(
+            c.publish(&tok).err(),
+            Some(PublishError::IntentTokenInvalid)
+        );
     }
 
     /// 防护 2: token 过期（issued_at 前拨 60s——过期即 Expired 专型）。
@@ -279,11 +282,9 @@ mod tests {
                 self.0.lock().unwrap().get(note_id).cloned()
             }
         }
-        let shared: std::sync::Arc<std::sync::Mutex<HashMap<String, String>>> =
-            std::sync::Arc::new(std::sync::Mutex::new(HashMap::from([(
-                "n-win".to_string(),
-                "public".to_string(),
-            )])));
+        let shared: std::sync::Arc<std::sync::Mutex<HashMap<String, String>>> = std::sync::Arc::new(
+            std::sync::Mutex::new(HashMap::from([("n-win".to_string(), "public".to_string())])),
+        );
         let st_shared: std::sync::Arc<std::sync::Mutex<HashMap<String, PublishState>>> =
             std::sync::Arc::new(std::sync::Mutex::new(HashMap::new()));
         struct ArcSt(std::sync::Arc<std::sync::Mutex<HashMap<String, PublishState>>>);
@@ -301,16 +302,16 @@ mod tests {
         );
         let tok = c.intent("n-win").expect("intent while public");
         // 移入 private 区（intent 与 publish 之间的危险窗口）
-        shared.lock().unwrap().insert("n-win".into(), "private".into());
+        shared
+            .lock()
+            .unwrap()
+            .insert("n-win".into(), "private".into());
         assert_eq!(
             c.publish(&tok).err(),
             Some(PublishError::PrivateWorkspaceForbidden)
         );
         // 状态未翻（fail-closed——防护 4 状态面无泄漏）
-        assert_eq!(
-            st_shared.lock().unwrap().get("n-win").copied(),
-            None
-        );
+        assert_eq!(st_shared.lock().unwrap().get("n-win").copied(), None);
     }
 
     /// 防护 4: unpublish 翻回 + 未知笔记默认 Private（防护 1 非默认）。
@@ -325,5 +326,4 @@ mod tests {
         // 未知笔记默认未发布（防护 1: 非默认发布）
         assert_eq!(c.publish_state("n-unknown"), PublishState::Private);
     }
-
 }

@@ -19,10 +19,10 @@ pub mod ocr_service;
 pub mod system_settings;
 pub mod today_view;
 
+pub mod share_commands;
 /// V19 DEF-003 五子层架构视图（core_data / knowledge / intelligence /
 /// productivity / integration），含依赖方向约束说明。
-pub mod sublayers;
-pub mod share_commands; // F-01/DK-13: 公开发布四重防护（intent 两段式+private 禁出+状态源）
+pub mod sublayers; // F-01/DK-13: 公开发布四重防护（intent 两段式+private 禁出+状态源）
 
 /// V26 M2/DK-06: 任务依赖环检测。
 ///

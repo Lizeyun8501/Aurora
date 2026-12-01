@@ -346,18 +346,34 @@ impl UniffiAppCore {
             }
         }
         /// 内存状态存储（PublishState——顶栏标识源;KV 持久化后续段）。
-        struct MemState(std::sync::Mutex<std::collections::HashMap<String, aurora_core::l3_domain::share_commands::PublishState>>);
+        struct MemState(
+            std::sync::Mutex<
+                std::collections::HashMap<
+                    String,
+                    aurora_core::l3_domain::share_commands::PublishState,
+                >,
+            >,
+        );
         impl PublishStateStore for MemState {
-            fn get_publish_state(&self, note_id: &str) -> Option<aurora_core::l3_domain::share_commands::PublishState> {
+            fn get_publish_state(
+                &self,
+                note_id: &str,
+            ) -> Option<aurora_core::l3_domain::share_commands::PublishState> {
                 self.0.lock().unwrap().get(note_id).copied()
             }
-            fn set_publish_state(&self, note_id: &str, state: aurora_core::l3_domain::share_commands::PublishState) {
+            fn set_publish_state(
+                &self,
+                note_id: &str,
+                state: aurora_core::l3_domain::share_commands::PublishState,
+            ) {
                 self.0.lock().unwrap().insert(note_id.into(), state);
             }
         }
         std::sync::Arc::new(ShareCommands::new(
             Box::new(DenyAllWs),
-            Box::new(MemState(std::sync::Mutex::new(std::collections::HashMap::new()))),
+            Box::new(MemState(std::sync::Mutex::new(
+                std::collections::HashMap::new(),
+            ))),
         ))
     }
 
@@ -1942,10 +1958,8 @@ impl UniffiAppCore {
         }) else {
             return "[]".into();
         };
-        serde_json::to_string(
-            &self.runtime.block_on(tp.get_dependencies(task_id)),
-        )
-        .unwrap_or_else(|_| "[]".into())
+        serde_json::to_string(&self.runtime.block_on(tp.get_dependencies(task_id)))
+            .unwrap_or_else(|_| "[]".into())
     }
 
     /// 范围查询 JSON [from_ms, to_ms)（事件与 [from,to) 有交叠即命中——
@@ -4437,7 +4451,6 @@ mod tests {
         assert!(err.to_string().contains("P2P 未启用"));
     }
 
-
     /// F-11: 市场列表/详情桥——空注册表 []+publish 后可列可查+serde snake_case 契约。
     #[test]
     fn f11_marketplace_list_get_roundtrip() {
@@ -4470,7 +4483,6 @@ mod tests {
         assert!(one.contains("demo-plugin"));
         assert_eq!(core.marketplace_get_json("no-such"), "");
     }
-
 
     /// F-01: 发布防护 FFI 面——DenyAllWs 缺省全拒（private 禁出+fail-closed）。
     #[test]
@@ -4519,7 +4531,10 @@ mod tests {
         let err = core.task_set_dependency(&a, &b).unwrap_err();
         assert!(err.contains("成环"), "环拒消息应含路径: {err}");
         // ④ 自依赖拒
-        assert!(core.task_set_dependency(&a, &a).unwrap_err().contains("自依赖"));
+        assert!(core
+            .task_set_dependency(&a, &a)
+            .unwrap_err()
+            .contains("自依赖"));
         // ⑤ 移除→幂等
         assert_eq!(core.task_remove_dependency(&b, &a), Ok(()));
         assert_eq!(core.task_get_dependencies(&b), "[]");
