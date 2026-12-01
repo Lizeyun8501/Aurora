@@ -335,11 +335,20 @@ function TaskRowF04({ t, tasks, onTasks, showToast, onOpenTask, lp, toggle, cycl
           {subs.length > 0 && <span className="task-sub-prog">{subDone}/{subs.length}</span>}
           <span className="task-meta-time">{relativeTime(new Date(t.createdAt).toISOString())}</span>
         </div>
-        {(depsMap[t.id]?.length ?? 0) > 0 && (
+        {/* F-03: 前置入口恒显（0 依赖=「＋ 前置」弱入口——否则首条依赖
+            无处可加:Alpha 3c130c4 缺陷修——依赖区只在 N≥1 渲染,闭环断在
+            首条添加;Bravo E2E 全链需要 UI 侧首建入口） */}
+        {(depsMap[t.id]?.length ?? 0) > 0 ? (
           <button type="button" className="task-dep-row"
             onClick={(e) => { e.stopPropagation(); onManageDeps(t.id); }}
             aria-label={`管理前置任务（${depsMap[t.id]!.length} 项）`}>
             前置 {depsMap[t.id]!.length} 项 ⏳
+          </button>
+        ) : (
+          <button type="button" className="task-dep-row task-dep-add"
+            onClick={(e) => { e.stopPropagation(); onManageDeps(t.id); }}
+            aria-label={`添加前置任务——${t.text}`}>
+            ＋ 前置
           </button>
         )}
       </div>

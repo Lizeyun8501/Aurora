@@ -13,6 +13,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import tokens from '../design/tokens';
+import TaskDependencyPanel from './TaskDependencyPanel';
 
 type InvokeFn = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
@@ -41,12 +42,19 @@ export default function KanbanBoard(props: {
   const [failed, setFailed] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState<string | null>(null);
+  /* F-03: 依赖管理面板（行卡 🔗 入口开）;blocked 真值（内核派生态）。 */
+  const [depPanel, setDepPanel] = useState<BoardTask | null>(null);
+  const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
 
   const reload = useCallback(() => {
     if (!invoke) return;
     invoke('cmd_board_tasks')
       .then((rows) => setTasks((rows as BoardTask[]) ?? []))
       .catch(() => setFailed(true));
+    /* F-03: blocked 派生态（any 前置非终态——内核单源;替代 v1 恒 false 占位） */
+    invoke('cmd_blocked_task_ids')
+      .then((ids) => setBlockedIds(new Set((ids as string[]) ?? [])))
+      .catch(() => undefined); /* blocked 拉取失败不阻断看板主数据 */
   }, [invoke]);
 
   useEffect(() => {
@@ -182,9 +190,29 @@ export default function KanbanBoard(props: {
                   <div style={{ fontSize: 13, color: tokens.color.textPrimary, marginBottom: 2 }}>
                     {t.title}
                   </div>
-                  <div style={{ fontSize: 11, color: tokens.color.textSecondary, display: 'flex', gap: 6 }}>
+                  <div style={{ fontSize: 11, color: tokens.color.textSecondary, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                     {t.priority !== 'medium' && <span>{t.priority}</span>}
                     {t.due_date != null && <span>📅 {new Date(t.due_date).toLocaleDateString()}</span>}
+                    {blockedIds.has(t.task_id) && (
+                      <span style={{ color: tokens.color.danger, fontWeight: 600 }}>⛔ 被前置阻塞</span>
+                    )}
+                    {/* F-03: 依赖管理入口（透传 stopPropagation 防行点击开笔记） */}
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setDepPanel(t); }}
+                      aria-label={`管理前置任务——${t.title}`}
+                      style={{
+                        fontSize: 11,
+                        padding: '1px 8px',
+                        borderRadius: 999,
+                        border: `1px solid ${tokens.color.bgElevated}`,
+                        background: 'transparent',
+                        color: tokens.color.primaryBright,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      🔗 前置
+                    </button>
                   </div>
                 </div>
               ))}
@@ -197,6 +225,16 @@ export default function KanbanBoard(props: {
           </div>
         );
       })}
+      {/* F-03: 依赖管理面板（环拒透传 alert——Rust 域错误 fail-loud） */}
+      {depPanel && (
+        <TaskDependencyPanel
+          invoke={invoke}
+          task={depPanel}
+          allTasks={tasks}
+          onClose={() => setDepPanel(null)}
+          onChanged={() => reload()}
+        />
+      )}
     </div>
   );
 }
