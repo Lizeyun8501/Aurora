@@ -2850,7 +2850,8 @@ pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeCalendarVm(
 }
 
 // F-01: 发布防护四 JNI 导出（intent/commit/state/unpublish）。
-#[allow(clippy::not_unsafe_ptr_arg_deref)] // 帮 Alpha 收口（CI 兜底修债）: JNI 边界 jstring 由 JVM
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+// 帮 Alpha 收口（CI 兜底修债）: JNI 边界 jstring 由 JVM
 // 传参保证有效,from_raw 包 unsafe 块+unwrap_or_default 防御——denied lint 局部豁免
 #[no_mangle]
 pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativePublishIntent(
@@ -2869,7 +2870,8 @@ pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativePublishIntent(
     dk49_json_to_jstring(&mut env, &serde_json::Value::String(json))
 }
 
-#[allow(clippy::not_unsafe_ptr_arg_deref)] // 帮 Alpha 收口（CI 兜底修债）: JNI 边界 jstring 由 JVM
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+// 帮 Alpha 收口（CI 兜底修债）: JNI 边界 jstring 由 JVM
 // 传参保证有效,from_raw 包 unsafe 块+unwrap_or_default 防御——denied lint 局部豁免
 #[no_mangle]
 pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativePublishCommit(
@@ -2888,7 +2890,8 @@ pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativePublishCommit(
     dk49_json_to_jstring(&mut env, &serde_json::Value::String(json))
 }
 
-#[allow(clippy::not_unsafe_ptr_arg_deref)] // 帮 Alpha 收口（CI 兜底修债）: JNI 边界 jstring 由 JVM
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+// 帮 Alpha 收口（CI 兜底修债）: JNI 边界 jstring 由 JVM
 // 传参保证有效,from_raw 包 unsafe 块+unwrap_or_default 防御——denied lint 局部豁免
 #[no_mangle]
 pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativePublishState(
@@ -2907,7 +2910,8 @@ pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativePublishState(
     dk49_json_to_jstring(&mut env, &serde_json::Value::String(json))
 }
 
-#[allow(clippy::not_unsafe_ptr_arg_deref)] // 帮 Alpha 收口（CI 兜底修债）: JNI 边界 jstring 由 JVM
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+// 帮 Alpha 收口（CI 兜底修债）: JNI 边界 jstring 由 JVM
 // 传参保证有效,from_raw 包 unsafe 块+unwrap_or_default 防御——denied lint 局部豁免
 #[no_mangle]
 pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativePublishUnpublish(
@@ -2937,7 +2941,8 @@ pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeMarketplaceList(
     dk49_json_to_jstring(&mut env, &serde_json::Value::String(json))
 }
 
-#[allow(clippy::not_unsafe_ptr_arg_deref)] // 帮 Alpha 收口（CI 兜底修债）: JNI 边界 jstring 由 JVM
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
+// 帮 Alpha 收口（CI 兜底修债）: JNI 边界 jstring 由 JVM
 // 传参保证有效,from_raw 包 unsafe 块+unwrap_or_default 防御——denied lint 局部豁免
 #[no_mangle]
 pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeMarketplaceGet(
