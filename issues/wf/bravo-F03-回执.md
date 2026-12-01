@@ -28,5 +28,12 @@
 ## 验证矩阵
 E2E 14/14（首跑）· 门禁 0 违规 · vitest 144/144 · 双 build ✓（mobile 42s/desktop 41s）· dtsc/mtsc 本卡零新增错（基线 pdfjs 既有红 stash 确证）· 回归 C-01 21/21+top-paths 10/10+C-13 8/8 · 双端 tauri 行为面=CI 兜底（PW=browser-mock 无内核——C-11 同口径披露）
 
-## commit 锚
-（本回执同帧 commit;CI 结果推送后补记）
+## commit 锚（终态）
+- **bdcfd7d** feat(F-03): 桌面依赖面板+移动首建入口修+E2E 14 断言+帮 Alpha 收口①（U-02 死引用）+②（pdfjs 装回）
+- **b4240af** fmt 收口: F-01 14 处未 fmt
+- **b8af6cb** clippy 收口②: F-01 unused Instant
+- **ff300f0+f2ff867** clippy 收口③: F-01 JNI 五函数 not_unsafe_ptr_arg_deref 局部 allow+fmt 对齐
+
+## CI 终态（f2ff867 帧 · 14 门）
+**13/14 绿**: Rustfmt/Clippy/desktop-check/MSRV/Docs/Hardcoded color gate/KV namespace gate/Event dict parity/TS typecheck+vitest/E2E top-paths/三 guest build/Test(iroh) ✅
+**Test(stable) 唯一红=dk02_s2_trash_flow_roundtrip**——二十+卡一致基线红（A-11 案录口径）;同帧实证: f03_task_dependency_roundtrip ok/f01/f11 ok,mobile-ffi 32 passed/1 failed——**非 F-03 引入**（本卡 E2E 面零 Rust 测试改动）。
