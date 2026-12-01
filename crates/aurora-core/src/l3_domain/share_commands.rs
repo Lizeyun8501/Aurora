@@ -17,7 +17,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Mutex;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// 发布意图 token（二次确认载体——单次有效+30s 过期）。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
