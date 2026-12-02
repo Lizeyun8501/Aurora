@@ -65,7 +65,7 @@ const PAIRS = [
   // 实配;accentPrimaryBright 亮青是 accentFocus/graphic 前景非钮底）
   ['fgOnPrimary', 'accentPrimary', 4.5, '主色钮底墨水'],
   ['fgOnAccent', 'accentViolet', 4.5, '紫快捷键底墨水'],
-  ['semanticDangerDeep', 'dangerSoftBg', 4.5, '危险软底钮'],
+  ['semanticDangerDeep', 'softDangerBg', 4.5, '危险软底钮'],
   ['fgOnPrimary', 'bgBase', 4.5, '白墨水基准（暗底自证）'],
   // ── 图形/大字前景（AA 3:1） ──
   ['accentPrimaryBright', 'bgBase', 3.0, '主亮色/暗底'],

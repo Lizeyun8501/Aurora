@@ -8,6 +8,8 @@ import {
   validateTheme,
   exportThemeJSON,
   importThemeJSON,
+  applyTheme,
+  normalizeLegacyKeys,
   type ThemeOverrides,
 } from '../theme/themeVm';
 
@@ -103,5 +105,44 @@ describe('themeVm', () => {
   it('默认值与 ADR-006 基线一致', () => {
     expect(THEME_DEFAULTS.bgBase.toUpperCase()).toBe('#10151C'); /* u02-allow: 稀有 hex */
     expect(THEME_DEFAULTS.accentPrimary.toUpperCase()).toBe('#1B6B7A'); /* u02-allow: 稀有 hex */
+  });
+});
+
+describe('V20 旧键名迁移（LEGACY_KEY_MAP 归一——2026-12-03 Leo 验收拍板执行）', () => {
+  it('normalizeLegacyKeys: 旧键归一新键+显式新键优先+入参不可变', () => {
+    const src: ThemeOverrides & Record<string, string> = { primary: '#0F6E7E', textPrimary: '#1A2330' };
+    const out = normalizeLegacyKeys(src);
+    expect(out).toEqual({ accentPrimary: '#0F6E7E', fgPrimary: '#1A2330' });
+    expect(src).toEqual({ primary: '#0F6E7E', textPrimary: '#1A2330' }); // 纯函数——入参不动
+    // 显式新键优先: 旧键让位
+    const both = normalizeLegacyKeys({ primary: '#111111', accentPrimary: '#222222' } as never);
+    expect(both).toEqual({ accentPrimary: '#222222' });
+  });
+
+  it('validateTheme: 旧键无感迁移——不落「不在白名单」拒绝', () => {
+    // 取基线默认值作旧键值——与暗底合成对比度天然达标（隔离迁移面,不混对比度面）
+    const v = validateTheme({ primary: THEME_DEFAULTS.accentPrimary, textPrimary: THEME_DEFAULTS.fgPrimary } as never);
+    expect(v.errors.some((e) => e.includes('不在可覆盖白名单'))).toBe(false);
+    expect(v.ok).toBe(true);
+  });
+
+  it('applyTheme: 旧键写面达标——归一后落 CSS 变量（变量名三不动面）', () => {
+    const root = document.documentElement;
+    applyTheme({ primary: '#0F6E7E' } as never);
+    // CSS_VAR[accentPrimary] 变量名（--primary 系 kebab 面——三不动纪律）;写值=归一迁移值
+    const written = root.style.getPropertyValue('--primary');
+    expect(written.toLowerCase()).toBe('#0f6e7e');
+    root.style.removeProperty('--primary');
+  });
+
+  it('importThemeJSON: 存量旧键 JSON 无感迁移——不静默丢', () => {
+    const legacy = JSON.stringify({
+      version: 1,
+      type: 'aurora-theme',
+      overrides: { primary: THEME_DEFAULTS.accentPrimary, textPrimary: THEME_DEFAULTS.fgPrimary },
+    });
+    const r = importThemeJSON(legacy);
+    expect(r.errors).toEqual([]);
+    expect(r.overrides).toEqual({ accentPrimary: THEME_DEFAULTS.accentPrimary, fgPrimary: THEME_DEFAULTS.fgPrimary });
   });
 });

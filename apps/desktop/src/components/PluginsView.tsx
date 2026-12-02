@@ -59,13 +59,13 @@ const S = {
     borderBottom: '1px solid #e5e7eb', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
   } as const,
   name: { fontSize: 14, fontWeight: 600 } as const,
-  meta: { fontSize: 12, color: tokens.color.neutralMeta } as const,
+  meta: { fontSize: 12, color: tokens.color.fgNeutralMeta } as const,
   danger: {
     padding: '4px 10px',
     fontSize: 12,
     border: '1px solid #fecaca', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
     borderRadius: 6,
-    background: tokens.color.dangerSoftBg,
+    background: tokens.color.softDangerBg,
     color: tokens.color.semanticDangerDeep,
     cursor: 'pointer',
   } as const,
@@ -224,7 +224,7 @@ export default function PluginsView({ invoke }: PluginsViewProps): React.ReactEl
   return (
     <main style={{ flex: 1, padding: 24, overflow: 'auto' }}>
       <h1 style={{ margin: '0 0 4px', fontSize: 22 }}>已安装插件</h1>
-      <p data-testid="plugins-status" style={{ margin: '0 0 16px', fontSize: 12, color: tokens.color.neutralMeta }}>
+      <p data-testid="plugins-status" style={{ margin: '0 0 16px', fontSize: 12, color: tokens.color.fgNeutralMeta }}>
         {status}
       </p>
       {plugins.length === 0 ? (

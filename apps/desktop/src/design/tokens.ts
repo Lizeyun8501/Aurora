@@ -61,11 +61,11 @@ export const tokens = {
     /** U-02 二轮扩展——PluginsView/MarketplaceView/GraphPanel 语义亮色对 */
     /** 语义 danger 深亮对（PluginsView 危险钮——红系软底） */
     semanticDangerDeep: "#b91c1c",
-    dangerSoftBg: "#fef2f2",
-    dangerSoftBorder: "#fecaca",
+    softDangerBg: "#fef2f2",
+    softDangerBorder: "#fecaca",
     /** smoke 钮（中性软底） */
-    neutralBorder: "#e5e7eb",
-    neutralMeta: "#6b7280",
+    fgNeutralBorder: "#e5e7eb",
+    fgNeutralMeta: "#6b7280",
     /** 徽章 danger/info 对（MarketplaceView） */
     badgeDanger: "#e03131",
     badgeInfo: "#4c6ef5",

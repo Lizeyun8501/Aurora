@@ -122,10 +122,11 @@ Rust DesignTokens（插件投影，字段名对齐、值自由）。
 | fgFallbackGray | fgFallbackGray | fg | 扩展② |
 | semanticDangerDeep | semanticDangerDeep | semantic | 扩展② |
 
-**`?domain` 待对拍（6 键——本卡不动,保留旧名）**:
-dangerSoftBg/dangerSoftBorder（PluginsView 软底钮对——与 soft 域命名冲突待裁决）·
-neutralBorder/neutralMeta（中性灰对——fg/bg 域归属不明）·
-badgeDanger/badgeInfo/badgeText（MarketplaceView 徽章三对——组件级域待立）。
+**`?domain` Leo 拍板裁决（2026-12-03 验收轮——4 键改名+3 键定案零改动）**:
+- dangerSoftBg→**softDangerBg** / dangerSoftBorder→**softDangerBorder**（归 soft 域——与 softDanger 成族,bg/border 后缀区形态;U-02 三段 soft 域惯例）
+- neutralBorder→**fgNeutralBorder** / neutralMeta→**fgNeutralMeta**（归 fg 域——对齐 fgFallbackGray 先例,中性前景灰系）
+- badgeDanger/badgeInfo/badgeText——**component 域合规定案零改动**（badge 前缀=组件域,与 cv3/cp3/graph10 组件前缀键同款合法形态——U-03 扩展域惯例）
+- 执行锚: 验收轮 Leo 直改（9 处/4 文件——tokens.ts 4 键行+PluginsView 3+TaskDependencyPanel 1+check-contrast 1 对）
 
 **已合规零改动（83 键——新名=旧名）**:
 bgBase/bgSurface/bgElevated·accentViolet·calRed/calBlue/calGreen/calGold/calPurple/calTeal·

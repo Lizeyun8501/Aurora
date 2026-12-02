@@ -159,7 +159,7 @@ export default function TaskDependencyPanel(props: {
             style={{
               padding: '8px 12px',
               borderRadius: tokens.radius.sm,
-              background: tokens.color.dangerSoftBg,
+              background: tokens.color.softDangerBg,
               color: tokens.color.semanticDanger,
               fontSize: 13,
             }}

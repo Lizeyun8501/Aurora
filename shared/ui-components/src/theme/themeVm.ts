@@ -44,16 +44,18 @@ const CSS_VAR: Record<ThemeTokenKey, string> = {
   bgBase: '--bg-base',
   bgSurface: '--bg-surface',
   bgElevated: '--bg-elevated',
-  accentPrimary: '--accentPrimary',
-  accentPrimaryBright: '--accentPrimary-bright',
-  fgPrimary: '--text-accentPrimary',
+  accentPrimary: '--primary',
+  accentPrimaryBright: '--primary-bright',
+  fgPrimary: '--text-primary',
   fgSecondary: '--text-secondary',
   fgDisabled: '--text-disabled',
-  semanticSuccess: '--semanticSuccess',
-  semanticWarning: '--semanticWarning',
-  semanticDanger: '--semanticDanger',
-  accentFocus: '--accentFocus',
-};
+  semanticSuccess: '--success',
+  semanticWarning: '--warning',
+  semanticDanger: '--danger',
+  accentFocus: '--focus',
+}; // V20 三不动纪律修复（2026-12-03 Leo 验收轮）: 右列 CSS 变量名回滚旧 kebab 名——
+   // V20① 批替波及右列字符串值致写面（--accentPrimary）与消费面（boot.tsx 注入
+   // var(--primary)+shared 组件消费）分裂、主题覆盖全失效;左列新键名不变。
 
 /** 默认值（暗色基线——tokens.ts 对齐）。 */
 export const THEME_DEFAULTS: Record<ThemeTokenKey, string> = {
@@ -153,6 +155,35 @@ export interface ThemeValidation {
 }
 
 /**
+ * V20 旧键名迁移映射（9 键——2026-12-02 语义化改名前形态）。
+ * 存量用户主题 JSON（V20 前导出/手写）含旧键名时无感迁移,消除
+ * 「改名后白名单显式拒→覆盖静默失效」可用性坑;显式新键优先,旧键仅补位。
+ */
+const LEGACY_KEY_MAP: Record<string, ThemeTokenKey> = {
+  primary: 'accentPrimary',
+  primaryBright: 'accentPrimaryBright',
+  focus: 'accentFocus',
+  textPrimary: 'fgPrimary',
+  textSecondary: 'fgSecondary',
+  textDisabled: 'fgDisabled',
+  success: 'semanticSuccess',
+  warning: 'semanticWarning',
+  danger: 'semanticDanger',
+};
+
+/** 旧键名归一化（纯函数——不修改入参;旧键让位于显式新键）。 */
+export function normalizeLegacyKeys(overrides: ThemeOverrides): ThemeOverrides {
+  const out: ThemeOverrides = { ...overrides };
+  for (const [oldKey, newKey] of Object.entries(LEGACY_KEY_MAP)) {
+    if (oldKey in out) {
+      if (!(newKey in out)) out[newKey] = out[oldKey as ThemeTokenKey];
+      delete out[oldKey as ThemeTokenKey];
+    }
+  }
+  return out;
+}
+
+/**
  * 主题校验（应用前）:
  * 1. 白名单外键 → 拒绝（「白名单外令牌不可改」DoD）
  * 2. 值非严格 hex → 拒绝（注入面封死）
@@ -161,6 +192,7 @@ export interface ThemeValidation {
  */
 export function validateTheme(overrides: ThemeOverrides): ThemeValidation {
   const errors: string[] = [];
+  overrides = normalizeLegacyKeys(overrides); // V20 存量旧键名无感迁移（applyTheme/JSON 导入端同源覆盖）
   for (const key of Object.keys(overrides)) {
     if (!(THEME_WHITELIST as readonly string[]).includes(key)) {
       errors.push(`「${key}」不在可覆盖白名单（12 项令牌）内——已锁定`);
@@ -195,7 +227,7 @@ export function applyTheme(overrides: ThemeOverrides): ThemeValidation {
   const v = validateTheme(overrides);
   if (!v.ok) return v;
   if (typeof document === 'undefined') return v;
-  const merged = { ...THEME_DEFAULTS, ...overrides };
+  const merged = { ...THEME_DEFAULTS, ...normalizeLegacyKeys(overrides) }; // V20 旧键归一（校验过≠写面达标——merge 前同源归一）
   const root = document.documentElement;
   for (const key of THEME_WHITELIST) {
     root.style.setProperty(CSS_VAR[key], merged[key]);
@@ -230,8 +262,11 @@ export function importThemeJSON(
       return { overrides: null, errors: [`主题版本 ${String(parsed.version)} 不受支持（当前 v1）`] };
     }
     const ov = (parsed.overrides ?? {}) as Record<string, unknown>;
+    // V20 旧键归一前置: 旧名不归一会被白名单过滤静默丢弃（迁移坑根源）——
+    // 先归一再过滤,存量主题无感迁移;非 string 值防线由 cleaned 过滤保留。
+    const normed = normalizeLegacyKeys(ov as unknown as ThemeOverrides);
     const cleaned: ThemeOverrides = {};
-    for (const [k, v] of Object.entries(ov)) {
+    for (const [k, v] of Object.entries(normed)) {
       if ((THEME_WHITELIST as readonly string[]).includes(k) && typeof v === 'string') {
         cleaned[k as ThemeTokenKey] = v;
       }
