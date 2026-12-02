@@ -81,7 +81,7 @@ export function SettingsView({ theme, onTheme, showToast }: {
                   <span style={{
                     width: 16, height: 16, borderRadius: 4, display: 'inline-block',
                     border: '1px solid var(--border-soft)',
-                    background: `linear-gradient(135deg, ${(p.overrides.bgBase ?? THEME_DEFAULTS.bgBase)} 50%, ${(p.overrides.primary ?? THEME_DEFAULTS.primary)} 50%)`,
+                    background: `linear-gradient(135deg, ${(p.overrides.bgBase ?? THEME_DEFAULTS.bgBase)} 50%, ${(p.overrides.accentPrimary ?? THEME_DEFAULTS.accentPrimary)} 50%)`,
                   }} />
                   {p.name}
                 </button>

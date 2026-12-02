@@ -338,7 +338,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                 padding: `${tokens.spacing.sm + 2}px ${tokens.spacing.md}px`,
                 cursor: 'pointer',
                 background: i === cursor ? tokens.color.accentPrimary : 'transparent',
-                color: i === cursor ? tokens.color.onPrimary : tokens.color.fgPrimary,
+                color: i === cursor ? tokens.color.fgOnPrimary : tokens.color.fgPrimary,
                 borderBottom: '1px solid rgba(255,255,255,0.06)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               }}
             >
@@ -354,7 +354,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                       borderRadius: 999,
                       fontSize: 11,
                       background: 'rgba(167, 139, 250, 0.18)', /* u02-allow: 紫软底 alpha */
-                      color: i === cursor ? tokens.color.onPrimary : tokens.color.calPurple,
+                      color: i === cursor ? tokens.color.fgOnPrimary : tokens.color.calPurple,
                       border: '1px solid rgba(167, 139, 250, 0.45)', /* u02-allow: 紫软底 alpha */
                     }}
                   >
@@ -370,7 +370,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                       borderRadius: 999,
                       fontSize: 11,
                       background: 'rgba(56, 189, 248, 0.16)', /* u02-allow: 天蓝软底 alpha */
-                      color: i === cursor ? tokens.color.onPrimary : tokens.color.cpSky,
+                      color: i === cursor ? tokens.color.fgOnPrimary : tokens.color.cpSky,
                       border: '1px solid rgba(56, 189, 248, 0.45)', /* u02-allow: 天蓝软底 alpha */
                     }}
                   >

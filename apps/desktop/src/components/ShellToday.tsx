@@ -190,7 +190,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
             style={{
               border: '1px solid rgba(138,184,255,0.35)', /* u02-allow: 信息蓝软底 alpha */
               background: 'rgba(88,166,255,0.10)', /* u02-allow: 链接蓝系 alpha */
-              color: tokens.color.infoBlue,
+              color: tokens.color.semanticInfoBlue,
               borderRadius: tokens.radius.sm,
               fontSize: tokens.typography.caption.size,
               padding: '1px 7px',
@@ -271,7 +271,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
               style={{
                 border: '1px solid rgba(138,184,255,0.45)', /* u02-allow: 信息蓝软底 alpha */
                 background: 'rgba(88,166,255,0.14)', /* u02-allow: 链接蓝系 alpha */
-                color: tokens.color.infoBlue,
+                color: tokens.color.semanticInfoBlue,
                 borderRadius: tokens.radius.sm,
                 padding: '5px 14px',
                 cursor: 'pointer',

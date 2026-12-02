@@ -24,8 +24,8 @@ describe('themeVm', () => {
   it('白名单恰 12 项（tokens.ts color 全集）', () => {
     expect(THEME_WHITELIST.length).toBe(12);
     expect(THEME_WHITELIST).toContain('bgBase');
-    expect(THEME_WHITELIST).toContain('primary');
-    expect(THEME_WHITELIST).toContain('textPrimary');
+    expect(THEME_WHITELIST).toContain('accentPrimary');
+    expect(THEME_WHITELIST).toContain('fgPrimary');
   });
 
   it('白名单外键拒绝（spacing/typography/accent 锁定）', () => {
@@ -50,14 +50,14 @@ describe('themeVm', () => {
 
   it('低对比度拒绝+可读原因（正文硬约束 4.5:1）', () => {
     // 深灰正文×深底——低对比
-    const v = validateTheme({ textPrimary: '#4A4A4A' }); /* u02-allow: 稀有 hex */
+    const v = validateTheme({ fgPrimary: '#4A4A4A' }); /* u02-allow: 稀有 hex */
     expect(v.ok).toBe(false);
     expect(v.errors.some((e) => e.includes('4.5:1'))).toBe(true);
     expect(v.errors.some((e) => e.includes('对比度'))).toBe(true);
   });
 
-  it('高亮态联动校验（primaryBright/bgSurface <3:1 拒）', () => {
-    const v = validateTheme({ primaryBright: '#152A35' }); /* u02-allow: 稀有 hex */
+  it('高亮态联动校验（accentPrimaryBright/bgSurface <3:1 拒）', () => {
+    const v = validateTheme({ accentPrimaryBright: '#152A35' }); /* u02-allow: 稀有 hex */
     expect(v.ok).toBe(false);
     expect(v.errors.some((e) => e.includes('高亮态'))).toBe(true);
   });
@@ -65,12 +65,12 @@ describe('themeVm', () => {
   it('合法覆盖通过（默认基线全量覆盖零错）', () => {
     const v = validateTheme({});
     expect(v.ok).toBe(true);
-    const v2 = validateTheme({ primary: '#2F7D5D', bgBase: '#0D1512' }); /* u02-allow: 稀有 hex */
+    const v2 = validateTheme({ accentPrimary: '#2F7D5D', bgBase: '#0D1512' }); /* u02-allow: 稀有 hex */
     expect(v2.ok).toBe(true);
   });
 
   it('JSON 导出导入往返（跨端同形）', () => {
-    const ov: ThemeOverrides = { primary: '#6D5BA6', bgBase: '#16121F' }; /* u02-allow: 稀有 hex */
+    const ov: ThemeOverrides = { accentPrimary: '#6D5BA6', bgBase: '#16121F' }; /* u02-allow: 稀有 hex */
     const json = exportThemeJSON(ov);
     const back = importThemeJSON(json);
     expect(back.errors).toEqual([]);
@@ -80,7 +80,7 @@ describe('themeVm', () => {
   it('导入拒绝面: 非主题文件/坏 JSON/低对比主题全拒', () => {
     expect(importThemeJSON('{"foo":1}').overrides).toBeNull();
     expect(importThemeJSON('not json').overrides).toBeNull();
-    expect(importThemeJSON('{"version":1,"type":"aurora-theme","overrides":{"textPrimary":"#4A4A4A"}}').overrides).toBeNull(); /* u02-allow: 稀有 hex */
+    expect(importThemeJSON('{"version":1,"type":"aurora-theme","overrides":{"fgPrimary":"#4A4A4A"}}').overrides).toBeNull(); /* u02-allow: 稀有 hex */
     // 注入面经导入链同样拒绝
     const inj = importThemeJSON('{"version":1,"type":"aurora-theme","overrides":{"bgBase":"url(x)"}}');
     expect(inj.overrides).toBeNull();
@@ -102,6 +102,6 @@ describe('themeVm', () => {
 
   it('默认值与 ADR-006 基线一致', () => {
     expect(THEME_DEFAULTS.bgBase.toUpperCase()).toBe('#10151C'); /* u02-allow: 稀有 hex */
-    expect(THEME_DEFAULTS.primary.toUpperCase()).toBe('#1B6B7A'); /* u02-allow: 稀有 hex */
+    expect(THEME_DEFAULTS.accentPrimary.toUpperCase()).toBe('#1B6B7A'); /* u02-allow: 稀有 hex */
   });
 });

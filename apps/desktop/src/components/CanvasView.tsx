@@ -515,7 +515,7 @@ export default function CanvasView(): React.ReactElement {
       ctx.roundRect(x, y, n.w, n.h, 10);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = tokens.color.onPrimary;
+      ctx.fillStyle = tokens.color.fgOnPrimary;
       ctx.font = '14px sans-serif';
       ctx.fillText(n.title, x + 12, y + 28);
     }

@@ -48,9 +48,9 @@ describe('C-09: 令牌基线三面对拍（tokens.ts 单源）', () => {
     const keys = Object.keys(color);
     const BASELINE = [
       'bgBase', 'bgSurface', 'bgElevated',
-      'primary', 'primaryBright',
-      'textPrimary', 'textSecondary', 'textDisabled',
-      'success', 'warning', 'danger', 'focus',
+      'accentPrimary', 'accentPrimaryBright',
+      'fgPrimary', 'fgSecondary', 'fgDisabled',
+      'semanticSuccess', 'semanticWarning', 'semanticDanger', 'accentFocus',
     ];
     for (const k of BASELINE) {
       expect(keys, `tokens 基线键缺失: ${k}`).toContain(k);
@@ -92,15 +92,15 @@ describe('C-09: 令牌基线三面对拍（tokens.ts 单源）', () => {
       'bg-base': color.bgBase,
       'bg-surface': color.bgSurface,
       'bg-elevated': color.bgElevated,
-      primary: color.primary,
-      'primary-bright': color.primaryBright,
-      'text-primary': color.textPrimary,
-      'text-secondary': color.textSecondary,
-      'text-disabled': color.textDisabled,
-      success: color.success,
-      warning: color.warning,
-      danger: color.danger,
-      focus: color.focus,
+      primary: color.accentPrimary,
+      'primary-bright': color.accentPrimaryBright,
+      'text-primary': color.fgPrimary,
+      'text-secondary': color.fgSecondary,
+      'text-disabled': color.fgDisabled,
+      success: color.semanticSuccess,
+      warning: color.semanticWarning,
+      danger: color.semanticDanger,
+      focus: color.accentFocus,
     };
   for (const [k, v] of Object.entries(map)) {
       const want = v?.toLowerCase();

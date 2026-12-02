@@ -36,13 +36,13 @@ export const tokens = {
     /** 品牌紫（快捷键高亮——HOTKEY_VIOLET 消费面） */
     accentViolet: "#c9a9ff",
     /** 主色上墨水（按钮文字——ON_PRIMARY_INK/白） */
-    onPrimary: "#FFFFFF",
+    fgOnPrimary: "#FFFFFF",
     /** 紫上墨水（HOTKEY_INK） */
-    onAccent: "#1a1625",
+    fgOnAccent: "#1a1625",
     /** 降级灰（占位/禁用态——FALLBACK_GRAY） */
-    fallbackGray: "#8A97A0",
+    fgFallbackGray: "#8A97A0",
     /** 信息蓝（链接/任务类标） */
-    infoBlue: "#8ab8ff",
+    semanticInfoBlue: "#8ab8ff",
     /** 日历六色系（CalendarPanel EV_COLORS 事件类标,序=红/蓝/绿/金/紫/青） */
     calRed: "#E0605A",
     calBlue: "#5AA9E6",
@@ -60,7 +60,7 @@ export const tokens = {
     canvasPanel: "#3a3a4a",
     /** U-02 二轮扩展——PluginsView/MarketplaceView/GraphPanel 语义亮色对 */
     /** 语义 danger 深亮对（PluginsView 危险钮——红系软底） */
-    dangerDeep: "#b91c1c",
+    semanticDangerDeep: "#b91c1c",
     dangerSoftBg: "#fef2f2",
     dangerSoftBorder: "#fecaca",
     /** smoke 钮（中性软底） */

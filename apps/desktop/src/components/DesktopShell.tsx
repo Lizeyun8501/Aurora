@@ -176,9 +176,9 @@ export function formatBytes(n: number): string {
 // ADR-006（B-03）: 令牌纪律——专属扩展色常量化（非 tokens 12 键的语义域;
 // 禁新增裸 hex——ADR §5）
 export const HOTKEY_VIOLET = tokens.color.accentViolet; // U-01①: ReviewEntryCard 跨文件共享
-export const HOTKEY_INK = tokens.color.onAccent; // U-01①: 快捷键底墨水（ShellAgentReview 共享）
-export const FALLBACK_GRAY = tokens.color.fallbackGray;
-export const ON_PRIMARY_INK = tokens.color.onPrimary; // U-01③: ShellSidebar 共享
+export const HOTKEY_INK = tokens.color.fgOnAccent; // U-01①: 快捷键底墨水（ShellAgentReview 共享）
+export const FALLBACK_GRAY = tokens.color.fgFallbackGray;
+export const ON_PRIMARY_INK = tokens.color.fgOnPrimary; // U-01③: ShellSidebar 共享
 
 export type MainView =
   | 'notes'
@@ -1842,7 +1842,7 @@ export default function DesktopShell() {
                   <span style={{
                     width: 14, height: 14, borderRadius: 4, display: 'inline-block',
                     border: '1px solid rgba(255,255,255,0.2)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
-                    background: `linear-gradient(135deg, ${(p.overrides.bgBase ?? THEME_DEFAULTS.bgBase)} 50%, ${(p.overrides.primary ?? THEME_DEFAULTS.primary)} 50%)`,
+                    background: `linear-gradient(135deg, ${(p.overrides.bgBase ?? THEME_DEFAULTS.bgBase)} 50%, ${(p.overrides.accentPrimary ?? THEME_DEFAULTS.accentPrimary)} 50%)`,
                   }} />
                   {p.name}
                 </button>

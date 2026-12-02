@@ -135,7 +135,7 @@ export default function SyncStatusBadge({
             title={`离线队列积压 ${status.queue_len} 条`}
             style={{
               background: tokens.color.accentPrimary,
-              color: tokens.color.onPrimary,
+              color: tokens.color.fgOnPrimary,
               borderRadius: 999,
               padding: '0 7px',
               fontSize: 11,

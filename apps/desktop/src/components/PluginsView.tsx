@@ -66,7 +66,7 @@ const S = {
     border: '1px solid #fecaca', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
     borderRadius: 6,
     background: tokens.color.dangerSoftBg,
-    color: tokens.color.dangerDeep,
+    color: tokens.color.semanticDangerDeep,
     cursor: 'pointer',
   } as const,
   smoke: {
@@ -320,7 +320,7 @@ export default function PluginsView({ invoke }: PluginsViewProps): React.ReactEl
             </button>
           </h2>
           {outputErr !== null && (
-            <p style={{ margin: '0 0 8px', fontSize: 12, color: tokens.color.dangerDeep }}>拉取失败：{outputErr}（已降级，不影响插件运行）</p>
+            <p style={{ margin: '0 0 8px', fontSize: 12, color: tokens.color.semanticDangerDeep }}>拉取失败：{outputErr}（已降级，不影响插件运行）</p>
           )}
           {outputLines.length === 0 ? (
             <EmptyState illustration="generic" title="插件暂无输出" hint="print 内容经 64KiB FIFO 缓冲，拉取即消费" />

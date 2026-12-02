@@ -74,15 +74,15 @@ Rust DesignTokens（插件投影，字段名对齐、值自由）。
 
 | 域 | 键（tokens.ts） | 消费面（原散点） |
 |---|---|---|
-| 品牌与墨水 | accentViolet/onPrimary/onAccent/fallbackGray | DesktopShell 快捷键四常量 |
-| 信息色 | infoBlue | 任务类标/链接 |
+| 品牌与墨水 | accentViolet/fgOnPrimary/fgOnAccent/fgFallbackGray | DesktopShell 快捷键四常量 |
+| 信息色 | semanticInfoBlue | 任务类标/链接 |
 | 日历六色 | calRed/calBlue/calGreen/calGold/calPurple/calTeal | CalendarPanel EV_COLORS |
 | 看板状态 | kbDone/kbDoing/kbIdle | KanbanBoard 列色 |
 | 画布 | canvasNodeFill/canvasNodeBorder/canvasPanel/canvasDark/canvasGrid | CanvasView 节点/面板 |
 | 图谱十色 | graphLink/graphIdle/graphNodeFill/graphRootFill/graphText/graphMeta/graphPanelBorder/graphPanelBg/graphTitle/graphSvgBorder | GraphPanel |
 | 语义对 | cvDanger/cvWarn/cvSuccess | CollectionView 导入预览 |
 | 徽章 | badgeDanger/badgeInfo/badgeText | MarketplaceView |
-| 软底钮 | dangerDeep/dangerSoftBg/dangerSoftBorder/neutralBorder/neutralMeta | PluginsView |
+| 软底钮 | semanticDangerDeep/dangerSoftBg/dangerSoftBorder/neutralBorder/neutralMeta | PluginsView |
 | 亮色对 | cpSky/cpLight | CommandPalette |
 | 软底域（三段） | softWhite/softBlue/softBlack/softDanger/softSuccess/softInfo/softWarn/softViolet/softTeal/softCyan | rgba 三元组语义收编（alpha 装饰参数随用点） |
 | 高亮族（四段） | hlYellow/hlRed/hlOrange/hlGold/hlGreen/hlBlue/hlViolet+hlBg 五底 | RichEditor mark 前景对 |
@@ -116,11 +116,11 @@ Rust DesignTokens（插件投影，字段名对齐、值自由）。
 | success | semanticSuccess | semantic | 基线① |
 | warning | semanticWarning | semantic | 基线① |
 | danger | semanticDanger | semantic | 基线① |
-| onPrimary | fgOnPrimary | fg（墨水前景） | 扩展② |
-| onAccent | fgOnAccent | fg（墨水前景） | 扩展② |
-| infoBlue | semanticInfoBlue | semantic | 扩展② |
-| fallbackGray | fgFallbackGray | fg | 扩展② |
-| dangerDeep | semanticDangerDeep | semantic | 扩展② |
+| fgOnPrimary | fgOnPrimary | fg（墨水前景） | 扩展② |
+| fgOnAccent | fgOnAccent | fg（墨水前景） | 扩展② |
+| semanticInfoBlue | semanticInfoBlue | semantic | 扩展② |
+| fgFallbackGray | fgFallbackGray | fg | 扩展② |
+| semanticDangerDeep | semanticDangerDeep | semantic | 扩展② |
 
 **`?domain` 待对拍（6 键——本卡不动,保留旧名）**:
 dangerSoftBg/dangerSoftBorder（PluginsView 软底钮对——与 soft 域命名冲突待裁决）·
@@ -154,7 +154,7 @@ mdInk/mdPaper/mdGray/mdTeal/mdTealDeep/mdTealMid/mdRedDeep·niRed/niBlue/niGreen
    `b03_token_mapping_consistency`）：`include_str!` 解析 tokens.ts 的 color
    键集合，与本 ADR 映射表在 Rust 侧的常量声明比对——**集合不匹配即测试红**。
 2. **对比度守卫单测**（同文件 `b03_contrast_guard`）：暗色基线
-   textPrimary/bgBase、textSecondary/bgBase 两组 WCAG 对比度 ≥ 4.5:1；
+   fgPrimary/bgBase、fgSecondary/bgBase 两组 WCAG 对比度 ≥ 4.5:1；
    亮色基线同验（`light()` 组）。不达标即红。
 3. 硬编码清理计数基线见 §5（每轮卡以 `rg '#[0-9A-Fa-f]{6}' apps/` 复查，
    趋势必须下降）。

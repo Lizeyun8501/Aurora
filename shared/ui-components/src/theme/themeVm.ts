@@ -7,8 +7,8 @@
  *   a11y/语义衍生）**锁定不可改**
  * - 应用通道=element.style.setProperty 逐变量写（**零字符串 CSS 拼接/零
  *   innerHTML/零 dangerouslySetInnerHTML**——值经 hex 严格校验后才进白名单变量）
- * - 对比度硬约束: textPrimary/bgBase WCAG 相对亮度比 <4.5:1 **拒绝应用**
- *   （不可跳过——工单原文）;primaryBright/bgSurface 联动校验（高亮态可读）
+ * - 对比度硬约束: fgPrimary/bgBase WCAG 相对亮度比 <4.5:1 **拒绝应用**
+ *   （不可跳过——工单原文）;accentPrimaryBright/bgSurface 联动校验（高亮态可读）
  *
  * 双端: 桌面（KV 持久化+面板）与移动（localStorage+SettingsView）共用本
  * 解析;主题 JSON 同形（导入导出跨端可用）。
@@ -21,22 +21,22 @@ export type ThemeTokenKey =
   | 'bgBase'
   | 'bgSurface'
   | 'bgElevated'
-  | 'primary'
-  | 'primaryBright'
-  | 'textPrimary'
-  | 'textSecondary'
-  | 'textDisabled'
-  | 'success'
-  | 'warning'
-  | 'danger'
-  | 'focus';
+  | 'accentPrimary'
+  | 'accentPrimaryBright'
+  | 'fgPrimary'
+  | 'fgSecondary'
+  | 'fgDisabled'
+  | 'semanticSuccess'
+  | 'semanticWarning'
+  | 'semanticDanger'
+  | 'accentFocus';
 
 /** 白名单（冻结——白名单外令牌不可改的运行时依据）。 */
 export const THEME_WHITELIST: readonly ThemeTokenKey[] = Object.freeze([
   'bgBase', 'bgSurface', 'bgElevated',
-  'primary', 'primaryBright',
-  'textPrimary', 'textSecondary', 'textDisabled',
-  'success', 'warning', 'danger', 'focus',
+  'accentPrimary', 'accentPrimaryBright',
+  'fgPrimary', 'fgSecondary', 'fgDisabled',
+  'semanticSuccess', 'semanticWarning', 'semanticDanger', 'accentFocus',
 ]);
 
 /** 令牌 → CSS 变量名（kebab 投影——mobile.css/desktop 变量名集合锁定）。 */
@@ -44,15 +44,15 @@ const CSS_VAR: Record<ThemeTokenKey, string> = {
   bgBase: '--bg-base',
   bgSurface: '--bg-surface',
   bgElevated: '--bg-elevated',
-  primary: '--primary',
-  primaryBright: '--primary-bright',
-  textPrimary: '--text-primary',
-  textSecondary: '--text-secondary',
-  textDisabled: '--text-disabled',
-  success: '--success',
-  warning: '--warning',
-  danger: '--danger',
-  focus: '--focus',
+  accentPrimary: '--accentPrimary',
+  accentPrimaryBright: '--accentPrimary-bright',
+  fgPrimary: '--text-accentPrimary',
+  fgSecondary: '--text-secondary',
+  fgDisabled: '--text-disabled',
+  semanticSuccess: '--semanticSuccess',
+  semanticWarning: '--semanticWarning',
+  semanticDanger: '--semanticDanger',
+  accentFocus: '--accentFocus',
 };
 
 /** 默认值（暗色基线——tokens.ts 对齐）。 */
@@ -60,15 +60,15 @@ export const THEME_DEFAULTS: Record<ThemeTokenKey, string> = {
   bgBase: '#10151C',
   bgSurface: '#162235',
   bgElevated: '#1D2633',
-  primary: '#1B6B7A',
-  primaryBright: '#37DCF2',
-  textPrimary: '#E8EDF2',
-  textSecondary: '#9AA7B4',
-  textDisabled: '#5A6672',
-  success: '#3DDB8E',
-  warning: '#E8B33D',
-  danger: '#E85D5D',
-  focus: '#37DCF2',
+  accentPrimary: '#1B6B7A',
+  accentPrimaryBright: '#37DCF2',
+  fgPrimary: '#E8EDF2',
+  fgSecondary: '#9AA7B4',
+  fgDisabled: '#5A6672',
+  semanticSuccess: '#3DDB8E',
+  semanticWarning: '#E8B33D',
+  semanticDanger: '#E85D5D',
+  accentFocus: '#37DCF2',
 };
 
 /** 用户覆盖（仅白名单键——JSON 持久化形）。 */
@@ -82,9 +82,9 @@ export const THEME_PRESETS: Array<{ id: string; name: string; overrides: ThemeOv
     name: '晨光（亮色）',
     overrides: {
       bgBase: '#F7F9FB', bgSurface: '#FFFFFF', bgElevated: '#EEF2F6',
-      primary: '#0F6E7E', primaryBright: '#0E7490',
-      textPrimary: '#1A2330', textSecondary: '#4B5563', textDisabled: '#9CA3AF',
-      focus: '#0E7490',
+      accentPrimary: '#0F6E7E', accentPrimaryBright: '#0E7490',
+      fgPrimary: '#1A2330', fgSecondary: '#4B5563', fgDisabled: '#9CA3AF',
+      accentFocus: '#0E7490',
     },
   },
   {
@@ -92,8 +92,8 @@ export const THEME_PRESETS: Array<{ id: string; name: string; overrides: ThemeOv
     name: '墨青',
     overrides: {
       bgBase: '#0D1512', bgSurface: '#13201A', bgElevated: '#1A2A22',
-      primary: '#2F7D5D', primaryBright: '#5EE6A8',
-      textPrimary: '#E6F2EA', textSecondary: '#94A8A0', focus: '#5EE6A8',
+      accentPrimary: '#2F7D5D', accentPrimaryBright: '#5EE6A8',
+      fgPrimary: '#E6F2EA', fgSecondary: '#94A8A0', accentFocus: '#5EE6A8',
     },
   },
   {
@@ -101,8 +101,8 @@ export const THEME_PRESETS: Array<{ id: string; name: string; overrides: ThemeOv
     name: '暮紫',
     overrides: {
       bgBase: '#16121F', bgSurface: '#1F1930', bgElevated: '#28203D',
-      primary: '#6D5BA6', primaryBright: '#B9A6F5',
-      textPrimary: '#EDEAF5', textSecondary: '#A79FC0', focus: '#B9A6F5',
+      accentPrimary: '#6D5BA6', accentPrimaryBright: '#B9A6F5',
+      fgPrimary: '#EDEAF5', fgSecondary: '#A79FC0', accentFocus: '#B9A6F5',
     },
   },
   {
@@ -110,9 +110,9 @@ export const THEME_PRESETS: Array<{ id: string; name: string; overrides: ThemeOv
     name: '高对比（无障碍）',
     overrides: {
       bgBase: '#000000', bgSurface: '#0A0A0A', bgElevated: '#141414',
-      primary: '#00B8D9', primaryBright: '#00E5FF',
-      textPrimary: '#FFFFFF', textSecondary: '#D0D5DD', textDisabled: '#8A8F98',
-      focus: '#00E5FF',
+      accentPrimary: '#00B8D9', accentPrimaryBright: '#00E5FF',
+      fgPrimary: '#FFFFFF', fgSecondary: '#D0D5DD', fgDisabled: '#8A8F98',
+      accentFocus: '#00E5FF',
     },
   },
 ];
@@ -156,8 +156,8 @@ export interface ThemeValidation {
  * 主题校验（应用前）:
  * 1. 白名单外键 → 拒绝（「白名单外令牌不可改」DoD）
  * 2. 值非严格 hex → 拒绝（注入面封死）
- * 3. textPrimary/bgBase 合成对比度 <4.5:1 → 拒绝（正文可读硬约束,不可跳过）
- * 4. primaryBright/bgSurface <3:1 → 警告性拒绝（高亮态可读联动）
+ * 3. fgPrimary/bgBase 合成对比度 <4.5:1 → 拒绝（正文可读硬约束,不可跳过）
+ * 4. accentPrimaryBright/bgSurface <3:1 → 警告性拒绝（高亮态可读联动）
  */
 export function validateTheme(overrides: ThemeOverrides): ThemeValidation {
   const errors: string[] = [];
@@ -172,16 +172,16 @@ export function validateTheme(overrides: ThemeOverrides): ThemeValidation {
     }
   }
   const merged = { ...THEME_DEFAULTS, ...overrides };
-  const bodyRatio = contrastRatio(merged.textPrimary, merged.bgBase);
+  const bodyRatio = contrastRatio(merged.fgPrimary, merged.bgBase);
   if (bodyRatio < 4.5) {
     errors.push(
-      `正文对比度 ${bodyRatio.toFixed(2)}:1（textPrimary/bgBase）低于无障碍硬约束 4.5:1——请调深背景或调亮正文`,
+      `正文对比度 ${bodyRatio.toFixed(2)}:1（fgPrimary/bgBase）低于无障碍硬约束 4.5:1——请调深背景或调亮正文`,
     );
   }
-  const focusRatio = contrastRatio(merged.primaryBright, merged.bgSurface);
+  const focusRatio = contrastRatio(merged.accentPrimaryBright, merged.bgSurface);
   if (focusRatio < 3) {
     errors.push(
-      `高亮态对比度 ${focusRatio.toFixed(2)}:1（primaryBright/bgSurface）低于 3:1——选中/焦点元素将难以辨识`,
+      `高亮态对比度 ${focusRatio.toFixed(2)}:1（accentPrimaryBright/bgSurface）低于 3:1——选中/焦点元素将难以辨识`,
     );
   }
   return { ok: errors.length === 0, errors };
