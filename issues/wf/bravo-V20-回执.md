@@ -29,5 +29,6 @@
 ## 验证矩阵
 门禁 0 违规 · 对比度 21/21 PASS · vitest 144/144 · tsc 双端 0 红（pdfjs 基线红已随 pdfjs-dist 装回消隐）· 双 build 绿 · E2E c13 8/8+f03 14/14 · b03 解析同款 python 复刻 103 ✓（CI b03 终证待跑）
 
-## CI 终态
-（推送后补记——Test 红仅 dk02_s2 基线口径为准）
+## CI 终态（2e1e5be 帧 · 14 门）
+**13/14 绿**: Rustfmt/Clippy/desktop-check/MSRV/Docs/Hardcoded color gate/KV namespace gate/Event dict parity/TS typecheck+vitest/E2E top-paths/三 guest build/Test(iroh) ✅
+**Test(stable) 唯一红=dk02_s2_trash_flow_roundtrip**（两次 retry 同红）——基线红口径（F-03 帧完全同形）;**b03_token_mapping_consistency 无失败行**=改名后白名单 12 键新名+总量 103 断言绿（四护栏 Rust 面终证）。
