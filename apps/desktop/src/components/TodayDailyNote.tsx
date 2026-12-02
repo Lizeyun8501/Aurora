@@ -116,7 +116,7 @@ export default function TodayDailyNote({ invoke, onOpenNote }: Props) {
         <button
           onClick={() => void openToday()}
           style={{
-            background: tokens.color.primary,
+            background: tokens.color.accentPrimary,
             color: '#fff', /* u02-allow: 稀有 hex */
             border: 'none',
             borderRadius: tokens.radius.md,
@@ -133,7 +133,7 @@ export default function TodayDailyNote({ invoke, onOpenNote }: Props) {
           aria-label="每日笔记模式"
           style={{
             background: tokens.color.bgElevated,
-            color: tokens.color.textPrimary,
+            color: tokens.color.fgPrimary,
             border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
@@ -148,7 +148,7 @@ export default function TodayDailyNote({ invoke, onOpenNote }: Props) {
           onClick={() => setTplOpen((v) => !v)}
           style={{
             background: 'transparent',
-            color: tokens.color.textSecondary,
+            color: tokens.color.fgSecondary,
             border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
@@ -160,7 +160,7 @@ export default function TodayDailyNote({ invoke, onOpenNote }: Props) {
         </button>
       </div>
       {openErr && (
-        <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.warning }}>
+        <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.semanticWarning }}>
           {openErr}
         </div>
       )}
@@ -173,7 +173,7 @@ export default function TodayDailyNote({ invoke, onOpenNote }: Props) {
             placeholder={'今日待办：\n- {{date}}（{{weekday}}）'}
             style={{
               background: tokens.color.bgElevated,
-              color: tokens.color.textPrimary,
+              color: tokens.color.fgPrimary,
               border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
               borderRadius: tokens.radius.md,
               padding: tokens.spacing.sm,
@@ -187,7 +187,7 @@ export default function TodayDailyNote({ invoke, onOpenNote }: Props) {
             style={{
               alignSelf: 'flex-start',
               background: 'transparent',
-              color: tokens.color.primaryBright,
+              color: tokens.color.accentPrimaryBright,
               border: '1px solid rgba(55,220,242,0.4)', /* u02-allow: 焦点软底 */
               borderRadius: tokens.radius.md,
               padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
@@ -198,7 +198,7 @@ export default function TodayDailyNote({ invoke, onOpenNote }: Props) {
             {tplSaved ? '已保存 ✓' : '保存模板（{{date}} / {{weekday}} 可用）'}
           </button>
           {err && (
-            <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.danger }}>
+            <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.semanticDanger }}>
               {err}
             </div>
           )}

@@ -98,10 +98,10 @@ export default function KanbanBoard(props: {
   };
 
   if (!invoke) {
-    return <p style={{ color: tokens.color.textSecondary }}>browser-mock 模式——看板仅 tauri 模式可用</p>;
+    return <p style={{ color: tokens.color.fgSecondary }}>browser-mock 模式——看板仅 tauri 模式可用</p>;
   }
   if (failed) {
-    return <p style={{ color: tokens.color.textSecondary }}>看板加载失败（投影未注册？）——<button onClick={reload} style={{ color: tokens.color.primaryBright, background: 'none', border: 'none', cursor: 'pointer' }}>重试</button></p>;
+    return <p style={{ color: tokens.color.fgSecondary }}>看板加载失败（投影未注册？）——<button onClick={reload} style={{ color: tokens.color.accentPrimaryBright, background: 'none', border: 'none', cursor: 'pointer' }}>重试</button></p>;
   }
 
   return (
@@ -136,7 +136,7 @@ export default function KanbanBoard(props: {
                   padding: '0 7px',
                   borderRadius: 999,
                   background: 'rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
-                  color: tokens.color.textSecondary,
+                  color: tokens.color.fgSecondary,
                 }}
               >
                 {list.length}
@@ -187,14 +187,14 @@ export default function KanbanBoard(props: {
                     opacity: dragId === t.task_id ? 0.5 : 1,
                   }}
                 >
-                  <div style={{ fontSize: 13, color: tokens.color.textPrimary, marginBottom: 2 }}>
+                  <div style={{ fontSize: 13, color: tokens.color.fgPrimary, marginBottom: 2 }}>
                     {t.title}
                   </div>
-                  <div style={{ fontSize: 11, color: tokens.color.textSecondary, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <div style={{ fontSize: 11, color: tokens.color.fgSecondary, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                     {t.priority !== 'medium' && <span>{t.priority}</span>}
                     {t.due_date != null && <span>📅 {new Date(t.due_date).toLocaleDateString()}</span>}
                     {blockedIds.has(t.task_id) && (
-                      <span style={{ color: tokens.color.danger, fontWeight: 600 }}>⛔ 被前置阻塞</span>
+                      <span style={{ color: tokens.color.semanticDanger, fontWeight: 600 }}>⛔ 被前置阻塞</span>
                     )}
                     {/* F-03: 依赖管理入口（透传 stopPropagation 防行点击开笔记） */}
                     <button
@@ -207,7 +207,7 @@ export default function KanbanBoard(props: {
                         borderRadius: 999,
                         border: `1px solid ${tokens.color.bgElevated}`,
                         background: 'transparent',
-                        color: tokens.color.primaryBright,
+                        color: tokens.color.accentPrimaryBright,
                         cursor: 'pointer',
                       }}
                     >
@@ -217,7 +217,7 @@ export default function KanbanBoard(props: {
                 </div>
               ))}
               {list.length === 0 && (
-                <div style={{ fontSize: 12, color: tokens.color.textSecondary, textAlign: 'center', padding: '14px 0' }}>
+                <div style={{ fontSize: 12, color: tokens.color.fgSecondary, textAlign: 'center', padding: '14px 0' }}>
                   空
                 </div>
               )}

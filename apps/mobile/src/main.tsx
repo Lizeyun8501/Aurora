@@ -17,15 +17,15 @@ if (typeof document !== 'undefined') {
   root.style.setProperty('--bg-base', tokens.color.bgBase);
   root.style.setProperty('--bg-surface', tokens.color.bgSurface);
   root.style.setProperty('--bg-elevated', tokens.color.bgElevated);
-  root.style.setProperty('--primary', tokens.color.primary);
-  root.style.setProperty('--primary-bright', tokens.color.primaryBright);
-  root.style.setProperty('--text-primary', tokens.color.textPrimary);
-  root.style.setProperty('--text-secondary', tokens.color.textSecondary);
-  root.style.setProperty('--text-disabled', tokens.color.textDisabled);
-  root.style.setProperty('--success', tokens.color.success);
-  root.style.setProperty('--warning', tokens.color.warning);
-  root.style.setProperty('--danger', tokens.color.danger);
-  root.style.setProperty('--focus', tokens.color.focus);
+  root.style.setProperty('--primary', tokens.color.accentPrimary);
+  root.style.setProperty('--primary-bright', tokens.color.accentPrimaryBright);
+  root.style.setProperty('--text-primary', tokens.color.fgPrimary);
+  root.style.setProperty('--text-secondary', tokens.color.fgSecondary);
+  root.style.setProperty('--text-disabled', tokens.color.fgDisabled);
+  root.style.setProperty('--success', tokens.color.semanticSuccess);
+  root.style.setProperty('--warning', tokens.color.semanticWarning);
+  root.style.setProperty('--danger', tokens.color.semanticDanger);
+  root.style.setProperty('--focus', tokens.color.accentFocus);
 }
 /* A-11: 启动应用持久化主题（白名单覆盖——存储态直应用;校验过的数据
  * 重入校验防篡改,失败静默清——恢复默认不阻断启动）。 */

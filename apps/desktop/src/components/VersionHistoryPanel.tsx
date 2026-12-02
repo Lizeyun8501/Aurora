@@ -136,10 +136,10 @@ export default function VersionHistoryPanel(props: {
           width: '100%',
           textAlign: 'left',
           padding: '5px 6px',
-          background: selTs === t.ts ? tokens.color.primary : 'transparent',
-          border: `1px solid ${selTs === t.ts ? tokens.color.primaryBright : 'rgba(255,255,255,0.08)'}`, /* u02-allow: 白色系装饰 alpha */
+          background: selTs === t.ts ? tokens.color.accentPrimary : 'transparent',
+          border: `1px solid ${selTs === t.ts ? tokens.color.accentPrimaryBright : 'rgba(255,255,255,0.08)'}`, /* u02-allow: 白色系装饰 alpha */
           borderRadius: tokens.radius.sm,
-          color: selTs === t.ts ? '#fff' : tokens.color.textSecondary, /* u02-allow: 稀有 hex */
+          color: selTs === t.ts ? '#fff' : tokens.color.fgSecondary, /* u02-allow: 稀有 hex */
           cursor: 'pointer',
           fontSize: 12,
         }}
@@ -151,7 +151,7 @@ export default function VersionHistoryPanel(props: {
 
   return (
     <section style={{ minHeight: 0 }}>
-      <p style={{ margin: `0 0 6px`, color: tokens.color.textSecondary, fontSize: 12 }}>
+      <p style={{ margin: `0 0 6px`, color: tokens.color.fgSecondary, fontSize: 12 }}>
         {failed
           ? '加载失败（已降级）'
           : entries === null
@@ -166,7 +166,7 @@ export default function VersionHistoryPanel(props: {
       {selTs !== null && (
         <>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', margin: `0 0 6px` }}>
-            <span style={{ fontSize: 11, color: tokens.color.textSecondary }}>
+            <span style={{ fontSize: 11, color: tokens.color.fgSecondary }}>
               对比：当前 ↔ {fmtTs(selTs)}
             </span>
             <button
@@ -176,9 +176,9 @@ export default function VersionHistoryPanel(props: {
                 padding: '3px 10px',
                 fontSize: 12,
                 borderRadius: tokens.radius.sm,
-                border: `1px solid ${tokens.color.danger}`,
-                background: busy ? 'transparent' : tokens.color.danger,
-                color: busy ? tokens.color.textSecondary : '#fff', /* u02-allow: 稀有 hex */
+                border: `1px solid ${tokens.color.semanticDanger}`,
+                background: busy ? 'transparent' : tokens.color.semanticDanger,
+                color: busy ? tokens.color.fgSecondary : '#fff', /* u02-allow: 稀有 hex */
                 cursor: busy ? 'wait' : 'pointer',
               }}
             >
@@ -206,10 +206,10 @@ export default function VersionHistoryPanel(props: {
                 style={{
                   color:
                     kind === '-'
-                      ? tokens.color.danger
+                      ? tokens.color.semanticDanger
                       : kind === '+'
-                        ? tokens.color.success
-                        : tokens.color.textSecondary,
+                        ? tokens.color.semanticSuccess
+                        : tokens.color.fgSecondary,
                 }}
               >
                 {kind === '…' ? text : `${kind} ${text}`}
@@ -217,7 +217,7 @@ export default function VersionHistoryPanel(props: {
             ))}
           </pre>
           {msg && (
-            <p style={{ margin: `6px 0 0`, fontSize: 11, color: tokens.color.success }}>{msg}</p>
+            <p style={{ margin: `6px 0 0`, fontSize: 11, color: tokens.color.semanticSuccess }}>{msg}</p>
           )}
         </>
       )}

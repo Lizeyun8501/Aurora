@@ -253,7 +253,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
             border: 'none',
             borderBottom: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
             padding: `${tokens.spacing.md}px`,
-            color: tokens.color.textPrimary,
+            color: tokens.color.fgPrimary,
             fontSize: tokens.typography.body.size,
             outline: 'none',
           }}
@@ -267,7 +267,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
             padding: `0 ${tokens.spacing.md}px`,
             paddingTop: tokens.spacing.xs,
             fontSize: tokens.typography.caption.size,
-            color: tokens.color.textSecondary,
+            color: tokens.color.fgSecondary,
             cursor: 'pointer',
             userSelect: 'none',
           }}
@@ -286,7 +286,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
         <div style={{ maxHeight: 380, overflowY: 'auto' }}>
           {flat.length === 0 && query.trim() && (
             /* C-06: 无结果=「无匹配」+全局搜索入口（语义检索重试——不裸死胡同） */
-            <div style={{ padding: tokens.spacing.lg, color: tokens.color.textDisabled, textAlign: 'center' }}>
+            <div style={{ padding: tokens.spacing.lg, color: tokens.color.fgDisabled, textAlign: 'center' }}>
               <div>无匹配</div>
               <button
                 onClick={() => onGlobalSearch?.(query)}
@@ -295,7 +295,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                   marginTop: 8,
                   border: '1px solid rgba(55,220,242,0.4)', /* u02-allow: 焦点青软底 alpha */
                   background: 'rgba(55,220,242,0.08)', /* u02-allow: 焦点青软底 alpha */
-                  color: tokens.color.primaryBright,
+                  color: tokens.color.accentPrimaryBright,
                   borderRadius: tokens.radius.sm,
                   padding: '4px 12px',
                   cursor: 'pointer',
@@ -314,7 +314,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
               <div
                 style={{
                   fontSize: tokens.typography.caption.size,
-                  color: tokens.color.textSecondary,
+                  color: tokens.color.fgSecondary,
                   padding: `${tokens.spacing.xs}px ${tokens.spacing.md}px`,
                   borderBottom: '1px solid rgba(255,255,255,0.06)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   fontWeight: 600,
@@ -337,8 +337,8 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
               style={{
                 padding: `${tokens.spacing.sm + 2}px ${tokens.spacing.md}px`,
                 cursor: 'pointer',
-                background: i === cursor ? tokens.color.primary : 'transparent',
-                color: i === cursor ? tokens.color.onPrimary : tokens.color.textPrimary,
+                background: i === cursor ? tokens.color.accentPrimary : 'transparent',
+                color: i === cursor ? tokens.color.onPrimary : tokens.color.fgPrimary,
                 borderBottom: '1px solid rgba(255,255,255,0.06)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               }}
             >
@@ -382,7 +382,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                 <div
                   style={{
                     fontSize: tokens.typography.caption.size,
-                    color: i === cursor ? tokens.color.cpLight : tokens.color.textSecondary,
+                    color: i === cursor ? tokens.color.cpLight : tokens.color.fgSecondary,
                     marginTop: 2,
                   }}
                 >
@@ -403,7 +403,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
             style={{
               padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
               fontSize: tokens.typography.caption.size,
-              color: tokens.color.warning,
+              color: tokens.color.semanticWarning,
               borderTop: '1px solid rgba(232, 179, 61, 0.3)', /* u02-allow: 警告软底 */
             }}
           >
@@ -415,7 +415,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
         {/* A-09: 最近使用查询建议（C-06 置顶——空 query 显示;点击回填执行） */}
         {open && !query.trim() && recent.length > 0 && (
           <div style={{ padding: tokens.spacing.xs }}>
-            <div style={{ fontSize: 11, color: tokens.color.textSecondary, padding: '2px 6px' }}>最近搜索</div>
+            <div style={{ fontSize: 11, color: tokens.color.fgSecondary, padding: '2px 6px' }}>最近搜索</div>
             {recent.slice(0, 5).map((rq) => (
               <button
                 key={rq}
@@ -426,7 +426,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
                 style={{
                   display: 'block', width: '100%', textAlign: 'left',
                   padding: '4px 8px', background: 'transparent',
-                  border: 'none', color: tokens.color.textPrimary,
+                  border: 'none', color: tokens.color.fgPrimary,
                   cursor: 'pointer', fontSize: tokens.typography.caption.size + 1,
                   borderRadius: tokens.radius.sm,
                 }}
@@ -445,16 +445,16 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
               padding: tokens.spacing.md,
               borderTop: '1px solid rgba(55, 220, 242, 0.25)', /* u02-allow: 焦点青软底 alpha */
               fontSize: tokens.typography.caption.size + 1,
-              color: tokens.color.textPrimary,
+              color: tokens.color.fgPrimary,
               lineHeight: 1.8,
             }}
           >
             <strong>高级搜索语法</strong>
-            <div style={{ color: tokens.color.textSecondary, marginTop: 4 }}>
+            <div style={{ color: tokens.color.fgSecondary, marginTop: 4 }}>
               path:文件夹 · tag:标签 · status:active|trashed|encrypted · type:note|folder|dailynote · date:2026-11|01..30|&gt;2026-10-01<br />
               "引号短语" 整词 · -词 排除（作用于标题+摘要） · 未知运算符自动按普通词并提示
             </div>
-            <button onClick={() => setHelpOpen(false)} style={{ marginTop: 6, background: 'transparent', border: 'none', color: tokens.color.primaryBright, cursor: 'pointer' }}>
+            <button onClick={() => setHelpOpen(false)} style={{ marginTop: 6, background: 'transparent', border: 'none', color: tokens.color.accentPrimaryBright, cursor: 'pointer' }}>
               关闭帮助
             </button>
           </div>
@@ -462,7 +462,7 @@ export function CommandPalette({ open, onClose, searchNotes: _searchNotes, searc
         <div
           style={{
             padding: tokens.spacing.sm,
-            color: tokens.color.textDisabled,
+            color: tokens.color.fgDisabled,
             fontSize: tokens.typography.caption.size,
             borderTop: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
           }}

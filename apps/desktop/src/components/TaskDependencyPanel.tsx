@@ -130,9 +130,9 @@ export default function TaskDependencyPanel(props: {
           gap: tokens.spacing.sm,
         }}
       >
-        <div style={{ fontSize: 15, fontWeight: 600, color: tokens.color.textPrimary }}>
+        <div style={{ fontSize: 15, fontWeight: 600, color: tokens.color.fgPrimary }}>
           前置任务
-          <div style={{ fontSize: 12, fontWeight: 400, color: tokens.color.textSecondary, marginTop: 2 }}>
+          <div style={{ fontSize: 12, fontWeight: 400, color: tokens.color.fgSecondary, marginTop: 2 }}>
             {task.title}
           </div>
         </div>
@@ -148,7 +148,7 @@ export default function TaskDependencyPanel(props: {
             borderRadius: tokens.radius.sm,
             border: `1px solid ${tokens.color.bgElevated}`,
             background: tokens.color.bgSurface,
-            color: tokens.color.textPrimary,
+            color: tokens.color.fgPrimary,
             fontSize: 13,
             outline: 'none',
           }}
@@ -160,7 +160,7 @@ export default function TaskDependencyPanel(props: {
               padding: '8px 12px',
               borderRadius: tokens.radius.sm,
               background: tokens.color.dangerSoftBg,
-              color: tokens.color.danger,
+              color: tokens.color.semanticDanger,
               fontSize: 13,
             }}
           >
@@ -168,11 +168,11 @@ export default function TaskDependencyPanel(props: {
           </div>
         )}
         {!loaded ? (
-          <div style={{ color: tokens.color.textSecondary, fontSize: 13 }}>加载前置…</div>
+          <div style={{ color: tokens.color.fgSecondary, fontSize: 13 }}>加载前置…</div>
         ) : (
           <>
             {depTasks.length === 0 && (
-              <div style={{ color: tokens.color.textSecondary, fontSize: 13, padding: '8px 0' }}>
+              <div style={{ color: tokens.color.fgSecondary, fontSize: 13, padding: '8px 0' }}>
                 无前置任务——从下方添加
               </div>
             )}
@@ -187,10 +187,10 @@ export default function TaskDependencyPanel(props: {
                   borderBottom: `1px solid ${tokens.color.bgElevated}`,
                 }}
               >
-                <span style={{ flex: 1, fontSize: 13, color: tokens.color.textPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span style={{ flex: 1, fontSize: 13, color: tokens.color.fgPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {p.title}
                 </span>
-                <span style={{ fontSize: 11, color: tokens.color.textSecondary }}>{statusOf(p.task_id)}</span>
+                <span style={{ fontSize: 11, color: tokens.color.fgSecondary }}>{statusOf(p.task_id)}</span>
                 <button
                   type="button"
                   onClick={() => removeDep(p.task_id)}
@@ -201,7 +201,7 @@ export default function TaskDependencyPanel(props: {
                     borderRadius: 999,
                     border: `1px solid ${tokens.color.bgElevated}`,
                     background: 'transparent',
-                    color: tokens.color.textSecondary,
+                    color: tokens.color.fgSecondary,
                     cursor: 'pointer',
                   }}
                 >
@@ -211,7 +211,7 @@ export default function TaskDependencyPanel(props: {
             ))}
             {candidates.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: tokens.spacing.xs }}>
-                <div style={{ fontSize: 11, color: tokens.color.textSecondary }}>可添加</div>
+                <div style={{ fontSize: 11, color: tokens.color.fgSecondary }}>可添加</div>
                 {candidates.slice(0, 8).map((c) => (
                   <button
                     key={c.task_id}
@@ -228,13 +228,13 @@ export default function TaskDependencyPanel(props: {
                       borderRadius: tokens.radius.sm,
                       border: `1px solid ${tokens.color.bgElevated}`,
                       background: tokens.color.bgSurface,
-                      color: tokens.color.textPrimary,
+                      color: tokens.color.fgPrimary,
                       cursor: 'pointer',
                       fontSize: 13,
                     }}
                   >
                     <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title}</span>
-                    <span style={{ fontSize: 11, color: tokens.color.primaryBright }}>+ 前置</span>
+                    <span style={{ fontSize: 11, color: tokens.color.accentPrimaryBright }}>+ 前置</span>
                   </button>
                 ))}
               </div>
@@ -250,7 +250,7 @@ export default function TaskDependencyPanel(props: {
                 borderRadius: 999,
                 border: `1px solid ${tokens.color.bgElevated}`,
                 background: 'transparent',
-                color: tokens.color.textSecondary,
+                color: tokens.color.fgSecondary,
                 cursor: 'pointer',
               }}
             >

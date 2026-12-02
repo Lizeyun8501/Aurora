@@ -19,7 +19,7 @@ type InvokeFn = (cmd: string, args?: Record<string, unknown>) => Promise<unknown
 
 const btn = {
   background: tokens.color.bgElevated,
-  color: tokens.color.textPrimary,
+  color: tokens.color.fgPrimary,
   border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.md,
   padding: `${tokens.spacing.xs + 2}px ${tokens.spacing.sm + 2}px`,
@@ -132,25 +132,25 @@ export default function TrashView({ invoke }: { invoke: InvokeFn | null }): Reac
           >
             清理 30 天前过期项
           </button>
-          <span style={{ fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+          <span style={{ fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
             DK-17：超期标记全 purge（物理删，不可逆）
           </span>
         </div>
       )}
       {!invoke ? (
-        <p style={{ color: tokens.color.textSecondary }} role="status">
+        <p style={{ color: tokens.color.fgSecondary }} role="status">
           回收站需要桌面端模式（tauri）。
         </p>
       ) : error !== null ? (
-        <p style={{ color: tokens.color.warning }} role="alert">
+        <p style={{ color: tokens.color.semanticWarning }} role="alert">
           回收站加载失败：{error}
         </p>
       ) : items !== null && items.length === 0 ? (
-        <p style={{ color: tokens.color.textSecondary }} role="status">
+        <p style={{ color: tokens.color.fgSecondary }} role="status">
           回收站为空。
         </p>
       ) : items === null ? (
-        <p style={{ color: tokens.color.textSecondary }} role="status">
+        <p style={{ color: tokens.color.fgSecondary }} role="status">
           加载中…
         </p>
       ) : (
@@ -198,10 +198,10 @@ export default function TrashView({ invoke }: { invoke: InvokeFn | null }): Reac
                 aria-label={`选择笔记 ${it.title}`}
                 style={{ width: 16, height: 16, cursor: 'pointer' }}
               />
-              <span style={{ flex: 1, color: tokens.color.textPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ flex: 1, color: tokens.color.fgPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {it.title || '（无标题）'}
               </span>
-              <span style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+              <span style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
                 {new Date(it.deleted_at_ms).toLocaleString()}
               </span>
               <button
@@ -213,7 +213,7 @@ export default function TrashView({ invoke }: { invoke: InvokeFn | null }): Reac
                 恢复
               </button>
               <button
-                style={{ ...btn, color: tokens.color.warning }}
+                style={{ ...btn, color: tokens.color.semanticWarning }}
                 onClick={() => purge(it)}
                 disabled={busyId !== null}
                 aria-label={`彻底删除笔记 ${it.title}`}

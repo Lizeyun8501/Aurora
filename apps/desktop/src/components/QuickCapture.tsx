@@ -170,9 +170,9 @@ export default function QuickCapture({ invoke, onClose }: Props) {
           maxWidth: '92vw',
         }}
       >
-        <div style={{ fontSize: 13, color: tokens.color.textSecondary, marginBottom: 6 }}>
+        <div style={{ fontSize: 13, color: tokens.color.fgSecondary, marginBottom: 6 }}>
           快速捕获{' '}
-          <span style={{ color: tokens.color.textDisabled }}>
+          <span style={{ color: tokens.color.fgDisabled }}>
             （Alt+Shift+N 唤起 · Cmd/Ctrl+Enter 落当日笔记 · Esc 关闭）
           </span>
         </div>
@@ -240,7 +240,7 @@ export default function QuickCapture({ invoke, onClose }: Props) {
               fontSize: 13,
               lineHeight: '19px',
               background: tokens.color.bgBase,
-              color: tokens.color.textPrimary,
+              color: tokens.color.fgPrimary,
               border: '1px solid rgba(255,255,255,0.16)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               borderRadius: tokens.radius.sm,
               padding: 8,
@@ -303,7 +303,7 @@ export default function QuickCapture({ invoke, onClose }: Props) {
           </div>
         )}
         {msg && (
-          <div style={{ color: tokens.color.primaryBright, fontSize: 13, marginTop: 4 }}>{msg}</div>
+          <div style={{ color: tokens.color.accentPrimaryBright, fontSize: 13, marginTop: 4 }}>{msg}</div>
         )}
         <div style={{ textAlign: 'right', marginTop: 6, display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button
@@ -314,7 +314,7 @@ export default function QuickCapture({ invoke, onClose }: Props) {
               background: 'transparent',
               border: '1px solid rgba(255,255,255,0.16)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               borderRadius: tokens.radius.sm,
-              color: tokens.color.textSecondary,
+              color: tokens.color.fgSecondary,
               cursor: busy || !text.trim() ? 'not-allowed' : 'pointer',
               padding: '4px 14px',
               fontSize: 13,
@@ -326,10 +326,10 @@ export default function QuickCapture({ invoke, onClose }: Props) {
             disabled={busy || !text.trim()}
             onClick={() => void save('daily')}
             style={{
-              background: tokens.color.primary,
+              background: tokens.color.accentPrimary,
               border: 'none',
               borderRadius: tokens.radius.sm,
-              color: tokens.color.textPrimary,
+              color: tokens.color.fgPrimary,
               cursor: busy || !text.trim() ? 'not-allowed' : 'pointer',
               padding: '4px 14px',
               fontSize: 13,

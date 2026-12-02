@@ -1231,15 +1231,15 @@ mod tests {
             "bgBase",
             "bgSurface",
             "bgElevated",
-            "primary",
-            "primaryBright",
-            "textPrimary",
-            "textSecondary",
-            "textDisabled",
-            "success",
-            "warning",
-            "danger",
-            "focus",
+            "accentPrimary",
+            "accentPrimaryBright",
+            "fgPrimary",
+            "fgSecondary",
+            "fgDisabled",
+            "semanticSuccess",
+            "semanticWarning",
+            "semanticDanger",
+            "accentFocus",
         ];
         // 解析 tokens.ts（include_str 相对 crate 根——paths 由 env 锚）
         let ts = include_str!("../../../../apps/desktop/src/design/tokens.ts");
@@ -1315,7 +1315,7 @@ mod tests {
     #[test]
     fn b03_contrast_guard() {
         // ADR-006 §4.2: 两套基线正文对比度双验（tokens.ts 真源色值快照）
-        // 暗色: textPrimary #E8EDF2 / bgBase #10151C; textSecondary #9AA7B4 / bgBase
+        // 暗色: fgPrimary #E8EDF2 / bgBase #10151C; fgSecondary #9AA7B4 / bgBase
         assert!(
             b03_contrast("#E8EDF2", "#10151C") >= 4.5,
             "暗色正文 textPrimary 对比度不足"

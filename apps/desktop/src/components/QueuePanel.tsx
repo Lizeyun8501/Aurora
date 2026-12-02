@@ -153,7 +153,7 @@ export default function QueuePanel({ invoke, onClose, onChanged }: Props) {
         </div>
         <div style={{ padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`, overflowY: 'auto' }}>
           {loadErr && (
-            <div style={{ color: tokens.color.danger, padding: tokens.spacing.md }}>
+            <div style={{ color: tokens.color.semanticDanger, padding: tokens.spacing.md }}>
               队列查询失败：{loadErr}
             </div>
           )}
@@ -162,7 +162,7 @@ export default function QueuePanel({ invoke, onClose, onChanged }: Props) {
               style={{
                 padding: `${tokens.spacing.xl}px ${tokens.spacing.md}px`,
                 textAlign: 'center',
-                color: tokens.color.textSecondary,
+                color: tokens.color.fgSecondary,
               }}
             >
               队列空——全部已同步
@@ -171,7 +171,7 @@ export default function QueuePanel({ invoke, onClose, onChanged }: Props) {
           {items !== null && items.length > 0 && (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: tokens.typography.caption.size }}>
               <thead>
-                <tr style={{ color: tokens.color.textSecondary, textAlign: 'left' }}>
+                <tr style={{ color: tokens.color.fgSecondary, textAlign: 'left' }}>
                   <th style={thTdStyle}>优先级</th>
                   <th style={thTdStyle}>文档</th>
                   <th style={thTdStyle}>尝试</th>
@@ -201,7 +201,7 @@ export default function QueuePanel({ invoke, onClose, onChanged }: Props) {
                       {it.doc_id.length > 18 ? `${it.doc_id.slice(0, 18)}…` : it.doc_id}
                     </td>
                     <td style={thTdStyle}>{it.attempts}</td>
-                    <td style={{ ...thTdStyle, color: tokens.color.textSecondary }}>
+                    <td style={{ ...thTdStyle, color: tokens.color.fgSecondary }}>
                       {it.created_at}
                     </td>
                   </tr>
@@ -216,9 +216,9 @@ export default function QueuePanel({ invoke, onClose, onChanged }: Props) {
                 marginTop: tokens.spacing.md,
                 padding: tokens.spacing.md,
                 background: tokens.color.bgElevated,
-                border: `1px solid ${tokens.color.danger}`,
+                border: `1px solid ${tokens.color.semanticDanger}`,
                 borderRadius: tokens.radius.md,
-                color: tokens.color.danger,
+                color: tokens.color.semanticDanger,
               }}
             >
               补发失败：{drainErr}
@@ -231,7 +231,7 @@ export default function QueuePanel({ invoke, onClose, onChanged }: Props) {
                 marginTop: tokens.spacing.md,
                 padding: tokens.spacing.md,
                 background: tokens.color.bgElevated,
-                border: `1px solid ${report.failed_docs.length > 0 ? tokens.color.warning : tokens.color.success}`,
+                border: `1px solid ${report.failed_docs.length > 0 ? tokens.color.semanticWarning : tokens.color.semanticSuccess}`,
                 borderRadius: tokens.radius.md,
               }}
             >
@@ -240,7 +240,7 @@ export default function QueuePanel({ invoke, onClose, onChanged }: Props) {
               </div>
               {report.failed_docs.length > 0 ? (
                 <>
-                  <div style={{ color: tokens.color.warning, marginBottom: tokens.spacing.xs }}>
+                  <div style={{ color: tokens.color.semanticWarning, marginBottom: tokens.spacing.xs }}>
                     失败 {report.failed_docs.length} 条（留队待重试，不静默）：
                   </div>
                   <div style={{ fontFamily: tokens.typography.mono, fontSize: 12 }}>
@@ -248,7 +248,7 @@ export default function QueuePanel({ invoke, onClose, onChanged }: Props) {
                   </div>
                 </>
               ) : (
-                <div style={{ color: tokens.color.success }}>无失败项</div>
+                <div style={{ color: tokens.color.semanticSuccess }}>无失败项</div>
               )}
             </div>
           )}
@@ -268,6 +268,6 @@ const actionBtnStyle: React.CSSProperties = {
   border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.md,
   padding: `${tokens.spacing.sm + 2}px ${tokens.spacing.md}px`,
-  color: tokens.color.textPrimary,
+  color: tokens.color.fgPrimary,
   fontSize: tokens.typography.caption.size,
 };

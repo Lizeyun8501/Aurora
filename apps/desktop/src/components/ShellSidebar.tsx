@@ -50,7 +50,7 @@ export function Sidebar(props: {
       <button
         onClick={onCreate}
         style={{
-          background: tokens.color.primary,
+          background: tokens.color.accentPrimary,
           color: ON_PRIMARY_INK,
           border: 'none',
           borderRadius: tokens.radius.md,
@@ -68,7 +68,7 @@ export function Sidebar(props: {
         onClick={onImport}
         style={{
           background: 'transparent',
-          color: tokens.color.textSecondary,
+          color: tokens.color.fgSecondary,
           border: 'none',
           borderRadius: tokens.radius.md,
           padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
@@ -85,7 +85,7 @@ export function Sidebar(props: {
         onClick={() => onExportAll(notes.length)}
         style={{
           background: 'transparent',
-          color: tokens.color.textSecondary,
+          color: tokens.color.fgSecondary,
           border: 'none',
           borderRadius: tokens.radius.md,
           padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
@@ -106,7 +106,7 @@ export function Sidebar(props: {
             style={{
               flex: 1,
               background: view === v ? tokens.color.bgElevated : 'transparent',
-              color: view === v ? tokens.color.primaryBright : tokens.color.textSecondary,
+              color: view === v ? tokens.color.accentPrimaryBright : tokens.color.fgSecondary,
               border: 'none',
               borderRadius: tokens.radius.md,
               padding: tokens.spacing.sm,
@@ -122,7 +122,7 @@ export function Sidebar(props: {
       <div
         style={{
           fontSize: tokens.typography.caption.size,
-          color: tokens.color.textSecondary,
+          color: tokens.color.fgSecondary,
           padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
         }}
       >
@@ -142,10 +142,10 @@ export function Sidebar(props: {
             gap: tokens.spacing.sm,
           }}
         >
-          <div style={{ fontSize: 14, fontWeight: 600, color: tokens.color.textPrimary }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: tokens.color.fgPrimary }}>
             欢迎使用 Aurora
           </div>
-          <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+          <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
             端到端加密的个人笔记库——新建第一篇笔记，或导入既有 Markdown/ENEX 库。
           </div>
           <div style={{ display: 'flex', gap: tokens.spacing.sm }}>
@@ -153,10 +153,10 @@ export function Sidebar(props: {
               onClick={onCreate}
               style={{
                 flex: 1,
-                background: tokens.color.primary,
+                background: tokens.color.accentPrimary,
                 border: 'none',
                 borderRadius: tokens.radius.sm,
-                color: tokens.color.textPrimary,
+                color: tokens.color.fgPrimary,
                 cursor: 'pointer',
                 padding: '6px 0',
                 fontSize: 13,
@@ -171,7 +171,7 @@ export function Sidebar(props: {
                 background: tokens.color.bgElevated,
                 border: '1px solid rgba(255,255,255,0.2)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                 borderRadius: tokens.radius.sm,
-                color: tokens.color.textPrimary,
+                color: tokens.color.fgPrimary,
                 cursor: 'pointer',
                 padding: '6px 0',
                 fontSize: 13,
@@ -180,7 +180,7 @@ export function Sidebar(props: {
               导入库
             </button>
           </div>
-          <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.textDisabled }}>
+          <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.fgDisabled }}>
             Mod+K 命令面板 · [[ 或 @ 引用笔记 · 全局 Alt+Shift+N 快速捕获
           </div>
         </div>
@@ -250,7 +250,7 @@ export function BookmarkSection(props: {
 
   return (
     <section aria-label="书签" style={{ marginTop: tokens.spacing.sm, paddingTop: tokens.spacing.sm, borderTop: '1px solid rgba(255,255,255,0.08)' }}> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
-      <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary, padding: `0 ${tokens.spacing.sm}px ${tokens.spacing.xs}px` }}>
+      <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary, padding: `0 ${tokens.spacing.sm}px ${tokens.spacing.xs}px` }}>
         书签（笔记 / 笔记本 / 搜索）
       </div>
       {list.map((v) => {
@@ -289,7 +289,7 @@ export function BookmarkSection(props: {
               }}
               style={{
                 flex: 1, textAlign: 'left', background: 'transparent', border: 'none',
-                color: v.stale ? tokens.color.textDisabled : tokens.color.textPrimary,
+                color: v.stale ? tokens.color.fgDisabled : tokens.color.fgPrimary,
                 padding: '4px 8px', cursor: v.stale ? 'not-allowed' : 'pointer',
                 fontSize: tokens.typography.caption.size + 1, borderRadius: tokens.radius.sm,
                 display: 'flex', alignItems: 'center', gap: 4, minWidth: 0,
@@ -328,7 +328,7 @@ export function BookmarkSection(props: {
         );
       })}
       {list.length === 0 && (
-        <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.textDisabled, padding: `0 ${tokens.spacing.sm}px` }}>
+        <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.fgDisabled, padding: `0 ${tokens.spacing.sm}px` }}>
           暂无书签——选中笔记 ⋮ 或保存搜索创建
         </div>
       )}
@@ -339,7 +339,7 @@ export function BookmarkSection(props: {
 const bmBtn = (tokens: typeof import('../design/tokens').default) => ({
   background: 'transparent',
   border: 'none',
-  color: tokens.color.textSecondary,
+  color: tokens.color.fgSecondary,
   cursor: 'pointer',
   padding: '0 4px',
   fontSize: tokens.typography.caption.size,
@@ -397,7 +397,7 @@ export function TreeSection(props: {
     width: '100%',
     textAlign: 'left',
     background: active ? tokens.color.bgElevated : 'transparent',
-    color: active ? tokens.color.primaryBright : tokens.color.textPrimary,
+    color: active ? tokens.color.accentPrimaryBright : tokens.color.fgPrimary,
     border: 'none',
     borderRadius: tokens.radius.md,
     padding: `${tokens.spacing.xs + 1}px ${tokens.spacing.sm}px`,
@@ -462,7 +462,7 @@ export function TreeSection(props: {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: tokens.color.textSecondary,
+                  color: tokens.color.fgSecondary,
                   cursor: 'pointer',
                   padding: '0 2px',
                   fontSize: tokens.typography.caption.size,
@@ -490,7 +490,7 @@ export function TreeSection(props: {
                 style={{
                   ...rowStyle(selectedId === node.note_id, depth),
                   flex: 1,
-                  outline: isOver ? `2px dashed ${tokens.color.focus}` : undefined,
+                  outline: isOver ? `2px dashed ${tokens.color.accentFocus}` : undefined,
                 }}
                 title={node.title || '未命名文件夹'}
               >
@@ -504,7 +504,7 @@ export function TreeSection(props: {
                 aria-label={`将文件夹 ${node.title || '未命名文件夹'} 添加为书签`}
                 title="添加为书签（A-04 笔记本类）"
                 style={{
-                  background: 'transparent', border: 'none', color: tokens.color.textSecondary,
+                  background: 'transparent', border: 'none', color: tokens.color.fgSecondary,
                   cursor: 'pointer', padding: '0 4px', fontSize: tokens.typography.caption.size,
                   minHeight: tokens.a11y.minTouchTarget,
                 }}
@@ -525,7 +525,7 @@ export function TreeSection(props: {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: tokens.color.textSecondary,
+                  color: tokens.color.fgSecondary,
                   cursor: 'pointer',
                   padding: '0 4px',
                   fontSize: tokens.typography.caption.size,
@@ -560,7 +560,7 @@ export function TreeSection(props: {
                     onOpenWindow(node.note_id, node.title || '未命名');
                   }
                 }}
-                style={{ padding: '0 6px', color: tokens.color.textSecondary, cursor: 'pointer' }}
+                style={{ padding: '0 6px', color: tokens.color.fgSecondary, cursor: 'pointer' }}
                 title="在独立窗口打开（A-10）"
               >
                 ⧉
@@ -579,7 +579,7 @@ export function TreeSection(props: {
                     onBookmarkAdd(node.note_id, node.title || '未命名', false);
                   }
                 }}
-                style={{ padding: '0 6px', color: tokens.color.textSecondary, cursor: 'pointer' }}
+                style={{ padding: '0 6px', color: tokens.color.fgSecondary, cursor: 'pointer' }}
                 title="添加为书签（A-04）"
               >
                 ☆
@@ -595,7 +595,7 @@ export function TreeSection(props: {
                 onClick={(e) => e.stopPropagation()}
                 style={{
                   background: 'transparent',
-                  color: tokens.color.textSecondary,
+                  color: tokens.color.fgSecondary,
                   border: 'none',
                   fontSize: tokens.typography.caption.size,
                   cursor: 'pointer',
@@ -630,7 +630,7 @@ export function TreeSection(props: {
         <span
           style={{
             fontSize: tokens.typography.caption.size,
-            color: tokens.color.textSecondary,
+            color: tokens.color.fgSecondary,
           }}
         >
           目录树 · {flat.length}
@@ -648,7 +648,7 @@ export function TreeSection(props: {
           aria-label="新建根级文件夹"
           style={{
             background: 'transparent',
-            color: tokens.color.textSecondary,
+            color: tokens.color.fgSecondary,
             border: 'none',
             borderRadius: tokens.radius.md,
             fontSize: tokens.typography.caption.size,
@@ -660,14 +660,14 @@ export function TreeSection(props: {
         </button>
       </div>
       {err && (
-        <p style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size, padding: tokens.spacing.sm }}>
+        <p style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size, padding: tokens.spacing.sm }}>
           目录树加载失败：{err}
         </p>
       )}
       {tree.length === 0 && !err && (
         <p
           style={{
-            color: tokens.color.textSecondary,
+            color: tokens.color.fgSecondary,
             fontSize: tokens.typography.caption.size,
             padding: tokens.spacing.md,
           }}
@@ -703,7 +703,7 @@ export function TreeSection(props: {
                 style={{
                   fontSize: tokens.typography.caption.size,
                   fontWeight: 600,
-                  color: tokens.color.textSecondary,
+                  color: tokens.color.fgSecondary,
                   padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
                 }}
               >
@@ -718,7 +718,7 @@ export function TreeSection(props: {
                   onKeyDown={(e) => e.key === 'Enter' && onSelect(n.note_id, 'Note')}
                   style={{
                     ...rowStyle(n.note_id === selectedId, 0),
-                    color: n.note_id === selectedId ? tokens.color.primaryBright : undefined,
+                    color: n.note_id === selectedId ? tokens.color.accentPrimaryBright : undefined,
                   }}
                   title={`打开日记：${n.title}`}
                 >

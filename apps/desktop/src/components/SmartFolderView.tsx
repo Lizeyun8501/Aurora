@@ -97,7 +97,7 @@ export default function SmartFolderView({ invoke, folderId, folderTitle, onOpenN
       <h1 style={{ margin: `0 0 ${tokens.spacing.xs}px`, fontSize: tokens.typography.title.size }}>
         🔮 {folderTitle}
       </h1>
-      <div style={{ color: tokens.color.textSecondary, marginBottom: tokens.spacing.md }}>
+      <div style={{ color: tokens.color.fgSecondary, marginBottom: tokens.spacing.md }}>
         智能文件夹 · 按规则动态求值（拉模式） · 共 {items.length} 篇
       </div>
 
@@ -117,7 +117,7 @@ export default function SmartFolderView({ invoke, folderId, folderTitle, onOpenN
             border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
-            color: tokens.color.textPrimary,
+            color: tokens.color.fgPrimary,
             fontSize: tokens.typography.body.size,
             outline: 'none',
           }}
@@ -139,7 +139,7 @@ export default function SmartFolderView({ invoke, folderId, folderTitle, onOpenN
             border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
-            color: tokens.color.textPrimary,
+            color: tokens.color.fgPrimary,
             fontSize: tokens.typography.body.size,
             outline: 'none',
           }}
@@ -158,7 +158,7 @@ export default function SmartFolderView({ invoke, folderId, folderTitle, onOpenN
             border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
-            color: tokens.color.textPrimary,
+            color: tokens.color.fgPrimary,
             fontSize: tokens.typography.body.size,
             outline: 'none',
           }}
@@ -168,7 +168,7 @@ export default function SmartFolderView({ invoke, folderId, folderTitle, onOpenN
           disabled={saving}
           style={{
             padding: `${tokens.spacing.sm}px ${tokens.spacing.lg}px`,
-            background: tokens.color.primary,
+            background: tokens.color.accentPrimary,
             color: '#fff', /* u02-allow: 稀有 hex */
             border: 'none',
             borderRadius: tokens.radius.md,
@@ -181,14 +181,14 @@ export default function SmartFolderView({ invoke, folderId, folderTitle, onOpenN
       </div>
 
       {err && (
-        <div style={{ color: tokens.color.danger, marginBottom: tokens.spacing.md }}>⚠ {err}</div>
+        <div style={{ color: tokens.color.semanticDanger, marginBottom: tokens.spacing.md }}>⚠ {err}</div>
       )}
 
       {items.length === 0 ? (
         <div
           style={{
             padding: tokens.spacing.lg,
-            color: tokens.color.textDisabled,
+            color: tokens.color.fgDisabled,
             textAlign: 'center',
           }}
         >
@@ -212,7 +212,7 @@ export default function SmartFolderView({ invoke, folderId, folderTitle, onOpenN
               <div
                 style={{
                   fontSize: tokens.typography.caption.size,
-                  color: tokens.color.textSecondary,
+                  color: tokens.color.fgSecondary,
                 }}
               >
                 {it.updated_at || ''}

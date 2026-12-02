@@ -108,7 +108,7 @@ export default function TagView(props: {
         <span style={{ flex: 1, fontSize: tokens.typography.caption.size + 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>
           #{t.tag}
         </span>
-        <span style={{ fontSize: 11, color: tokens.color.textSecondary, flexShrink: 0 }}>{t.count}</span>
+        <span style={{ fontSize: 11, color: tokens.color.fgSecondary, flexShrink: 0 }}>{t.count}</span>
         <span
           role="button"
           aria-label={`排除标签：${t.tag}`}
@@ -126,8 +126,8 @@ export default function TagView(props: {
           }}
           style={{
             fontSize: 10,
-            color: isEx ? tokens.color.danger : tokens.color.textDisabled,
-            border: `1px solid ${isEx ? tokens.color.danger : 'rgba(255,255,255,0.14)'}`, /* u02-allow: 白色系装饰 alpha */
+            color: isEx ? tokens.color.semanticDanger : tokens.color.fgDisabled,
+            border: `1px solid ${isEx ? tokens.color.semanticDanger : 'rgba(255,255,255,0.14)'}`, /* u02-allow: 白色系装饰 alpha */
             borderRadius: 3,
             padding: '0 4px',
             flexShrink: 0,
@@ -146,11 +146,11 @@ export default function TagView(props: {
     <main style={{ flex: 1, padding: tokens.spacing.lg, overflowY: 'auto', display: 'flex', gap: tokens.spacing.lg }}>
       <section style={{ flex: 1, minWidth: 0 }}>
         <h1 style={{ margin: `0 0 ${tokens.spacing.md}px`, fontSize: tokens.typography.title.size }}>标签</h1>
-        <p style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.textSecondary, fontSize: 12 }}>
+        <p style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.fgSecondary, fontSize: 12 }}>
           {failed ? '加载失败（已降级）' : open ? '加载中…' : `${(tags ?? []).length} 个标签 · 点击=包含（AND）· ✕=排除（NOT）`}
         </p>
         {!open && (tags ?? []).length === 0 && (
-          <p style={{ color: tokens.color.textSecondary }}>
+          <p style={{ color: tokens.color.fgSecondary }}>
             全库暂无标签（EditorPane 标签编辑入口设置——导入的 Front matter 标签下次快照同步）
           </p>
         )}
@@ -170,7 +170,7 @@ export default function TagView(props: {
                 fontSize: 11,
                 border: '1px solid rgba(255,255,255,0.14)', /* u02-allow: 白色系装饰 alpha */
                 background: 'transparent',
-                color: tokens.color.textSecondary,
+                color: tokens.color.fgSecondary,
                 borderRadius: tokens.radius.sm,
                 cursor: 'pointer',
                 padding: '2px 8px',
@@ -180,10 +180,10 @@ export default function TagView(props: {
             </button>
           )}
         </h2>
-        {!active && <p style={{ color: tokens.color.textSecondary }}>左侧选择标签组合过滤（include AND · exclude NOT）</p>}
-        {active && hits === null && <p style={{ color: tokens.color.textSecondary }}>检索中…</p>}
+        {!active && <p style={{ color: tokens.color.fgSecondary }}>左侧选择标签组合过滤（include AND · exclude NOT）</p>}
+        {active && hits === null && <p style={{ color: tokens.color.fgSecondary }}>检索中…</p>}
         {active && hits !== null && hits.length === 0 && (
-          <p style={{ color: tokens.color.textSecondary }}>无命中笔记</p>
+          <p style={{ color: tokens.color.fgSecondary }}>无命中笔记</p>
         )}
         <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {(hits ?? []).map((n) => (
@@ -198,7 +198,7 @@ export default function TagView(props: {
               title="打开笔记"
             >
               <div style={{ fontSize: tokens.typography.caption.size + 2 }}>{n.title ?? '（未命名）'}</div>
-              <div style={{ fontSize: 11, color: tokens.color.textSecondary, marginTop: 2 }}>
+              <div style={{ fontSize: 11, color: tokens.color.fgSecondary, marginTop: 2 }}>
                 {(n.tags ?? []).map((t) => `#${t}`).join(' ')}
               </div>
             </li>

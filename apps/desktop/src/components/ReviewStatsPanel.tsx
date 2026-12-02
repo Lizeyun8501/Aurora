@@ -51,10 +51,10 @@ function StatCard({
         textAlign: 'center',
       }}
     >
-      <div style={{ fontSize: 20, fontWeight: 700, color: hot ? HOT : tokens.color.textPrimary }}>
+      <div style={{ fontSize: 20, fontWeight: 700, color: hot ? HOT : tokens.color.fgPrimary }}>
         {value}
       </div>
-      <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+      <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
         {label}
       </div>
     </div>
@@ -160,7 +160,7 @@ function ReviewStatsPanel({ invoke }: { invoke: InvokeFn | null }): React.ReactE
                   borderRadius: 2,
                 }}
               />
-              <div style={{ fontSize: 10, color: tokens.color.textSecondary }}>{d}</div>
+              <div style={{ fontSize: 10, color: tokens.color.fgSecondary }}>{d}</div>
             </div>
           );
         })}
@@ -207,7 +207,7 @@ function ReviewStatsPanel({ invoke }: { invoke: InvokeFn | null }): React.ReactE
                   borderRadius: 2,
                 }}
               />
-              <div style={{ fontSize: 10, color: tokens.color.textSecondary }}>
+              <div style={{ fontSize: 10, color: tokens.color.fgSecondary }}>
                 {d ? dayLabel(d.date) : '·'}
               </div>
             </div>

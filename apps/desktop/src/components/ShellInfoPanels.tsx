@@ -72,7 +72,7 @@ export function OutlinePanel(): React.ReactElement {
   };
   if (!items.length) {
     return (
-      <p style={{ margin: '12px 0 0', fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+      <p style={{ margin: '12px 0 0', fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
         无标题层级——用块工具条「转 H2/H3」组织结构后即可导航。
       </p>
     );
@@ -97,7 +97,7 @@ export function OutlinePanel(): React.ReactElement {
             borderRadius: tokens.radius.sm,
             fontSize: it.level <= 2 ? tokens.typography.body.size : tokens.typography.caption.size,
             fontWeight: it.level <= 2 ? 600 : 400,
-            color: it.level <= 2 ? tokens.color.textPrimary : tokens.color.textSecondary,
+            color: it.level <= 2 ? tokens.color.fgPrimary : tokens.color.fgSecondary,
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -114,7 +114,7 @@ export function OutlinePanel(): React.ReactElement {
                 flexShrink: 0,
                 cursor: 'pointer',
                 fontSize: 10,
-                color: tokens.color.textSecondary,
+                color: tokens.color.fgSecondary,
                 width: 12,
                 textAlign: 'center',
                 userSelect: 'none',
@@ -154,9 +154,9 @@ export function InfoPanelTabs(props: {
         padding: '4px 12px',
         fontSize: 12,
         borderRadius: tokens.radius.sm,
-        border: `1px solid ${tab === key ? tokens.color.primaryBright : 'rgba(255,255,255,0.12)'}`, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
-        background: tab === key ? tokens.color.primary : 'transparent',
-        color: tab === key ? '#fff' : tokens.color.textSecondary, /* u02-allow: 稀有 hex */
+        border: `1px solid ${tab === key ? tokens.color.accentPrimaryBright : 'rgba(255,255,255,0.12)'}`, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+        background: tab === key ? tokens.color.accentPrimary : 'transparent',
+        color: tab === key ? '#fff' : tokens.color.fgSecondary, /* u02-allow: 稀有 hex */
         cursor: 'pointer',
       }}
       onClick={() => setTab(key)}
@@ -243,13 +243,13 @@ export function BacklinksPanel(props: {
       }}
       aria-label="反向链接面板"
     >
-      <p style={{ margin: `0 0 ${tokens.spacing.sm}px`, fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+      <p style={{ margin: `0 0 ${tokens.spacing.sm}px`, fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
         反向链接 · {items === null ? '…' : items.length}{failed ? ' · 加载失败（已降级）' : ''}
       </p>
       {items === null ? (
-        <p style={{ margin: 0, fontSize: tokens.typography.body.size, color: tokens.color.textSecondary }}>加载中…</p>
+        <p style={{ margin: 0, fontSize: tokens.typography.body.size, color: tokens.color.fgSecondary }}>加载中…</p>
       ) : items.length === 0 ? (
-        <p style={{ margin: 0, fontSize: tokens.typography.body.size, color: tokens.color.textSecondary }}>
+        <p style={{ margin: 0, fontSize: tokens.typography.body.size, color: tokens.color.fgSecondary }}>
           暂无反向链接 —— 其他笔记中用 [[标题]] 引用本篇后在此汇聚
         </p>
       ) : (
@@ -260,7 +260,7 @@ export function BacklinksPanel(props: {
                 onClick={() => onSelect(it.noteId)}
                 style={{
                   background: 'transparent',
-                  color: tokens.color.primaryBright,
+                  color: tokens.color.accentPrimaryBright,
                   border: 'none',
                   padding: `${tokens.spacing.xs}px 0`,
                   fontSize: tokens.typography.body.size,
@@ -357,7 +357,7 @@ export function ExportMarkdownGate(props: {
             }}
             style={{
               background: 'transparent',
-              color: tokens.color.textSecondary,
+              color: tokens.color.fgSecondary,
               border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               borderRadius: tokens.radius.md,
               padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
@@ -371,7 +371,7 @@ export function ExportMarkdownGate(props: {
         ))}
       </div>
       {result !== null && (
-        <p style={{ margin: `${tokens.spacing.xs}px 0 0`, fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+        <p style={{ margin: `${tokens.spacing.xs}px 0 0`, fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
           {result}
         </p>
       )}
@@ -390,10 +390,10 @@ export function ExportMarkdownGate(props: {
             gap: tokens.spacing.sm,
           }}
         >
-          <p style={{ margin: 0, fontSize: tokens.typography.body.size, color: tokens.color.textPrimary }}>
+          <p style={{ margin: 0, fontSize: tokens.typography.body.size, color: tokens.color.fgPrimary }}>
             将导出《{note.title || '未命名'}》为{open !== null ? EXPORT_LABEL[open] : ''}
           </p>
-          <p style={{ margin: 0, fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+          <p style={{ margin: 0, fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
             明文出库=用户显式行为；导出目录下重名自动去重（-2/-3 序列）
           </p>
           <div style={{ display: 'flex', gap: tokens.spacing.sm }}>
@@ -401,7 +401,7 @@ export function ExportMarkdownGate(props: {
               onClick={() => open !== null && void doExport(open)}
               disabled={busy}
               style={{
-                background: tokens.color.primary,
+                background: tokens.color.accentPrimary,
                 color: ON_PRIMARY_INK,
                 border: 'none',
                 borderRadius: tokens.radius.md,
@@ -417,7 +417,7 @@ export function ExportMarkdownGate(props: {
               onClick={() => setOpen(null)}
               style={{
                 background: 'transparent',
-                color: tokens.color.textSecondary,
+                color: tokens.color.fgSecondary,
                 border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                 borderRadius: tokens.radius.md,
                 padding: `${tokens.spacing.xs}px ${tokens.spacing.md}px`,

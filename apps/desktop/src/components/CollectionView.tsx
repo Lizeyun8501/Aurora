@@ -100,7 +100,7 @@ const btn = (label: string, onClick: () => void, opts?: { primary?: boolean; dis
       borderRadius: 6,
       border: `1px solid ${opts?.danger ? 'rgba(248,113,113,0.5)' : 'rgba(255,255,255,0.16)'}`, /* u02-allow: 危险红软底 alpha */
       background: opts?.primary ? 'rgba(88,166,255,0.16)' : 'transparent', /* u02-allow: 链接蓝系 alpha */
-      color: opts?.danger ? tokens.color.cvDanger : tokens.color.textPrimary,
+      color: opts?.danger ? tokens.color.cvDanger : tokens.color.fgPrimary,
       cursor: opts?.disabled ? 'not-allowed' : 'pointer',
       opacity: opts?.disabled ? 0.5 : 1,
     }}
@@ -116,7 +116,7 @@ const inputStyle: React.CSSProperties = {
   borderRadius: tokens.radius.sm,
   border: '1px solid rgba(255,255,255,0.16)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
   background: 'rgba(255,255,255,0.05)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
-  color: tokens.color.textPrimary,
+  color: tokens.color.fgPrimary,
   outline: 'none',
 };
 
@@ -182,11 +182,11 @@ function SchemaPanel(props: {
   return (
     <Modal title={edit.editId ? '编辑列' : '新增列'} onClose={onClose} wide>
       <div style={{ display: 'grid', gap: 10 }}>
-        <label style={{ fontSize: 12, color: tokens.color.textSecondary }}>
+        <label style={{ fontSize: 12, color: tokens.color.fgSecondary }}>
           列名
           <input value={name} onChange={(e) => setName(e.target.value)} style={{ ...inputStyle, marginTop: 4 }} autoFocus />
         </label>
-        <label style={{ fontSize: 12, color: tokens.color.textSecondary }}>
+        <label style={{ fontSize: 12, color: tokens.color.fgSecondary }}>
           类型
           <select value={tk} onChange={(e) => setTk(e.target.value)} style={{ ...inputStyle, marginTop: 4 }}>
             {ALL_TYPES.map((t) => (
@@ -195,12 +195,12 @@ function SchemaPanel(props: {
           </select>
         </label>
         {isSelect && (
-          <label style={{ fontSize: 12, color: tokens.color.textSecondary }}>
+          <label style={{ fontSize: 12, color: tokens.color.fgSecondary }}>
             选项（逗号分隔）
             <input value={options} onChange={(e) => setOptions(e.target.value)} style={{ ...inputStyle, marginTop: 4 }} placeholder="待办,进行中,完成" />
           </label>
         )}
-        <label style={{ fontSize: 12, color: tokens.color.textSecondary, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <label style={{ fontSize: 12, color: tokens.color.fgSecondary, display: 'flex', alignItems: 'center', gap: 8 }}>
           <input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} />
           必填（新行提交时校验）
         </label>
@@ -553,7 +553,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
         borderRadius: 999,
         border: `1px solid ${vc.viewMode === m ? 'rgba(88,166,255,0.5)' : 'rgba(255,255,255,0.12)'}`, /* u02-allow: 链接蓝系 alpha */
         background: vc.viewMode === m ? 'rgba(88,166,255,0.14)' : 'transparent', /* u02-allow: 链接蓝系 alpha */
-        color: vc.viewMode === m ? tokens.color.primaryBright : tokens.color.textSecondary,
+        color: vc.viewMode === m ? tokens.color.accentPrimaryBright : tokens.color.fgSecondary,
         cursor: 'pointer',
       }}
     >
@@ -628,7 +628,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
           style={{
             fontSize: 12, padding: '3px 12px', borderRadius: 999,
             border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', /* u02-allow: 链接蓝系 alpha */
-            color: tokens.color.primaryBright, cursor: 'pointer',
+            color: tokens.color.accentPrimaryBright, cursor: 'pointer',
           }}
         >
           ＋ 新建集合
@@ -641,7 +641,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
           style={{
             fontSize: 12, padding: '3px 12px', borderRadius: 999,
             border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', /* u02-allow: 链接蓝系 alpha */
-            color: tokens.color.primaryBright, cursor: selected ? 'pointer' : 'not-allowed', opacity: selected ? 1 : 0.5,
+            color: tokens.color.accentPrimaryBright, cursor: selected ? 'pointer' : 'not-allowed', opacity: selected ? 1 : 0.5,
           }}
         >
           ⬇ 导出 XLSX
@@ -670,7 +670,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                 fontSize: 12, padding: '2px 12px', borderRadius: 999,
                 border: `1px solid ${selected === c.id ? 'rgba(88,166,255,0.5)' : 'rgba(255,255,255,0.12)'}`, /* u02-allow: 链接蓝系 alpha */
                 background: selected === c.id ? 'rgba(88,166,255,0.14)' : 'transparent', /* u02-allow: 链接蓝系 alpha */
-                color: selected === c.id ? tokens.color.primaryBright : tokens.color.textSecondary,
+                color: selected === c.id ? tokens.color.accentPrimaryBright : tokens.color.fgSecondary,
                 cursor: 'pointer',
               }}
             >
@@ -681,7 +681,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
       )}
 
       {cols.length === 0 && (
-        <p style={{ color: tokens.color.textSecondary }}>还没有集合——点「＋ 新建集合」开始。</p>
+        <p style={{ color: tokens.color.fgSecondary }}>还没有集合——点「＋ 新建集合」开始。</p>
       )}
 
       {meta && (
@@ -721,7 +721,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                   <button key={c} onClick={() => setVc((v) => ({ ...v, condMode: c }))} aria-pressed={vc.condMode === c}
                     style={{ padding: '2px 10px', borderRadius: 999, fontSize: 11, cursor: 'pointer',
                       border: `1px solid ${vc.condMode === c ? 'rgba(88,166,255,0.5)' : 'rgba(255,255,255,0.14)'}`, /* u02-allow: 链接蓝系 alpha */
-                      background: vc.condMode === c ? 'rgba(88,166,255,0.14)' : 'transparent', color: tokens.color.textPrimary }}> /* u02-allow: 链接蓝系 alpha */
+                      background: vc.condMode === c ? 'rgba(88,166,255,0.14)' : 'transparent', color: tokens.color.fgPrimary }}> /* u02-allow: 链接蓝系 alpha */
                     {c === 'and' ? '全部满足' : '任一满足'}
                   </button>
                 ))}
@@ -806,7 +806,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
               <tr>
                 <th
                   onClick={(e) => headerSort('__title', e)}
-                  style={{ textAlign: 'left', padding: '8px 12px', borderBottom: '1px solid rgba(255,255,255,0.14)', color: tokens.color.textSecondary, cursor: 'pointer', userSelect: 'none' }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+                  style={{ textAlign: 'left', padding: '8px 12px', borderBottom: '1px solid rgba(255,255,255,0.14)', color: tokens.color.fgSecondary, cursor: 'pointer', userSelect: 'none' }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   aria-sort={vc.sortKeys[0]?.col === '__title' ? (vc.sortKeys[0].dir === 1 ? 'ascending' : 'descending') : 'none'}
                 >
                   笔记 {sortMark('__title')}
@@ -815,19 +815,19 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                   <th
                     key={d.id}
                     onClick={(e) => headerSort(d.id, e)}
-                    style={{ textAlign: 'left', padding: '8px 12px', borderBottom: '1px solid rgba(255,255,255,0.14)', color: tokens.color.textSecondary, cursor: 'pointer', userSelect: 'none' }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+                    style={{ textAlign: 'left', padding: '8px 12px', borderBottom: '1px solid rgba(255,255,255,0.14)', color: tokens.color.fgSecondary, cursor: 'pointer', userSelect: 'none' }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                     aria-sort={vc.sortKeys[0]?.col === d.id ? (vc.sortKeys[0].dir === 1 ? 'ascending' : 'descending') : 'none'}
                     title={`${d.name} · ${TYPE_LABEL[typeKey(d.prop_type)]}${d.required ? ' · 必填' : ''} · 点击排序（Shift=叠加）`}
                   >
                     {d.name}{' '}
                     {/* C-05: 列头类型徽章（颜色+文字双载体——非唯一状态标识） */}
-                    <span style={{ display: 'inline-block', fontSize: 10, lineHeight: '16px', padding: '0 6px', borderRadius: 999, background: 'rgba(45,212,191,0.14)', color: tokens.color.primaryBright, verticalAlign: 'middle' }}>{TYPE_LABEL[typeKey(d.prop_type)]}{d.required ? '*' : ''}</span>{' '} /* u02-allow: 蓝绿软底 alpha */
+                    <span style={{ display: 'inline-block', fontSize: 10, lineHeight: '16px', padding: '0 6px', borderRadius: 999, background: 'rgba(45,212,191,0.14)', color: tokens.color.accentPrimaryBright, verticalAlign: 'middle' }}>{TYPE_LABEL[typeKey(d.prop_type)]}{d.required ? '*' : ''}</span>{' '} /* u02-allow: 蓝绿软底 alpha */
                     {sortMark(d.id)}
                     {' '}
                     <button
                       onClick={(e) => { e.stopPropagation(); setSchemaEdit({ editId: d.id, name: d.name, typeKey: typeKey(d.prop_type), options: selectOptions(d).join(',') || (typeKey(d.prop_type) === 'MultiSelect' ? (Array.isArray(d.prop_type) ? '' : Object.values((d.prop_type as Record<string, Array<{ value: string }>>)?.MultiSelect ?? []).map((o) => o.value).join(',')) : ''), required: d.required }); }}
                       aria-label={`编辑列 ${d.name}`}
-                      style={{ border: 'none', background: 'transparent', color: tokens.color.textSecondary, cursor: 'pointer', fontSize: 11, padding: '0 2px' }}
+                      style={{ border: 'none', background: 'transparent', color: tokens.color.fgSecondary, cursor: 'pointer', fontSize: 11, padding: '0 2px' }}
                       title="编辑列（类型/必填/选项）"
                     >
                       ✎
@@ -856,7 +856,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                 >
                   <td
                     onClick={() => onOpenNote(r.note_id)}
-                    style={{ padding: '8px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)', cursor: 'grab', color: tokens.color.textSecondary, width: 28, userSelect: 'none' }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+                    style={{ padding: '8px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)', cursor: 'grab', color: tokens.color.fgSecondary, width: 28, userSelect: 'none' }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                     title="行手柄（拖拽排序规划中）"
                     aria-hidden
                   >
@@ -864,7 +864,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                   </td>
                   <td
                     onClick={() => onOpenNote(r.note_id)}
-                    style={{ padding: '8px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)', cursor: 'pointer', color: tokens.color.primaryBright, textDecoration: 'underline dotted' }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+                    style={{ padding: '8px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)', cursor: 'pointer', color: tokens.color.accentPrimaryBright, textDecoration: 'underline dotted' }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                     title="点击打开源笔记"
                   >
                     {r.title}
@@ -920,8 +920,8 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                         {isEditing
                           ? cell ? String(cell.value) : ''
                           : cell
-                            ? (formatCell(d, cell.value) || <span style={{ color: tokens.color.textDisabled }}>—</span>)
-                            : <span style={{ color: tokens.color.textDisabled }}>—</span>}
+                            ? (formatCell(d, cell.value) || <span style={{ color: tokens.color.fgDisabled }}>—</span>)
+                            : <span style={{ color: tokens.color.fgDisabled }}>—</span>}
                       </td>
                     );
                   })}
@@ -929,14 +929,14 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={meta.prop_defs.length + 1} style={{ padding: '14px 8px', color: tokens.color.textSecondary }}>
+                  <td colSpan={meta.prop_defs.length + 1} style={{ padding: '14px 8px', color: tokens.color.fgSecondary }}>
                     空集合——「＋ 加行」把笔记挂进来
                   </td>
                 </tr>
               )}
               {rows.length > 0 && shownRows.length === 0 && (
                 <tr>
-                  <td colSpan={meta.prop_defs.length + 1} style={{ padding: '14px 8px', color: tokens.color.textSecondary }}>
+                  <td colSpan={meta.prop_defs.length + 1} style={{ padding: '14px 8px', color: tokens.color.fgSecondary }}>
                     筛选无命中
                   </td>
                 </tr>
@@ -962,7 +962,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                       const cell = r.values[d.id];
                       if (!cell) return null;
                       return (
-                        <span key={d.id} style={{ fontSize: 12, color: tokens.color.textSecondary, maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <span key={d.id} style={{ fontSize: 12, color: tokens.color.fgSecondary, maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {formatCell(d, cell.value)}
                         </span>
                       );
@@ -970,7 +970,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                   </div>
                 );
               })}
-              {rows.length === 0 && <p style={{ color: tokens.color.textSecondary }}>空集合</p>}
+              {rows.length === 0 && <p style={{ color: tokens.color.fgSecondary }}>空集合</p>}
             </div>
           )}
 
@@ -988,7 +988,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                   >
                     <strong style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</strong>
                     {selVal && (
-                      <span style={{ fontSize: 11, padding: '1px 8px', borderRadius: 999, border: '1px solid rgba(88,166,255,0.35)', color: tokens.color.primaryBright, justifySelf: 'start' }}> /* u02-allow: 链接蓝系 alpha */
+                      <span style={{ fontSize: 11, padding: '1px 8px', borderRadius: 999, border: '1px solid rgba(88,166,255,0.35)', color: tokens.color.accentPrimaryBright, justifySelf: 'start' }}> /* u02-allow: 链接蓝系 alpha */
                         {selVal}
                       </span>
                     )}
@@ -996,7 +996,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                       const cell = r.values[d.id];
                       if (!cell) return null;
                       return (
-                        <span key={d.id} style={{ fontSize: 12, color: tokens.color.textSecondary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <span key={d.id} style={{ fontSize: 12, color: tokens.color.fgSecondary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {d.name}: {formatCell(d, cell.value)}
                         </span>
                       );
@@ -1011,7 +1011,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
           {vc.viewMode === 'board' && board.groups.length >= 0 && (
             <div>
               {board.groups.length === 0 && (
-                <p style={{ color: tokens.color.textSecondary, fontSize: 12 }}>
+                <p style={{ color: tokens.color.fgSecondary, fontSize: 12 }}>
                   看板需要至少一个单选（Select）列——「⚙ 列设置」新增。
                 </p>
               )}
@@ -1029,7 +1029,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                     }}
                     style={{ minWidth: 220, padding: 10, borderRadius: 10, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   >
-                    <div style={{ fontSize: 12, color: tokens.color.textSecondary, marginBottom: 8, display: 'flex', justifyContent: 'space-between' }}>
+                    <div style={{ fontSize: 12, color: tokens.color.fgSecondary, marginBottom: 8, display: 'flex', justifyContent: 'space-between' }}>
                       <span>{g.label}</span>
                       <span>{g.rows.length}</span>
                     </div>
@@ -1151,7 +1151,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
             }}
           >
             {isMulti && (
-              <div style={{ fontSize: 11, color: tokens.color.textSecondary, padding: '4px 10px' }}>
+              <div style={{ fontSize: 11, color: tokens.color.fgSecondary, padding: '4px 10px' }}>
                 多选（点击切换;关闭即提交）
               </div>
             )}
@@ -1179,7 +1179,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                     textAlign: 'left',
                     padding: '6px 10px',
                     fontSize: tokens.typography.body.size,
-                    color: active ? tokens.color.primaryBright : tokens.color.textSecondary,
+                    color: active ? tokens.color.accentPrimaryBright : tokens.color.fgSecondary,
                     background: 'transparent',
                     border: 'none',
                     borderRadius: 6,
@@ -1200,7 +1200,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                   textAlign: 'left',
                   padding: '6px 10px',
                   fontSize: tokens.typography.body.size,
-                  color: curStr === '' ? tokens.color.primaryBright : tokens.color.textSecondary,
+                  color: curStr === '' ? tokens.color.accentPrimaryBright : tokens.color.fgSecondary,
                   background: 'transparent',
                   border: 'none',
                   borderRadius: 6,
@@ -1218,7 +1218,7 @@ export default function CollectionView({ invoke, onOpenNote }: { invoke: InvokeF
                 onClick={() => setSelectMenu(null)}
                 style={{
                   display: 'block', width: '100%', textAlign: 'center',
-                  padding: '6px 10px', fontSize: 12, color: tokens.color.textPrimary,
+                  padding: '6px 10px', fontSize: 12, color: tokens.color.fgPrimary,
                   background: 'transparent', border: 'none', cursor: 'pointer',
                   borderTop: '1px solid rgba(255,255,255,0.08)', marginTop: 2, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                 }}

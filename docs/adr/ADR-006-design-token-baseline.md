@@ -54,15 +54,15 @@ Rust DesignTokens（插件投影，字段名对齐、值自由）。
 | color.bgBase | `--bg-base` | #10151C |
 | color.bgSurface | `--bg-surface` | #162235 |
 | color.bgElevated | `--bg-elevated` | #1D2633 |
-| color.primary | `--primary` | #1B6B7A |
-| color.primaryBright | `--primary-bright` | #37DCF2 |
-| color.textPrimary | `--text-primary` | #E8EDF2 |
-| color.textSecondary | `--text-secondary` | #9AA7B4 |
-| color.textDisabled | `--text-disabled` | #5A6672 |
-| color.success | `--success` | #3DDB8E |
-| color.warning | `--warning` | #E8B33D |
-| color.danger | `--danger` | #E85D5D |
-| color.focus | `--focus` | #37DCF2 |
+| color.accentPrimary | `--primary` | #1B6B7A |
+| color.accentPrimaryBright | `--primary-bright` | #37DCF2 |
+| color.fgPrimary | `--text-primary` | #E8EDF2 |
+| color.fgSecondary | `--text-secondary` | #9AA7B4 |
+| color.fgDisabled | `--text-disabled` | #5A6672 |
+| color.semanticSuccess | `--success` | #3DDB8E |
+| color.semanticWarning | `--warning` | #E8B33D |
+| color.semanticDanger | `--danger` | #E85D5D |
+| color.accentFocus | `--focus` | #37DCF2 |
 | spacing.* | `--space-xs/sm/md/lg/xl` | 4/8/16/24/32 |
 | radius.* | `--radius-sm/md/lg` | 4/8/12 |
 
@@ -94,15 +94,57 @@ Rust DesignTokens（插件投影，字段名对齐、值自由）。
 清理基线刷新（U-02 二段时点）：桌面存量 548→**470**（清偿 78 处）;
 门禁阈值 600→**500**（check-hardcoded-colors.mjs）。清零后升全量阻断。
 
+#### 3.1.2 V20 语义化重命名登记（2026-12-02——103 键全量归域对拍表）
+
+> V20 卡（Leo 派单 dispatch-V20）: tokens 103 键全量语义化重命名——纯改名手术,
+> hex 值/CSS 变量名/Rust 侧零改动。命名规范: 域前缀+语义 camelCase,域=bg/fg/
+> accent/semantic/soft/hl/ex/md/ni/领域（domain）。三类处置: **改名**（14 键——
+> 基线+扩展域无规范前缀者）/**已合规零改动**（83 键——bg 3/accent 1/cal 6/kb 3/
+> canvas 5/graph 10/cv 3/cp 3/soft 10/hl 12/ex 8/md 7/ni 12）/`?domain` 待对拍
+> （6 键——soft/neutral/badge 组件级域不在卡面十域清单,Leo 对拍裁决后续卡收）。
+
+**改名映射（14 键——本卡执行）**:
+
+| old | new | 域 | 段 |
+|---|---|---|---|
+| primary | accentPrimary | accent | 基线① |
+| primaryBright | accentPrimaryBright | accent | 基线① |
+| focus | accentFocus | accent | 基线① |
+| textPrimary | fgPrimary | fg | 基线① |
+| textSecondary | fgSecondary | fg | 基线① |
+| textDisabled | fgDisabled | fg | 基线① |
+| success | semanticSuccess | semantic | 基线① |
+| warning | semanticWarning | semantic | 基线① |
+| danger | semanticDanger | semantic | 基线① |
+| onPrimary | fgOnPrimary | fg（墨水前景） | 扩展② |
+| onAccent | fgOnAccent | fg（墨水前景） | 扩展② |
+| infoBlue | semanticInfoBlue | semantic | 扩展② |
+| fallbackGray | fgFallbackGray | fg | 扩展② |
+| dangerDeep | semanticDangerDeep | semantic | 扩展② |
+
+**`?domain` 待对拍（6 键——本卡不动,保留旧名）**:
+dangerSoftBg/dangerSoftBorder（PluginsView 软底钮对——与 soft 域命名冲突待裁决）·
+neutralBorder/neutralMeta（中性灰对——fg/bg 域归属不明）·
+badgeDanger/badgeInfo/badgeText（MarketplaceView 徽章三对——组件级域待立）。
+
+**已合规零改动（83 键——新名=旧名）**:
+bgBase/bgSurface/bgElevated·accentViolet·calRed/calBlue/calGreen/calGold/calPurple/calTeal·
+kbDone/kbDoing/kbIdle·canvasNodeFill/canvasNodeBorder/canvasPanel/canvasDark/canvasGrid·
+graphLink/graphIdle/graphNodeFill/graphRootFill/graphText/graphMeta/graphPanelBorder/graphPanelBg/graphTitle/graphSvgBorder·
+cvDanger/cvWarn/cvSuccess·cpSky/cpLight/cpIndigo·softWhite/softBlue/softBlack/softDanger/softSuccess/softInfo/softWarn/softViolet/softTeal/softCyan·
+hlYellow/hlRed/hlOrange/hlGold/hlGreen/hlBlue/hlViolet/hlBgGreen/hlBgBlue/hlBgPink/hlBgOrange/hlBgViolet·
+exGray100/exGray400/exGray500/exGray600/exPaper/exMint/exInk/exInkDeep·
+mdInk/mdPaper/mdGray/mdTeal/mdTealDeep/mdTealMid/mdRedDeep·niRed/niBlue/niGreen/niAmber/niViolet/niSlate/niRose/niGold/niSky/niPurple/niInk。
+
 ### 3.2 tokens.ts color 键 → Rust DesignTokens 字段（插件投影）
 
 | Rust 字段 | tokens.ts 键（语义映射） | 说明 |
 |---|---|---|
 | bg_primary | color.bgBase | 值域独立（插件 iframe 色板自由） |
 | bg_secondary | color.bgSurface | 同上 |
-| text_primary | color.textPrimary | 同上 |
-| text_secondary | color.textSecondary | 同上 |
-| accent | color.primaryBright | 同上 |
+| text_primary | color.fgPrimary | 同上 |
+| text_secondary | color.fgSecondary | 同上 |
+| accent | color.accentPrimaryBright | 同上 |
 | border | —（css rgba 线族） | Rust 投影独有，无对应 |
 | font_size_base | typography.body.size | "16px"（Rust 侧历史值） |
 

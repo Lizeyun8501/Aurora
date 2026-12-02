@@ -104,7 +104,7 @@ export function AgentPanel({ invoke }: { invoke: InvokeFn | null }): React.React
         Agent 会话
       </h1>
       {!invoke ? (
-        <p style={{ color: tokens.color.textSecondary }}>browser-mock 模式——Agent 命令仅 tauri 模式可用</p>
+        <p style={{ color: tokens.color.fgSecondary }}>browser-mock 模式——Agent 命令仅 tauri 模式可用</p>
       ) : (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: tokens.spacing.md, marginBottom: tokens.spacing.lg }}>
@@ -119,7 +119,7 @@ export function AgentPanel({ invoke }: { invoke: InvokeFn | null }): React.React
                     : sessionId
                       ? 'rgba(88,166,255,0.14)' /* u02-allow: 链接蓝系 alpha */
                       : 'rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
-                color: status?.killed || status?.expired ? tokens.color.danger : tokens.color.primaryBright,
+                color: status?.killed || status?.expired ? tokens.color.semanticDanger : tokens.color.accentPrimaryBright,
               }}
             >
               {stateLabel}
@@ -133,7 +133,7 @@ export function AgentPanel({ invoke }: { invoke: InvokeFn | null }): React.React
               <button
                 style={{
                   background: 'rgba(229,72,77,0.18)', /* u02-allow: 危险深软底 alpha */
-                  color: tokens.color.danger,
+                  color: tokens.color.semanticDanger,
                   border: '1px solid rgba(229,72,77,0.4)', /* u02-allow: 危险深软底 alpha */
                   borderRadius: tokens.radius.md,
                   padding: '2px 10px',
@@ -147,15 +147,15 @@ export function AgentPanel({ invoke }: { invoke: InvokeFn | null }): React.React
               </button>
             )}
           </div>
-          {error && <p style={{ color: tokens.color.danger }}>{error}</p>}
+          {error && <p style={{ color: tokens.color.semanticDanger }}>{error}</p>}
           <h2 style={{ fontSize: tokens.typography.title.size, margin: `0 0 ${tokens.spacing.sm}px` }}>
             审计链 {audit ? (audit.chain_valid ? '· 完整 ✓' : '· 被篡改 ✗') : ''}
-            <span style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size, marginLeft: tokens.spacing.sm }}>
+            <span style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size, marginLeft: tokens.spacing.sm }}>
               共 {audit?.total ?? 0} 条
             </span>
           </h2>
           {audit && audit.entries.length === 0 && (
-            <p style={{ color: tokens.color.textSecondary }}>暂无审计记录</p>
+            <p style={{ color: tokens.color.fgSecondary }}>暂无审计记录</p>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacing.xs }}>
             {audit?.entries.map((e, i) => (
@@ -171,19 +171,19 @@ export function AgentPanel({ invoke }: { invoke: InvokeFn | null }): React.React
                   padding: `${tokens.spacing.xs + 2}px ${tokens.spacing.sm}px`,
                 }}
               >
-                <span style={{ color: tokens.color.textSecondary, whiteSpace: 'nowrap' }}>
+                <span style={{ color: tokens.color.fgSecondary, whiteSpace: 'nowrap' }}>
                   {e.timestamp.slice(11, 19)}
                 </span>
                 <span
                   style={{
-                    color: e.decision === 'deny' || e.decision === 'failure' ? tokens.color.danger : tokens.color.success,
+                    color: e.decision === 'deny' || e.decision === 'failure' ? tokens.color.semanticDanger : tokens.color.semanticSuccess,
                     whiteSpace: 'nowrap',
                   }}
                 >
                   {e.action}/{e.decision}
                 </span>
                 <span style={{ whiteSpace: 'nowrap' }}>{e.tool_name}</span>
-                <span style={{ color: tokens.color.textSecondary, flex: 1 }}>{e.detail}</span>
+                <span style={{ color: tokens.color.fgSecondary, flex: 1 }}>{e.detail}</span>
               </div>
             ))}
           </div>
@@ -195,7 +195,7 @@ export function AgentPanel({ invoke }: { invoke: InvokeFn | null }): React.React
 
 const depBtn = {
   background: tokens.color.bgElevated,
-  color: tokens.color.textPrimary,
+  color: tokens.color.fgPrimary,
   border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
   borderRadius: tokens.radius.md,
   padding: '2px 10px',
@@ -273,11 +273,11 @@ export function DepEditor({
         fontSize: tokens.typography.caption.size,
       }}
     >
-      <div style={{ color: tokens.color.textSecondary, marginBottom: tokens.spacing.xs }}>
+      <div style={{ color: tokens.color.fgSecondary, marginBottom: tokens.spacing.xs }}>
         前置依赖（全部完成前本任务 ⛔）
       </div>
       {deps.length === 0 ? (
-        <div style={{ color: tokens.color.textSecondary }}>无前置</div>
+        <div style={{ color: tokens.color.fgSecondary }}>无前置</div>
       ) : (
         deps.map((d) => (
           <div key={d} style={{ display: 'flex', alignItems: 'center', gap: tokens.spacing.sm }}>
@@ -295,7 +295,7 @@ export function DepEditor({
             onChange={(e) => setPick(e.target.value)}
             style={{
               background: tokens.color.bgElevated,
-              color: tokens.color.textPrimary,
+              color: tokens.color.fgPrimary,
               border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               borderRadius: tokens.radius.md,
               padding: '4px 8px',
@@ -314,7 +314,7 @@ export function DepEditor({
           </button>
         </div>
       )}
-      {error && <div style={{ color: tokens.color.danger, marginTop: tokens.spacing.xs }}>{error}</div>}
+      {error && <div style={{ color: tokens.color.semanticDanger, marginTop: tokens.spacing.xs }}>{error}</div>}
     </div>
   );
 }
@@ -379,7 +379,7 @@ export function FocusPomodoro({ invoke }: { invoke: InvokeFn | null }): React.Re
         专注（番茄钟 25/5 可配置）
       </h2>
       {!invoke ? (
-        <p style={{ color: tokens.color.textSecondary }}>番茄钟仅 tauri 模式可用</p>
+        <p style={{ color: tokens.color.fgSecondary }}>番茄钟仅 tauri 模式可用</p>
       ) : (
         <>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: tokens.spacing.sm }}>
@@ -388,7 +388,7 @@ export function FocusPomodoro({ invoke }: { invoke: InvokeFn | null }): React.Re
             </span>
             <span
               style={{
-                color: isWork ? tokens.color.primaryBright : tokens.color.success,
+                color: isWork ? tokens.color.accentPrimaryBright : tokens.color.semanticSuccess,
                 fontSize: tokens.typography.caption.size,
               }}
             >
@@ -405,7 +405,7 @@ export function FocusPomodoro({ invoke }: { invoke: InvokeFn | null }): React.Re
             <button onClick={() => void invoke('cmd_pomodoro_reset').then(pull)} style={{ padding: '4px 12px' }}>
               重置
             </button>
-            <span style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+            <span style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
               工作
               <input
                 type="number"
@@ -480,12 +480,12 @@ export function ReviewEntryCard({
         gap: tokens.spacing.md,
       }}
     >
-      <div style={{ fontSize: 28, fontWeight: 700, color: hot ? HOTKEY_VIOLET : tokens.color.textSecondary }}>
+      <div style={{ fontSize: 28, fontWeight: 700, color: hot ? HOTKEY_VIOLET : tokens.color.fgSecondary }}>
         {due ?? '…'}
       </div>
       <div style={{ flex: 1 }}>
         <div style={{ fontWeight: 600 }}>到期复习</div>
-        <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+        <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
           {hot ? '有卡片到达复习窗口（FSRS 调度）' : '暂无到期卡——在笔记详情页「建卡」生成 Distill 闪卡'}
         </div>
       </div>
@@ -494,7 +494,7 @@ export function ReviewEntryCard({
         style={{
           background: hot ? HOTKEY_VIOLET : 'transparent',
           border: `1px solid ${hot ? HOTKEY_VIOLET : 'rgba(255,255,255,0.18)'}`, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
-          color: hot ? HOTKEY_INK : tokens.color.textSecondary,
+          color: hot ? HOTKEY_INK : tokens.color.fgSecondary,
           borderRadius: tokens.radius.sm,
           padding: '6px 14px',
           cursor: 'pointer',
@@ -551,7 +551,7 @@ export function WeeklyReview({ invoke }: { invoke: InvokeFn | null }): React.Rea
     >
       <h2 style={{ fontSize: tokens.typography.title.size, margin: `0 0 ${tokens.spacing.sm}px` }}>
         周回顾
-        <span style={{ marginLeft: 8, color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+        <span style={{ marginLeft: 8, color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
           {sum?.range_label ?? ''}
         </span>
       </h2>
@@ -561,7 +561,7 @@ export function WeeklyReview({ invoke }: { invoke: InvokeFn | null }): React.Rea
           style={{
             padding: '2px 10px',
             fontWeight: weekOffset === 0 ? 700 : 400,
-            color: weekOffset === 0 ? tokens.color.primaryBright : tokens.color.textSecondary,
+            color: weekOffset === 0 ? tokens.color.accentPrimaryBright : tokens.color.fgSecondary,
           }}
         >
           本周
@@ -571,20 +571,20 @@ export function WeeklyReview({ invoke }: { invoke: InvokeFn | null }): React.Rea
           style={{
             padding: '2px 10px',
             fontWeight: weekOffset === -1 ? 700 : 400,
-            color: weekOffset === -1 ? tokens.color.primaryBright : tokens.color.textSecondary,
+            color: weekOffset === -1 ? tokens.color.accentPrimaryBright : tokens.color.fgSecondary,
           }}
         >
           上周
         </button>
       </div>
       {!invoke || !sum ? (
-        <p style={{ color: tokens.color.textSecondary }}>统计加载中…</p>
+        <p style={{ color: tokens.color.fgSecondary }}>统计加载中…</p>
       ) : (
         <>
           <p style={{ margin: `0 0 ${tokens.spacing.sm}px` }}>
             完成任务 {sum.completed_count} 项 · 预计 {sum.total_estimate_minutes} 分 · 实际{' '}
             {sum.total_actual_minutes} 分 ·{' '}
-            <span style={{ color: over ? tokens.color.danger : tokens.color.success, fontWeight: 600 }}>
+            <span style={{ color: over ? tokens.color.semanticDanger : tokens.color.semanticSuccess, fontWeight: 600 }}>
               偏差 {pct}
             </span>
             {sum.deviation_rate == null && (sum.completed_count === 0 ? '（空周）' : '（无预估样本）')}
@@ -594,7 +594,7 @@ export function WeeklyReview({ invoke }: { invoke: InvokeFn | null }): React.Rea
               <tbody>
                 {sum.per_task.map((r) => (
                   <tr key={r.task_id}>
-                    <td style={{ padding: 2, color: tokens.color.textSecondary }}>{r.title}</td>
+                    <td style={{ padding: 2, color: tokens.color.fgSecondary }}>{r.title}</td>
                     <td style={{ padding: 2, fontVariantNumeric: 'tabular-nums' }}>
                       {r.estimate_minutes || '—'} / {r.actual_minutes} 分
                     </td>
@@ -602,7 +602,7 @@ export function WeeklyReview({ invoke }: { invoke: InvokeFn | null }): React.Rea
                       style={{
                         padding: 2,
                         fontVariantNumeric: 'tabular-nums',
-                        color: (r.deviation ?? 0) > 0 ? tokens.color.danger : tokens.color.textSecondary,
+                        color: (r.deviation ?? 0) > 0 ? tokens.color.semanticDanger : tokens.color.fgSecondary,
                       }}
                     >
                       {r.deviation != null ? `${(r.deviation * 100).toFixed(0)}%` : '未估'}

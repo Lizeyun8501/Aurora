@@ -147,7 +147,7 @@ export default function CanvasView(): React.ReactElement {
 
     // 连线（DK-11 切片3：byId 索引化 — find O(E×N) 在万节点下是每帧热点）
     const byId = new Map(docRef.current.nodes.map((n) => [n.id, n]));
-    ctx.strokeStyle = tokens.color.textSecondary;
+    ctx.strokeStyle = tokens.color.fgSecondary;
     ctx.lineWidth = 1.5;
     for (const e of docRef.current.edges) {
       const a = byId.get(e.from);
@@ -160,7 +160,7 @@ export default function CanvasView(): React.ReactElement {
       ctx.bezierCurveTo((ax + bx) / 2, ay, (ax + bx) / 2, by, bx, by);
       ctx.stroke();
       if (e.label) {
-        ctx.fillStyle = tokens.color.textSecondary;
+        ctx.fillStyle = tokens.color.fgSecondary;
         ctx.font = `${12}px sans-serif`;
         ctx.fillText(e.label, (ax + bx) / 2, (ay + by) / 2 - 6);
       }
@@ -174,7 +174,7 @@ export default function CanvasView(): React.ReactElement {
       if (sx + sw < -40 || sy + sh < -40 || sx > cw + 40 || sy > ch + 40) continue;
       const r = 8 * v.scale;
       ctx.fillStyle = n.kind === 'note' ? tokens.color.bgElevated : 'rgba(255,214,102,0.16)'; /* u02-allow: 稀有 rgba（装饰 alpha） */
-      ctx.strokeStyle = selected === n.id ? tokens.color.primaryBright : 'rgba(255,255,255,0.22)'; /* u02-allow: 白色系装饰 alpha */
+      ctx.strokeStyle = selected === n.id ? tokens.color.accentPrimaryBright : 'rgba(255,255,255,0.22)'; /* u02-allow: 白色系装饰 alpha */
       ctx.lineWidth = selected === n.id ? 2.5 : 1.2;
       if (v.scale < 0.15) {
         // LOD 低档：纯色块，跳过圆角/描边/文字（万节点远景主渲染路径）
@@ -187,11 +187,11 @@ export default function CanvasView(): React.ReactElement {
       ctx.fill();
       ctx.stroke();
       if (v.scale > 0.4) {
-        ctx.fillStyle = tokens.color.textPrimary;
+        ctx.fillStyle = tokens.color.fgPrimary;
         ctx.font = `${Math.max(11, 13 * v.scale)}px sans-serif`;
         ctx.fillText(n.title, sx + 10 * v.scale, sy + 22 * v.scale, sw - 16 * v.scale);
         if (n.content_ref) {
-          ctx.fillStyle = tokens.color.textSecondary;
+          ctx.fillStyle = tokens.color.fgSecondary;
           ctx.font = `${Math.max(9, 11 * v.scale)}px sans-serif`;
           ctx.fillText(`↗ ${n.content_ref}`, sx + 10 * v.scale, sy + sh - 10 * v.scale, sw - 16 * v.scale);
         }
@@ -206,7 +206,7 @@ export default function CanvasView(): React.ReactElement {
         const [fx, fy] = w2s(v, f.x + f.w / 2, f.y + f.h / 2);
         ctx.save();
         ctx.setLineDash([6, 4]);
-        ctx.strokeStyle = tokens.color.primaryBright;
+        ctx.strokeStyle = tokens.color.accentPrimaryBright;
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(fx, fy);
@@ -596,7 +596,7 @@ export default function CanvasView(): React.ReactElement {
 
   const btn = {
     background: tokens.color.bgElevated,
-    color: tokens.color.textPrimary,
+    color: tokens.color.fgPrimary,
     border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
     borderRadius: tokens.radius.md,
     padding: `${tokens.spacing.xs + 2}px ${tokens.spacing.sm + 2}px`,
@@ -635,7 +635,7 @@ export default function CanvasView(): React.ReactElement {
         <button style={btn} onClick={runFpsProbe} data-testid="fps-probe">
           1000 节点压测
         </button>
-        <span style={{ fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }} data-testid="canvas-stats">
+        <span style={{ fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }} data-testid="canvas-stats">
           {doc.nodes.length} 节点 · {doc.edges.length} 连线 · 视口 {Math.round(doc.viewport.x)},{Math.round(doc.viewport.y)}
           {doc.viewport.scale !== 1 && ` · ${Math.round(doc.viewport.scale * 100)}%`}
           {fps !== null && ` · P95 ${fps}fps`}

@@ -59,7 +59,7 @@ export function SectionHead({
           padding: '0 7px',
           borderRadius: 999,
           background: red ? 'rgba(229,72,77,0.18)' : 'rgba(255,255,255,0.08)', /* u02-allow: 危险深软底 alpha */
-          color: red ? tokens.color.danger : tone,
+          color: red ? tokens.color.semanticDanger : tone,
           fontWeight: red ? 700 : 400,
           border: red ? '1px solid rgba(229,72,77,0.45)' : 'none', /* u02-allow: 危险深软底 alpha */
         }}
@@ -67,7 +67,7 @@ export function SectionHead({
         {count}
       </span>
       {subtitle && (
-        <span style={{ fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+        <span style={{ fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
           {subtitle}
         </span>
       )}
@@ -166,7 +166,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
             padding: '1px 8px',
             borderRadius: 999,
             background: r.blocked ? 'rgba(229,72,77,0.18)' : 'rgba(88,166,255,0.14)', /* u02-allow: 危险深软底 alpha */
-            color: r.blocked ? tokens.color.danger : tokens.color.primaryBright,
+            color: r.blocked ? tokens.color.semanticDanger : tokens.color.accentPrimaryBright,
             whiteSpace: 'nowrap',
           }}
           title={r.blocked ? '前置任务未完成——阻塞中' : r.status}
@@ -174,7 +174,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
           {r.blocked ? '⛔ blocked' : r.status}
         </span>
         {opts?.overdue && (
-          <span style={{ color: tokens.color.danger, fontSize: tokens.typography.caption.size }}>
+          <span style={{ color: tokens.color.semanticDanger, fontSize: tokens.typography.caption.size }}>
             逾期 {Math.max(1, Math.ceil((dayStart - (r.due_date ?? 0)) / 86_400_000))} 天
           </span>
         )}
@@ -214,7 +214,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
             style={{
               border: '1px solid rgba(229,72,77,0.45)', /* u02-allow: 危险深软底 alpha */
               background: 'rgba(229,72,77,0.12)', /* u02-allow: 危险深软底 alpha */
-              color: tokens.color.danger,
+              color: tokens.color.semanticDanger,
               borderRadius: tokens.radius.sm,
               fontSize: tokens.typography.caption.size,
               padding: '1px 7px',
@@ -225,7 +225,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
             {deferring === r.task_id ? '…' : '↷ 今天'}
           </button>
         )}
-        <span style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+        <span style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
           {expanded === r.task_id ? '收起 ▲' : '依赖 ▼'}
         </span>
       </div>
@@ -246,7 +246,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
         任务
       </h2>
       {!invoke ? (
-        <p style={{ color: tokens.color.textSecondary }}>
+        <p style={{ color: tokens.color.fgSecondary }}>
           browser-mock 模式——任务命令仅 tauri 模式可用
         </p>
       ) : loaded && rows.length === 0 && upcoming.length === 0 ? (
@@ -259,7 +259,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
             border: '1px dashed rgba(138,184,255,0.35)', /* u02-allow: 信息蓝软底 alpha */
             borderRadius: tokens.radius.md,
             textAlign: 'center',
-            color: tokens.color.textSecondary,
+            color: tokens.color.fgSecondary,
           }}
         >
           <p style={{ margin: '0 0 10px', fontSize: tokens.typography.body.size }}>
@@ -285,7 +285,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
               style={{
                 border: '1px solid rgba(255,255,255,0.15)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                 background: 'transparent',
-                color: tokens.color.textSecondary,
+                color: tokens.color.fgSecondary,
                 borderRadius: tokens.radius.sm,
                 padding: '5px 14px',
                 cursor: 'pointer',
@@ -297,7 +297,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
           </div>
         </div>
       ) : !loaded ? (
-        <p style={{ color: tokens.color.textSecondary }}>任务加载中…</p>
+        <p style={{ color: tokens.color.fgSecondary }}>任务加载中…</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacing.xs }}>
           {overdue.length > 0 && (
@@ -305,7 +305,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
               <SectionHead
                 label="逾期"
                 count={overdue.length}
-                tone={tokens.color.danger}
+                tone={tokens.color.semanticDanger}
                 id="sec-overdue"
                 red
               />
@@ -314,7 +314,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
           {overdue.map((r) => renderRow(r, { overdue: true }))}
           {todayRows.length > 0 && (
             <div aria-labelledby="sec-today-head">
-              <SectionHead label="今天" count={todayRows.length} tone={tokens.color.primaryBright} id="sec-today" />
+              <SectionHead label="今天" count={todayRows.length} tone={tokens.color.accentPrimaryBright} id="sec-today" />
             </div>
           )}
           {todayRows.map((r) => renderRow(r))}
@@ -323,7 +323,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
               <SectionHead
                 label="后续"
                 count={upcoming.length}
-                tone={tokens.color.textSecondary}
+                tone={tokens.color.fgSecondary}
                 id="sec-upcoming"
                 subtitle="7 天窗口"
                 right={
@@ -336,7 +336,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
                     style={{
                       border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                       background: 'transparent',
-                      color: tokens.color.textSecondary,
+                      color: tokens.color.fgSecondary,
                       borderRadius: tokens.radius.sm,
                       padding: '1px 9px',
                       cursor: 'pointer',
@@ -371,7 +371,7 @@ export function TodayTaskRows({ invoke, onOpenNote }: { invoke: InvokeFn | null;
                     padding: '1px 8px',
                     borderRadius: 999,
                     background: 'rgba(255,255,255,0.07)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
-                    color: tokens.color.textSecondary,
+                    color: tokens.color.fgSecondary,
                     whiteSpace: 'nowrap',
                   }}
                   title="后续任务（未来 7 天窗口）"

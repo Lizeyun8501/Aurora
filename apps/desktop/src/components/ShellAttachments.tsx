@@ -51,7 +51,7 @@ export function AttachmentItem(props: { invoke: InvokeFn | null; id: string; lab
           padding: tokens.spacing.sm,
           borderRadius: tokens.radius?.md ?? 6,
           border: `1px solid ${tokens.color.bgElevated}`,
-          color: tokens.color.textSecondary,
+          color: tokens.color.fgSecondary,
           fontSize: tokens.typography.caption.size,
         }}
       >
@@ -61,7 +61,7 @@ export function AttachmentItem(props: { invoke: InvokeFn | null; id: string; lab
   }
   if (!data) {
     return (
-      <div style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+      <div style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
         加载附件… {label}
       </div>
     );
@@ -85,13 +85,13 @@ export function AttachmentItem(props: { invoke: InvokeFn | null; id: string; lab
           alt={label}
           style={{ maxWidth: '100%', borderRadius: tokens.radius?.md ?? 6, border: `1px solid ${tokens.color.bgElevated}` }}
         />
-        <figcaption style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size, display: 'flex', gap: tokens.spacing.xs, alignItems: 'center' }}>
+        <figcaption style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size, display: 'flex', gap: tokens.spacing.xs, alignItems: 'center' }}>
           {data.file_name} · {formatBytes(data.size)}
           <button
             type="button"
             onClick={() => setPreviewing(true)}
             aria-label={`预览附件 ${data.file_name}（缩放/旋转/原图）`}
-            style={{ fontSize: 11, padding: '1px 8px', borderRadius: 999, border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', color: tokens.color.primaryBright, cursor: 'pointer' }} /* u02-allow: 链接蓝系 alpha */
+            style={{ fontSize: 11, padding: '1px 8px', borderRadius: 999, border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', color: tokens.color.accentPrimaryBright, cursor: 'pointer' }} /* u02-allow: 链接蓝系 alpha */
           >
             🔍 预览
           </button>
@@ -112,7 +112,7 @@ export function AttachmentItem(props: { invoke: InvokeFn | null; id: string; lab
           padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
           borderRadius: tokens.radius?.md ?? 6,
           border: `1px solid ${tokens.color.bgElevated}`,
-          color: tokens.color.focus ?? tokens.color.textPrimary,
+          color: tokens.color.accentFocus ?? tokens.color.fgPrimary,
           textDecoration: 'none',
           fontSize: tokens.typography.caption.size,
         }}
@@ -123,7 +123,7 @@ export function AttachmentItem(props: { invoke: InvokeFn | null; id: string; lab
         type="button"
         onClick={() => setPreviewing(true)}
         aria-label={`预览附件 ${data.file_name}`}
-        style={{ fontSize: 11, padding: '1px 8px', borderRadius: 999, border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', color: tokens.color.primaryBright, cursor: 'pointer' }} /* u02-allow: 链接蓝系 alpha */
+        style={{ fontSize: 11, padding: '1px 8px', borderRadius: 999, border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', color: tokens.color.accentPrimaryBright, cursor: 'pointer' }} /* u02-allow: 链接蓝系 alpha */
       >
         🔍 预览
       </button>
@@ -259,7 +259,7 @@ export function Breadcrumb({
             onClick={() => c.note_id && onSelectFolder(c.note_id)}
             onKeyDown={(e) => e.key === 'Enter' && c.note_id && onSelectFolder(c.note_id)}
             style={{
-              color: tokens.color.textSecondary,
+              color: tokens.color.fgSecondary,
               cursor: c.note_id ? 'pointer' : 'default',
               textDecoration: c.note_id ? 'underline dotted' : 'none',
             }}
@@ -267,10 +267,10 @@ export function Breadcrumb({
           >
             {c.title}
           </span>
-          <span style={{ color: tokens.color.textSecondary, margin: '0 6px', opacity: 0.5 }}>/</span>
+          <span style={{ color: tokens.color.fgSecondary, margin: '0 6px', opacity: 0.5 }}>/</span>
         </span>
       ))}
-      <span style={{ color: tokens.color.primaryBright }}>{byId.get(noteId)?.title ?? ''}</span>
+      <span style={{ color: tokens.color.accentPrimaryBright }}>{byId.get(noteId)?.title ?? ''}</span>
     </nav>
   );
 }

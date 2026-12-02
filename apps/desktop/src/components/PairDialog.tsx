@@ -126,7 +126,7 @@ export default function PairDialog({ invoke, onClose }: Props) {
           width: 520,
           maxHeight: '80vh',
           overflowY: 'auto',
-          color: tokens.color.textPrimary,
+          color: tokens.color.fgPrimary,
         }}
       >
         <div style={{ fontWeight: 700, marginBottom: tokens.spacing.md, fontSize: 15 }}>
@@ -140,7 +140,7 @@ export default function PairDialog({ invoke, onClose }: Props) {
             <>
               已启用{status.paired ? ' · 已配对 ✅' : ' · 未配对（导入对端码后可同步）'}
               {status.p2p_enabled && !status.relay_ready && status.local_code && (
-                <span style={{ color: tokens.color.textSecondary }}>
+                <span style={{ color: tokens.color.fgSecondary }}>
                   {' '}
                   （relay 未连——码仅局域网可达）
                 </span>
@@ -162,7 +162,7 @@ export default function PairDialog({ invoke, onClose }: Props) {
                 style={{
                   fontFamily: tokens.typography.mono,
                   fontSize: 11,
-                  color: tokens.color.textSecondary,
+                  color: tokens.color.fgSecondary,
                   display: 'block',
                   marginTop: 4,
                   wordBreak: 'break-all',
@@ -190,7 +190,7 @@ export default function PairDialog({ invoke, onClose }: Props) {
               fontFamily: tokens.typography.mono,
               fontSize: 12,
               background: tokens.color.bgBase,
-              color: tokens.color.textPrimary,
+              color: tokens.color.fgPrimary,
               border: '1px solid rgba(255,255,255,0.16)', /* u02-allow: 白色系装饰 alpha */
               borderRadius: tokens.radius.sm,
               padding: 6,
@@ -222,7 +222,7 @@ export default function PairDialog({ invoke, onClose }: Props) {
             marginTop: tokens.spacing.md,
             paddingTop: tokens.spacing.sm,
             borderTop: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha */
-            color: tokens.color.textDisabled,
+            color: tokens.color.fgDisabled,
             fontSize: tokens.typography.caption.size,
           }}
         >
@@ -243,7 +243,7 @@ const btnStyle: React.CSSProperties = {
   background: tokens.color.bgElevated,
   border: '1px solid rgba(255,255,255,0.2)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.sm,
-  color: tokens.color.textPrimary,
+  color: tokens.color.fgPrimary,
   cursor: 'pointer',
   padding: '4px 12px',
   fontSize: 13,

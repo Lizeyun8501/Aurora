@@ -80,14 +80,14 @@ const input: React.CSSProperties = {
   border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.sm,
   padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
-  color: tokens.color.textPrimary,
+  color: tokens.color.fgPrimary,
   fontSize: tokens.typography.body.size,
   outline: 'none',
 };
 
 const primaryBtn: React.CSSProperties = {
-  background: tokens.color.primary,
-  color: tokens.color.textPrimary,
+  background: tokens.color.accentPrimary,
+  color: tokens.color.fgPrimary,
   border: 'none',
   borderRadius: tokens.radius.sm,
   padding: `${tokens.spacing.sm}px ${tokens.spacing.lg}px`,
@@ -194,7 +194,7 @@ export default function ImportWizard({ invoke, onClose }: { invoke: InvokeFn | n
     >
       <div style={{ display: 'flex', alignItems: 'baseline', gap: tokens.spacing.sm }}>
         <strong>迁移导入</strong>
-        <span style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+        <span style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
           预扫 → 选择 → 导入（会话目录可防重）
         </span>
         {onClose && (
@@ -210,11 +210,11 @@ export default function ImportWizard({ invoke, onClose }: { invoke: InvokeFn | n
         )}
       </div>
 
-      {error && <div style={{ color: tokens.color.danger, fontSize: tokens.typography.caption.size }}>{error}</div>}
+      {error && <div style={{ color: tokens.color.semanticDanger, fontSize: tokens.typography.caption.size }}>{error}</div>}
 
       {phase === 'running' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacing.sm }}>
-          <div style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+          <div style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
             {progress ? `导入中 ${progress.current}/${progress.total}` : '导入中…'}
           </div>
           {progress && (
@@ -229,7 +229,7 @@ export default function ImportWizard({ invoke, onClose }: { invoke: InvokeFn | n
                 style={{
                   width: `${Math.min(100, Math.round((progress.current / Math.max(progress.total, 1)) * 100))}%`,
                   height: '100%',
-                  background: tokens.color.primary,
+                  background: tokens.color.accentPrimary,
                   transition: 'width .2s ease',
                 }}
               />
@@ -238,7 +238,7 @@ export default function ImportWizard({ invoke, onClose }: { invoke: InvokeFn | n
           {progress?.source && (
             <div
               style={{
-                color: tokens.color.textSecondary,
+                color: tokens.color.fgSecondary,
                 fontSize: tokens.typography.caption.size,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -261,14 +261,14 @@ export default function ImportWizard({ invoke, onClose }: { invoke: InvokeFn | n
                 onClick={() => setKind(k.kind)}
                 style={{
                   ...ghostBtn,
-                  outline: kind === k.kind ? `2px solid ${tokens.color.focus}` : 'none',
+                  outline: kind === k.kind ? `2px solid ${tokens.color.accentFocus}` : 'none',
                 }}
               >
                 {k.label}
               </button>
             ))}
           </div>
-          <p style={{ margin: 0, color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+          <p style={{ margin: 0, color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
             {meta.hint}
           </p>
           <input style={input} placeholder={meta.placeholder} value={source} onChange={(e) => setSource(e.target.value)} />
@@ -291,7 +291,7 @@ export default function ImportWizard({ invoke, onClose }: { invoke: InvokeFn | n
               预扫
             </button>
             {!invoke && (
-              <span style={{ marginLeft: tokens.spacing.sm, color: tokens.color.warning, fontSize: tokens.typography.caption.size }}>
+              <span style={{ marginLeft: tokens.spacing.sm, color: tokens.color.semanticWarning, fontSize: tokens.typography.caption.size }}>
                 未运行在 Tauri 环境（browser-mock）
               </span>
             )}
@@ -301,7 +301,7 @@ export default function ImportWizard({ invoke, onClose }: { invoke: InvokeFn | n
 
       {phase === 'preview' && plan && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacing.sm }}>
-          <div style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+          <div style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
             {plan.kind} · {plan.items.length} 条 · 合计 {(plan.total_bytes / 1024).toFixed(1)} KiB
           </div>
           <div style={{ maxHeight: 280, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -321,7 +321,7 @@ export default function ImportWizard({ invoke, onClose }: { invoke: InvokeFn | n
                   }}
                 />
                 <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{it.title}</span>
-                <span style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+                <span style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
                   {Number(it.bytes)} B{it.resources > 0 ? ` · ${it.resources} 资源` : ''}
                 </span>
               </label>
@@ -341,20 +341,20 @@ export default function ImportWizard({ invoke, onClose }: { invoke: InvokeFn | n
       {phase === 'done' && report && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacing.sm }}>
           <div>
-            成功 <strong style={{ color: tokens.color.success }}>{report.imported}</strong> · 跳过{' '}
-            <strong style={{ color: tokens.color.warning }}>{report.skipped}</strong> · 失败{' '}
-            <strong style={{ color: report.failed > 0 ? tokens.color.danger : tokens.color.textPrimary }}>{report.failed}</strong> ·{' '}
+            成功 <strong style={{ color: tokens.color.semanticSuccess }}>{report.imported}</strong> · 跳过{' '}
+            <strong style={{ color: tokens.color.semanticWarning }}>{report.skipped}</strong> · 失败{' '}
+            <strong style={{ color: report.failed > 0 ? tokens.color.semanticDanger : tokens.color.fgPrimary }}>{report.failed}</strong> ·{' '}
             {report.duration_ms} ms
           </div>
           {report.errors.length > 0 && (
-            <div style={{ ...card, color: tokens.color.danger, fontSize: tokens.typography.caption.size, maxHeight: 140, overflow: 'auto' }}>
+            <div style={{ ...card, color: tokens.color.semanticDanger, fontSize: tokens.typography.caption.size, maxHeight: 140, overflow: 'auto' }}>
               {report.errors.map((e, i) => (
                 <div key={i}>{e.path}: {e.reason}</div>
               ))}
             </div>
           )}
           {report.warnings.length > 0 && (
-            <div style={{ ...card, color: tokens.color.warning, fontSize: tokens.typography.caption.size, maxHeight: 140, overflow: 'auto' }}>
+            <div style={{ ...card, color: tokens.color.semanticWarning, fontSize: tokens.typography.caption.size, maxHeight: 140, overflow: 'auto' }}>
               {report.warnings.map((w, i) => (
                 <div key={i}>{w}</div>
               ))}

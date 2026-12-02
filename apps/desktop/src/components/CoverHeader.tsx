@@ -136,7 +136,7 @@ export default function CoverHeader({ noteId, onCustomCover }: {
           onClick={() => setMenu((v) => !v)}
           aria-label="封面设置"
           data-testid="cover-menu-btn"
-          style={{ border: '1px dashed rgba(255,255,255,0.2)', background: 'transparent', color: tokens.color.textSecondary, fontSize: 12, borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }} /* u02-allow: 白色系装饰 alpha */
+          style={{ border: '1px dashed rgba(255,255,255,0.2)', background: 'transparent', color: tokens.color.fgSecondary, fontSize: 12, borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }} /* u02-allow: 白色系装饰 alpha */
         >
           {hasCover ? '更换封面' : '添加封面'}
         </button>
@@ -153,7 +153,7 @@ export default function CoverHeader({ noteId, onCustomCover }: {
               onClick={() => fileRef.current?.click()}
               aria-label="自定义封面图片"
               title={onCustomCover ? '选择图片（≤2MB,走附件加密通道）' : '自定义图片待附件写入命令（bravo-request-attach-file 已提）'}
-              style={{ width: 56, height: 36, borderRadius: 6, border: '1px dashed rgba(255,255,255,0.24)', background: 'transparent', color: tokens.color.textSecondary, fontSize: 11, cursor: onCustomCover ? 'pointer' : 'not-allowed', opacity: onCustomCover ? 1 : 0.5 }} /* u02-allow: 白色系装饰 alpha */
+              style={{ width: 56, height: 36, borderRadius: 6, border: '1px dashed rgba(255,255,255,0.24)', background: 'transparent', color: tokens.color.fgSecondary, fontSize: 11, cursor: onCustomCover ? 'pointer' : 'not-allowed', opacity: onCustomCover ? 1 : 0.5 }} /* u02-allow: 白色系装饰 alpha */
             >＋图片</button>
             {hasCover && (
               <button role="menuitem" onClick={clearCover} aria-label="移除封面" data-testid="cover-clear"

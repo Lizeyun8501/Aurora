@@ -74,7 +74,7 @@ export function EditorPane(props: {
   }, [invoke, note?.note_id]);
   if (loading) {
     return (
-      <main style={{ flex: 1, padding: tokens.spacing.lg, color: tokens.color.textSecondary }}>
+      <main style={{ flex: 1, padding: tokens.spacing.lg, color: tokens.color.fgSecondary }}>
         加载中…
       </main>
     );
@@ -89,11 +89,11 @@ export function EditorPane(props: {
           alignItems: 'center',
           justifyContent: 'center',
           gap: tokens.spacing.md,
-          color: tokens.color.textSecondary,
+          color: tokens.color.fgSecondary,
         }}
       >
         <span style={{ fontSize: 40 }}>🌙</span>
-        <p style={{ margin: 0, fontSize: tokens.typography.heading.size, color: tokens.color.textPrimary }}>
+        <p style={{ margin: 0, fontSize: tokens.typography.heading.size, color: tokens.color.fgPrimary }}>
           选择左侧笔记开始
         </p>
         <p style={{ margin: 0, fontSize: tokens.typography.body.size }}>
@@ -125,7 +125,7 @@ export function EditorPane(props: {
             borderRadius: 999,
             border: '1px solid rgba(255,255,255,0.14)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
             background: 'transparent',
-            color: tokens.color.textSecondary,
+            color: tokens.color.fgSecondary,
             cursor: 'pointer',
             marginBottom: tokens.spacing.xs,
           }}
@@ -150,7 +150,7 @@ export function EditorPane(props: {
           margin: `0 0 ${tokens.spacing.sm}px`,
           fontSize: tokens.typography.title.size,
           lineHeight: tokens.typography.title.lineHeight,
-          color: tokens.color.textPrimary,
+          color: tokens.color.fgPrimary,
         }}
       >
         {note.title || '未命名'}
@@ -159,7 +159,7 @@ export function EditorPane(props: {
         style={{
           margin: `0 0 ${tokens.spacing.lg}px`,
           fontSize: tokens.typography.caption.size,
-          color: tokens.color.textSecondary,
+          color: tokens.color.fgSecondary,
         }}
       >
         更新于 {note.updated_at} · DK-05 S3 · 编辑态（快照恢复 / 防抖双写落库）
@@ -173,7 +173,7 @@ export function EditorPane(props: {
               borderRadius: 999,
               border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               background: 'transparent',
-              color: tokens.color.textSecondary,
+              color: tokens.color.fgSecondary,
               cursor: 'pointer',
             }}
             title="专注模式：正文窄化居中，弱化周边信息"
@@ -308,7 +308,7 @@ export function TagsRow(props: { note: NoteContent; invoke: InvokeFn | null }): 
         borderRadius: tokens.radius.sm,
         border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
         background: tokens.color.bgSurface,
-        color: tokens.color.textSecondary,
+        color: tokens.color.fgSecondary,
       }}
     >
       #{t}
@@ -330,7 +330,7 @@ export function TagsRow(props: { note: NoteContent; invoke: InvokeFn | null }): 
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: tokens.spacing.xs }}>
       {tags.length > 0 ? tags.map(chip) : (
-        <span style={{ fontSize: 11, color: tokens.color.textDisabled }}>无标签</span>
+        <span style={{ fontSize: 11, color: tokens.color.fgDisabled }}>无标签</span>
       )}
       <button
         aria-label="编辑标签"
@@ -339,7 +339,7 @@ export function TagsRow(props: { note: NoteContent; invoke: InvokeFn | null }): 
         style={{
           border: '1px dashed rgba(255,255,255,0.2)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
           background: 'transparent',
-          color: tokens.color.textSecondary,
+          color: tokens.color.fgSecondary,
           borderRadius: tokens.radius.sm,
           fontSize: 11,
           padding: '1px 7px',
@@ -404,7 +404,7 @@ export function ShareRow(props: { note: NoteContent; invoke: InvokeFn | null }):
   const btn = {
     border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
     background: 'transparent',
-    color: tokens.color.textSecondary,
+    color: tokens.color.fgSecondary,
     borderRadius: tokens.radius.sm,
     fontSize: 12,
     padding: '4px 12px',
@@ -413,7 +413,7 @@ export function ShareRow(props: { note: NoteContent; invoke: InvokeFn | null }):
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: tokens.spacing.sm, marginTop: tokens.spacing.sm }}>
       {/* DK-水印：默认关——显式勾选才嵌入溯源标记（语义边界见 TraceMark） */}
-      <label title="嵌入随机会话 ID（非身份）+本机留档——接收副本间可证同源；默认关闭" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: tokens.color.textSecondary, cursor: 'pointer' }}>
+      <label title="嵌入随机会话 ID（非身份）+本机留档——接收副本间可证同源；默认关闭" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: tokens.color.fgSecondary, cursor: 'pointer' }}>
         <input type="checkbox" checked={wm} onChange={(e) => setWm(e.target.checked)} />
         溯源水印
       </label>
@@ -424,7 +424,7 @@ export function ShareRow(props: { note: NoteContent; invoke: InvokeFn | null }):
         直传给配对设备
       </button>
       {msg && (
-        <span style={{ fontSize: 11, color: tokens.color.textSecondary }} aria-live="polite">
+        <span style={{ fontSize: 11, color: tokens.color.fgSecondary }} aria-live="polite">
           {msg}
         </span>
       )}

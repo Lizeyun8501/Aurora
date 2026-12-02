@@ -362,7 +362,7 @@ function StatusBar(props: {
         background: tokens.color.bgSurface,
         borderTop: '1px solid rgba(255,255,255,0.08)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
         fontSize: tokens.typography.caption.size,
-        color: tokens.color.textSecondary,
+        color: tokens.color.fgSecondary,
       }}
     >
       <span>
@@ -1362,7 +1362,7 @@ export default function DesktopShell() {
         display: 'flex',
         flexDirection: 'column',
         background: tokens.color.bgBase,
-        color: tokens.color.textPrimary,
+        color: tokens.color.fgPrimary,
         fontFamily: tokens.typography.family,
       }}
     >
@@ -1388,13 +1388,13 @@ export default function DesktopShell() {
             border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.sm + 2}px ${tokens.spacing.md}px`,
-            color: tokens.color.textPrimary,
+            color: tokens.color.fgPrimary,
             fontSize: tokens.typography.body.size,
             outline: 'none',
           }}
         />
         {view === 'today' && stats && (
-          <span style={{ fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+          <span style={{ fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
             今日视图 · 进行中 {stats.active} / 已完成 {stats.done}
           </span>
         )}
@@ -1422,7 +1422,7 @@ export default function DesktopShell() {
           aria-hidden={focusMode}
         >
         {bookToast && (
-          <div role="status" style={{ position: 'fixed', bottom: 60, left: '50%', transform: 'translateX(-50%)', zIndex: 1200, background: tokens.color.bgElevated, color: tokens.color.textPrimary, padding: '8px 16px', borderRadius: tokens.radius.md, boxShadow: '0 8px 24px rgba(0,0,0,0.4)', fontSize: tokens.typography.caption.size + 1 }}> /* u02-allow: 黑色系阴影 alpha */
+          <div role="status" style={{ position: 'fixed', bottom: 60, left: '50%', transform: 'translateX(-50%)', zIndex: 1200, background: tokens.color.bgElevated, color: tokens.color.fgPrimary, padding: '8px 16px', borderRadius: tokens.radius.md, boxShadow: '0 8px 24px rgba(0,0,0,0.4)', fontSize: tokens.typography.caption.size + 1 }}> /* u02-allow: 黑色系阴影 alpha */
             {bookToast}
           </div>
         )}
@@ -1483,14 +1483,14 @@ export default function DesktopShell() {
                 minWidth: 320,
               }}
             >
-              <p style={{ margin: 0, fontSize: tokens.typography.heading.size, color: tokens.color.textPrimary }}>
+              <p style={{ margin: 0, fontSize: tokens.typography.heading.size, color: tokens.color.fgPrimary }}>
                 将导出 {exportAll.count} 篇为明文 Markdown（不含附件/trash 排除）
               </p>
-              <p style={{ margin: 0, fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+              <p style={{ margin: 0, fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
                 明文出库=用户显式行为；重名自动去重；锁定篇解密失败项跳过（诚实计数）
               </p>
               {exportAllMsg !== null && (
-                <p style={{ margin: 0, fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+                <p style={{ margin: 0, fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
                   {exportAllMsg}
                 </p>
               )}
@@ -1517,7 +1517,7 @@ export default function DesktopShell() {
                     }
                   }}
                   style={{
-                    background: tokens.color.primary,
+                    background: tokens.color.accentPrimary,
                     color: ON_PRIMARY_INK,
                     border: 'none',
                     borderRadius: tokens.radius.md,
@@ -1533,7 +1533,7 @@ export default function DesktopShell() {
                   onClick={() => setExportAll(null)}
                   style={{
                     background: 'transparent',
-                    color: tokens.color.textSecondary,
+                    color: tokens.color.fgSecondary,
                     border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                     borderRadius: tokens.radius.md,
                     padding: `${tokens.spacing.xs}px ${tokens.spacing.md}px`,
@@ -1629,9 +1629,9 @@ export default function DesktopShell() {
               <div style={{ display: 'flex', gap: tokens.spacing.md }}>
                 {(
                   [
-                    ['进行中', stats.active, tokens.color.warning],
-                    ['已完成', stats.done, tokens.color.success],
-                    ['今日到期', stats.due_today, tokens.color.danger],
+                    ['进行中', stats.active, tokens.color.semanticWarning],
+                    ['已完成', stats.done, tokens.color.semanticSuccess],
+                    ['今日到期', stats.due_today, tokens.color.semanticDanger],
                   ] as const
                 ).map(([label, n, c]) => (
                   <div
@@ -1645,14 +1645,14 @@ export default function DesktopShell() {
                     }}
                   >
                     <div style={{ fontSize: 28, fontWeight: 700, color: c }}>{n}</div>
-                    <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+                    <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
                       {label}（图标+文字双载体）
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <p style={{ color: tokens.color.textSecondary }}>统计加载中…</p>
+              <p style={{ color: tokens.color.fgSecondary }}>统计加载中…</p>
             )}
             <TodayTaskRows
               invoke={invoke}
@@ -1750,7 +1750,7 @@ export default function DesktopShell() {
                     style={{
                       border: 'none',
                       background: 'transparent',
-                      color: tokens.color.textSecondary,
+                      color: tokens.color.fgSecondary,
                       cursor: 'pointer',
                       fontSize: 14,
                       padding: '2px 6px',
@@ -1825,7 +1825,7 @@ export default function DesktopShell() {
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h2 style={{ margin: 0, fontSize: tokens.typography.heading.size }}>🎨 主题设置（白名单 {THEME_WHITELIST.length} 项）</h2>
-              <button onClick={() => setThemePanelOpen(false)} aria-label="关闭" style={{ background: 'transparent', border: 'none', color: tokens.color.textSecondary, cursor: 'pointer', fontSize: 18 }}>✕</button>
+              <button onClick={() => setThemePanelOpen(false)} aria-label="关闭" style={{ background: 'transparent', border: 'none', color: tokens.color.fgSecondary, cursor: 'pointer', fontSize: 18 }}>✕</button>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {THEME_PRESETS.map((p) => (
@@ -1836,7 +1836,7 @@ export default function DesktopShell() {
                   style={{
                     display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer',
                     fontSize: 12, padding: '4px 12px', borderRadius: 999,
-                    border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.textPrimary, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+                    border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.fgPrimary, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   }}
                 >
                   <span style={{
@@ -1850,7 +1850,7 @@ export default function DesktopShell() {
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 6 }}>
               {THEME_WHITELIST.map((k: ThemeTokenKey) => (
-                <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: tokens.color.textPrimary }}>
+                <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: tokens.color.fgPrimary }}>
                   <input
                     type="color"
                     aria-label={`自定义 ${k}`}
@@ -1862,14 +1862,14 @@ export default function DesktopShell() {
               ))}
             </div>
             {themeErrs.length > 0 && (
-              <div role="alert" style={{ color: tokens.color.danger, fontSize: 12, whiteSpace: 'pre-wrap' }}>
+              <div role="alert" style={{ color: tokens.color.semanticDanger, fontSize: 12, whiteSpace: 'pre-wrap' }}>
                 {themeErrs.join('\n')}
               </div>
             )}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button
                 onClick={() => { if (tryApplyTheme(customTheme)) { /* 应用成功 */ } }}
-                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', color: tokens.color.primaryBright }} /* u02-allow: 链接蓝系 alpha */
+                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(88,166,255,0.4)', background: 'rgba(88,166,255,0.12)', color: tokens.color.accentPrimaryBright }} /* u02-allow: 链接蓝系 alpha */
               >
                 应用（对比度校验）
               </button>
@@ -1880,7 +1880,7 @@ export default function DesktopShell() {
                   setThemeErrs([]);
                   void invoke?.('cmd_theme_set', { theme: {} }).catch(() => undefined);
                 }}
-                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.textSecondary }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.fgSecondary }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               >
                 恢复默认
               </button>
@@ -1890,7 +1890,7 @@ export default function DesktopShell() {
                   void navigator.clipboard?.writeText(json).catch(() => undefined);
                   void dialog.input({ title: '主题 JSON', label: '已尝试复制到剪贴板（input 可手动复制）：', initial: json, multiline: true });
                 }}
-                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.textSecondary }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.fgSecondary }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               >
                 导出 JSON
               </button>
@@ -1908,12 +1908,12 @@ export default function DesktopShell() {
                   }
                   });
                 }}
-                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.textSecondary }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+                style={{ fontSize: 12, padding: '6px 16px', borderRadius: 6, cursor: 'pointer', border: '1px solid rgba(255,255,255,0.14)', background: 'transparent', color: tokens.color.fgSecondary }} /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               >
                 导入 JSON
               </button>
             </div>
-            <div style={{ fontSize: 11, color: tokens.color.textDisabled }}>
+            <div style={{ fontSize: 11, color: tokens.color.fgDisabled }}>
               安全纪律: 仅白名单 {THEME_WHITELIST.length} 项令牌可覆盖（其余锁定）;对比度 ≥4.5:1 硬约束;零 CSS 字符串注入。
             </div>
           </div>

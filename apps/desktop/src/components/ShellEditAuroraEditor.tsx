@@ -191,7 +191,7 @@ export function EditAuroraEditor(props: {
         textAlign: 'left',
         padding: '5px 10px',
         fontSize: 12,
-        color: tokens.color.textPrimary,
+        color: tokens.color.fgPrimary,
         background: 'transparent',
         border: 'none',
         borderRadius: 6,
@@ -433,13 +433,13 @@ export function EditAuroraEditor(props: {
         .editor-toolbar::-webkit-scrollbar { display: none; }
         .tb-btn { min-width: 32px; height: 32px; display: flex; align-items: center;
           justify-content: center; border: none; border-radius: 6px;
-          background: transparent; color: ${tokens.color.textSecondary};
+          background: transparent; color: ${tokens.color.fgSecondary};
           font-size: 14px; cursor: pointer; }
         .tb-btn:hover { background: ${tokens.color.bgElevated}; }
-        .tb-btn.active { background: ${tokens.color.focus}22;
-          color: ${tokens.color.focus}; font-weight: 600; }
+        .tb-btn.active { background: ${tokens.color.accentFocus}22;
+          color: ${tokens.color.accentFocus}; font-weight: 600; }
         .tb-sep { flex: 0 0 1px; height: 18px; margin: 0 6px;
-          background: ${tokens.color.textDisabled}; }
+          background: ${tokens.color.fgDisabled}; }
         .ProseMirror { outline: none; min-height: 120px; }
       `}</style>
       {/* 块操作工具条（共享层实体）：heading 升降级/列表/task/code_block/undo/redo；
@@ -462,7 +462,7 @@ export function EditAuroraEditor(props: {
               borderRadius: 999,
               border: '1px solid rgba(88,166,255,0.4)', /* u02-allow: 链接蓝系 alpha */
               background: src.sourceMode ? 'rgba(88,166,255,0.32)' : 'rgba(88,166,255,0.12)', /* u02-allow: 链接蓝系 alpha */
-              color: tokens.color.primaryBright,
+              color: tokens.color.accentPrimaryBright,
               cursor: 'pointer',
               marginLeft: 'auto',
             }}
@@ -518,11 +518,11 @@ export function EditAuroraEditor(props: {
             overflowY: 'auto',
           }}
         >
-          <p style={{ margin: `0 0 ${tokens.spacing.xs}px`, fontSize: tokens.typography.caption.size, color: tokens.color.textSecondary }}>
+          <p style={{ margin: `0 0 ${tokens.spacing.xs}px`, fontSize: tokens.typography.caption.size, color: tokens.color.fgSecondary }}>
             链接到…（↑↓ 选择 · Enter 插入 · Esc 关闭）
           </p>
           {ac.items.length === 0 ? (
-            <p style={{ margin: 0, fontSize: tokens.typography.body.size, color: tokens.color.textSecondary }}>
+            <p style={{ margin: 0, fontSize: tokens.typography.body.size, color: tokens.color.fgSecondary }}>
               无匹配标题
             </p>
           ) : (
@@ -537,7 +537,7 @@ export function EditAuroraEditor(props: {
                 }}
                 style={{
                   background: i === ac.sel ? tokens.color.bgSurface : 'transparent',
-                  color: tokens.color.textPrimary,
+                  color: tokens.color.fgPrimary,
                   border: 'none',
                   borderRadius: tokens.radius.md,
                   padding: `${tokens.spacing.xs}px ${tokens.spacing.sm}px`,
@@ -572,7 +572,7 @@ export function EditAuroraEditor(props: {
               borderRadius: 999,
               border: `1px solid ${getCurrentFocus(view) != null ? 'rgba(88,166,255,0.55)' : 'rgba(255,255,255,0.14)'}`, /* u02-allow: 链接蓝系 alpha */
               background: getCurrentFocus(view) != null ? 'rgba(88,166,255,0.12)' : 'transparent', /* u02-allow: 链接蓝系 alpha */
-              color: getCurrentFocus(view) != null ? tokens.color.primaryBright : tokens.color.textSecondary,
+              color: getCurrentFocus(view) != null ? tokens.color.accentPrimaryBright : tokens.color.fgSecondary,
               cursor: 'pointer',
             }}
             title="聚焦光标所在顶层块（其余弱化；再点退出）"
@@ -601,7 +601,7 @@ export function EditAuroraEditor(props: {
               borderRadius: 6,
               border: 'none',
               background: 'transparent',
-              color: tokens.color.textDisabled,
+              color: tokens.color.fgDisabled,
               cursor: 'grab',
               fontSize: 13,
               lineHeight: 1,
@@ -652,7 +652,7 @@ export function EditAuroraEditor(props: {
           outline: 'none',
           ...(focused
             ? {
-                outline: `${tokens.a11y.focusRingWidth}px solid ${tokens.color.focus}`,
+                outline: `${tokens.a11y.focusRingWidth}px solid ${tokens.color.accentFocus}`,
                 outlineOffset: 2,
               }
             : {}),

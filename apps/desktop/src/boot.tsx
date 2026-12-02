@@ -22,15 +22,15 @@ if (el && typeof document !== 'undefined') {
   root.style.setProperty('--bg-base', tokens.color.bgBase);
   root.style.setProperty('--bg-surface', tokens.color.bgSurface);
   root.style.setProperty('--bg-elevated', tokens.color.bgElevated);
-  root.style.setProperty('--primary', tokens.color.primary);
-  root.style.setProperty('--primary-bright', tokens.color.primaryBright);
-  root.style.setProperty('--text-primary', tokens.color.textPrimary);
-  root.style.setProperty('--text-secondary', tokens.color.textSecondary);
-  root.style.setProperty('--text-disabled', tokens.color.textDisabled);
-  root.style.setProperty('--success', tokens.color.success);
-  root.style.setProperty('--warning', tokens.color.warning);
-  root.style.setProperty('--danger', tokens.color.danger);
-  root.style.setProperty('--focus', tokens.color.focus);
+  root.style.setProperty('--primary', tokens.color.accentPrimary);
+  root.style.setProperty('--primary-bright', tokens.color.accentPrimaryBright);
+  root.style.setProperty('--text-primary', tokens.color.fgPrimary);
+  root.style.setProperty('--text-secondary', tokens.color.fgSecondary);
+  root.style.setProperty('--text-disabled', tokens.color.fgDisabled);
+  root.style.setProperty('--success', tokens.color.semanticSuccess);
+  root.style.setProperty('--warning', tokens.color.semanticWarning);
+  root.style.setProperty('--danger', tokens.color.semanticDanger);
+  root.style.setProperty('--focus', tokens.color.accentFocus);
 }
 if (el) {
   createRoot(el).render(<DesktopShell />);

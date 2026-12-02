@@ -33,7 +33,7 @@ type InvokeFn = (cmd: string, args?: Record<string, unknown>) => Promise<unknown
 
 const btn = {
   background: tokens.color.bgElevated,
-  color: tokens.color.textPrimary,
+  color: tokens.color.fgPrimary,
   border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.md,
   padding: `${tokens.spacing.xs + 2}px ${tokens.spacing.sm + 2}px`,
@@ -44,7 +44,7 @@ const btn = {
 
 const primaryBtn = {
   ...btn,
-  background: tokens.color.primaryBright,
+  background: tokens.color.accentPrimaryBright,
   color: '#10141a', /* u02-allow: 稀有 hex */
   border: 'none',
   fontWeight: 600,
@@ -52,9 +52,9 @@ const primaryBtn = {
 
 const badge = (status: LiquifyProposal['status']) =>
   ({
-    draft: { text: '待审', color: tokens.color.warning },
-    committed: { text: '已提交', color: tokens.color.success },
-    rejected: { text: '已拒绝', color: tokens.color.textSecondary },
+    draft: { text: '待审', color: tokens.color.semanticWarning },
+    committed: { text: '已提交', color: tokens.color.semanticSuccess },
+    rejected: { text: '已拒绝', color: tokens.color.fgSecondary },
   })[status];
 
 function opLabel(op: LiquifyProposal['ops'][number]): string {
@@ -133,7 +133,7 @@ export default function LiquifyReview({ invoke }: { invoke: InvokeFn | null }): 
         <h1 style={{ margin: `0 0 ${tokens.spacing.md}px`, fontSize: tokens.typography.title.size }}>
           AI 提案审查
         </h1>
-        <p style={{ color: tokens.color.textSecondary }}>
+        <p style={{ color: tokens.color.fgSecondary }}>
           提案审查需 tauri 模式（core 命令 aiLiquify/aiCommit 仅桌面可用）。
         </p>
       </main>
@@ -150,14 +150,14 @@ export default function LiquifyReview({ invoke }: { invoke: InvokeFn | null }): 
           刷新
         </button>
       </div>
-      <p style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+      <p style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
         铁律：AI 不得静默写入——勾选你认可的提案操作后提交，未勾选的操作不会落库。
       </p>
-      {error && <p style={{ color: tokens.color.danger }}>{error}</p>}
+      {error && <p style={{ color: tokens.color.semanticDanger }}>{error}</p>}
       {!items ? (
-        <p style={{ color: tokens.color.textSecondary }}>加载中…</p>
+        <p style={{ color: tokens.color.fgSecondary }}>加载中…</p>
       ) : items.length === 0 ? (
-        <p style={{ color: tokens.color.textSecondary }}>暂无提案（AI 通过 aiLiquify 产出提案后出现在这里）。</p>
+        <p style={{ color: tokens.color.fgSecondary }}>暂无提案（AI 通过 aiLiquify 产出提案后出现在这里）。</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacing.md }}>
           {items.map((p) => {
@@ -187,7 +187,7 @@ export default function LiquifyReview({ invoke }: { invoke: InvokeFn | null }): 
                     {b.text}
                   </span>
                   <span style={{ fontWeight: 600 }}>{p.source}</span>
-                  <span style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+                  <span style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
                     {new Date(p.created_at).toLocaleTimeString()} · {p.id.slice(0, 12)}
                   </span>
                 </div>
@@ -216,7 +216,7 @@ export default function LiquifyReview({ invoke }: { invoke: InvokeFn | null }): 
                         key={r.op_index}
                         style={{
                           fontSize: tokens.typography.caption.size,
-                          color: r.ok ? tokens.color.success : tokens.color.danger,
+                          color: r.ok ? tokens.color.semanticSuccess : tokens.color.semanticDanger,
                         }}
                       >
                         {r.ok ? '✓' : '✗'} op#{r.op_index} {r.ok ? `落库 ${r.note_id}` : `失败：${r.error}`}

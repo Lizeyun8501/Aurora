@@ -214,7 +214,7 @@ export default function ConflictReviewPanel({ invoke, onClose, onChanged }: Prop
         </div>
         <div style={{ padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`, overflowY: 'auto' }}>
           {loadErr && (
-            <div style={{ color: tokens.color.danger, padding: tokens.spacing.md }}>
+            <div style={{ color: tokens.color.semanticDanger, padding: tokens.spacing.md }}>
               冲突查询失败：{loadErr}
             </div>
           )}
@@ -223,7 +223,7 @@ export default function ConflictReviewPanel({ invoke, onClose, onChanged }: Prop
               style={{
                 padding: `${tokens.spacing.xl}px ${tokens.spacing.md}px`,
                 textAlign: 'center',
-                color: tokens.color.textSecondary,
+                color: tokens.color.fgSecondary,
               }}
             >
               无待处理冲突
@@ -237,7 +237,7 @@ export default function ConflictReviewPanel({ invoke, onClose, onChanged }: Prop
                 padding: tokens.spacing.sm,
                 background: tokens.color.bgElevated,
                 borderRadius: tokens.radius.md,
-                color: tokens.color.textSecondary,
+                color: tokens.color.fgSecondary,
               }}
             >
               {batchNote}
@@ -262,7 +262,7 @@ export default function ConflictReviewPanel({ invoke, onClose, onChanged }: Prop
                       it.kind === 'artifact'
                         ? 'rgba(232, 93, 93, 0.16)' /* u02-allow: 危险基色软底 */
                         : 'rgba(232, 179, 61, 0.16)', /* u02-allow: 警告软底 */
-                    color: it.kind === 'artifact' ? tokens.color.danger : tokens.color.warning,
+                    color: it.kind === 'artifact' ? tokens.color.semanticDanger : tokens.color.semanticWarning,
                     borderRadius: 999,
                     padding: '1px 8px',
                     fontSize: 11,
@@ -274,16 +274,16 @@ export default function ConflictReviewPanel({ invoke, onClose, onChanged }: Prop
                 <span style={{ fontFamily: tokens.typography.mono, fontSize: 12 }} title={it.id}>
                   {shortId(it.id)}
                 </span>
-                <span style={{ color: tokens.color.textSecondary, fontSize: 12 }}>
+                <span style={{ color: tokens.color.fgSecondary, fontSize: 12 }}>
                   {it.created_at}
                 </span>
               </div>
               <div style={{ margin: `${tokens.spacing.xs}px 0 ${tokens.spacing.sm}px` }}>
-                <span style={{ color: tokens.color.textSecondary }}>文档 </span>
+                <span style={{ color: tokens.color.fgSecondary }}>文档 </span>
                 <span style={{ fontFamily: tokens.typography.mono, fontSize: 12 }}>
                   {it.doc_id}
                 </span>
-                <span style={{ color: tokens.color.textSecondary }}> · </span>
+                <span style={{ color: tokens.color.fgSecondary }}> · </span>
                 <span title={it.kind === 'artifact' ? '远端路径' : '冲突字段'}>{it.summary}</span>
               </div>
               <div style={{ display: 'flex', gap: tokens.spacing.sm }}>
@@ -325,7 +325,7 @@ export default function ConflictReviewPanel({ invoke, onClose, onChanged }: Prop
               {rowErr[it.id] && (
                 <div
                   role="alert"
-                  style={{ marginTop: tokens.spacing.xs, color: tokens.color.danger, fontSize: 12 }}
+                  style={{ marginTop: tokens.spacing.xs, color: tokens.color.semanticDanger, fontSize: 12 }}
                 >
                   解决失败：{rowErr[it.id]}
                 </div>
@@ -343,6 +343,6 @@ const btnStyle: React.CSSProperties = {
   border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.md,
   padding: `${tokens.spacing.sm}px ${tokens.spacing.md}px`,
-  color: tokens.color.textPrimary,
+  color: tokens.color.fgPrimary,
   fontSize: tokens.typography.caption.size,
 };

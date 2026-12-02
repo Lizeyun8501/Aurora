@@ -181,24 +181,24 @@ export default function CalendarPanel(props: {
 
   if (!invoke) {
     return (
-      <p style={{ color: tokens.color.textSecondary, padding: tokens.spacing.lg }}>
+      <p style={{ color: tokens.color.fgSecondary, padding: tokens.spacing.lg }}>
         browser-mock 模式——日历仅 tauri 模式可用（A-08: cmd_calendar_vm 需 core）
       </p>
     );
   }
   if (failed) {
     return (
-      <p style={{ color: tokens.color.textSecondary, padding: tokens.spacing.lg }}>
+      <p style={{ color: tokens.color.fgSecondary, padding: tokens.spacing.lg }}>
         日历数据加载失败——
         <button
           onClick={() => { setFailed(false); reload({ current: true }); }}
-          style={{ color: tokens.color.primaryBright, background: 'none', border: 'none', cursor: 'pointer' }}
+          style={{ color: tokens.color.accentPrimaryBright, background: 'none', border: 'none', cursor: 'pointer' }}
         >重试</button>
       </p>
     );
   }
   if (!vm) {
-    return <p style={{ color: tokens.color.textSecondary, padding: tokens.spacing.lg }}>日历加载中…</p>;
+    return <p style={{ color: tokens.color.fgSecondary, padding: tokens.spacing.lg }}>日历加载中…</p>;
   }
 
   const cellStyle = (isSel: boolean, isToday: boolean, inMonth: boolean): React.CSSProperties => ({
@@ -208,7 +208,7 @@ export default function CalendarPanel(props: {
     gap: 2,
     padding: 4,
     background: isSel ? 'rgba(88,166,255,0.10)' : 'transparent', /* u02-allow: 链接蓝系 alpha */
-    border: `1px solid ${isSel || isToday ? tokens.color.primaryBright : 'rgba(255,255,255,0.10)'}`, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+    border: `1px solid ${isSel || isToday ? tokens.color.accentPrimaryBright : 'rgba(255,255,255,0.10)'}`, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
     borderRadius: tokens.radius.sm,
     opacity: inMonth ? 1 : 0.45,
     cursor: 'pointer',
@@ -234,11 +234,11 @@ export default function CalendarPanel(props: {
           </button>
         )}
         <button aria-label="上一月" onClick={() => setCursor((c) => (c.m === 0 ? { y: c.y - 1, m: 11 } : { y: c.y, m: c.m - 1 }))} style={btnBase}>◀</button>
-        <strong style={{ color: tokens.color.textPrimary, minWidth: 96, textAlign: 'center' }}>
+        <strong style={{ color: tokens.color.fgPrimary, minWidth: 96, textAlign: 'center' }}>
           {cursor.y} 年 {cursor.m + 1} 月
         </strong>
         <button aria-label="下一月" onClick={() => setCursor((c) => (c.m === 11 ? { y: c.y + 1, m: 0 } : { y: c.y, m: c.m + 1 }))} style={btnBase}>▶</button>
-        {busy && <span style={{ color: tokens.color.textSecondary, fontSize: 12 }}>同步中…</span>}
+        {busy && <span style={{ color: tokens.color.fgSecondary, fontSize: 12 }}>同步中…</span>}
       </div>
 
       {viewMode === 'month' ? (
@@ -246,7 +246,7 @@ export default function CalendarPanel(props: {
           onKeyDown={onGridKey}
           style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, padding: tokens.spacing.sm, overflow: 'auto', minHeight: 0, flex: 1 }}>
           {['一', '二', '三', '四', '五', '六', '日'].map((w) => (
-            <div key={w} role="columnheader" style={{ color: tokens.color.textSecondary, fontSize: 11, textAlign: 'center', padding: '2px 0' }}>{w}</div>
+            <div key={w} role="columnheader" style={{ color: tokens.color.fgSecondary, fontSize: 11, textAlign: 'center', padding: '2px 0' }}>{w}</div>
           ))}
           {cells.map((d) => {
             const key = dateKey(d);
@@ -267,8 +267,8 @@ export default function CalendarPanel(props: {
                 style={cellStyle(isSel, isToday, inMonth)}
               >
                 <span style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                  <strong style={{ color: isToday ? tokens.color.primaryBright : tokens.color.textPrimary, fontSize: 13 }}>{d.getDate()}</strong>
-                  <span style={{ color: ls.isStat || ls.isWork ? tokens.color.primaryBright : tokens.color.textSecondary, fontSize: 10 }}>{ls.sub}</span>
+                  <strong style={{ color: isToday ? tokens.color.accentPrimaryBright : tokens.color.fgPrimary, fontSize: 13 }}>{d.getDate()}</strong>
+                  <span style={{ color: ls.isStat || ls.isWork ? tokens.color.accentPrimaryBright : tokens.color.fgSecondary, fontSize: 10 }}>{ls.sub}</span>
                 </span>
                 {evs.length > 0 && (
                   <span style={{ display: 'flex', gap: 3, alignItems: 'center' }}>
@@ -278,7 +278,7 @@ export default function CalendarPanel(props: {
                   </span>
                 )}
                 {tks.length > 0 && (
-                  <span style={{ fontSize: 10, color: tokens.color.textSecondary }}>✓{tks.length} 待办</span>
+                  <span style={{ fontSize: 10, color: tokens.color.fgSecondary }}>✓{tks.length} 待办</span>
                 )}
               </button>
             );
@@ -306,17 +306,17 @@ export default function CalendarPanel(props: {
                 style={{
                   display: 'flex', flexDirection: 'column', gap: 4,
                   background: dragOver === key ? 'rgba(88,166,255,0.12)' : 'transparent', /* u02-allow: 链接蓝系 alpha */
-                  border: `1px solid ${isSel ? tokens.color.primaryBright : 'rgba(255,255,255,0.10)'}`, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+                  border: `1px solid ${isSel ? tokens.color.accentPrimaryBright : 'rgba(255,255,255,0.10)'}`, /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   borderRadius: tokens.radius.md,
                   padding: tokens.spacing.sm,
                   minHeight: 0,
                 }}
               >
                 <button onClick={() => setSelected(key)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, textAlign: 'left' }}>
-                  <strong style={{ color: isToday ? tokens.color.primaryBright : tokens.color.textPrimary, fontSize: 13 }}>
+                  <strong style={{ color: isToday ? tokens.color.accentPrimaryBright : tokens.color.fgPrimary, fontSize: 13 }}>
                     {d.getMonth() + 1}/{d.getDate()}
                   </strong>
-                  <span style={{ color: tokens.color.textSecondary, fontSize: 10, marginLeft: 4 }}>{ls.sub}</span>
+                  <span style={{ color: tokens.color.fgSecondary, fontSize: 10, marginLeft: 4 }}>{ls.sub}</span>
                 </button>
                 {evs.map((i) => (
                   <button key={`${i.ev.id}@${i.offsetDays}`}
@@ -336,7 +336,7 @@ export default function CalendarPanel(props: {
                     style={{
                       fontSize: 11, padding: '3px 6px', borderRadius: tokens.radius.sm,
                       background: t.status === 'done' ? 'transparent' : tokens.color.bgElevated,
-                      color: t.status === 'done' ? tokens.color.textSecondary : tokens.color.textPrimary,
+                      color: t.status === 'done' ? tokens.color.fgSecondary : tokens.color.fgPrimary,
                       textDecoration: t.status === 'done' ? 'line-through' : 'none',
                       cursor: 'grab',
                     }}
@@ -362,7 +362,7 @@ export default function CalendarPanel(props: {
             return (
               <div role="row" aria-label={`全天事件 ${uniq.length} 项`} style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: '4px 8px', borderBottom: '1px solid rgba(255,255,255,0.10)' }}> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                 {uniq.map((i) => (
-                  <span key={instanceKeyC10(i)} style={{ fontSize: 11, padding: '2px 8px', borderRadius: tokens.radius.sm, background: 'rgba(255,255,255,0.06)', color: tokens.color.textPrimary, border: `1px solid ${EV_COLORS[i.ev.color % 6]}` }}> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+                  <span key={instanceKeyC10(i)} style={{ fontSize: 11, padding: '2px 8px', borderRadius: tokens.radius.sm, background: 'rgba(255,255,255,0.06)', color: tokens.color.fgPrimary, border: `1px solid ${EV_COLORS[i.ev.color % 6]}` }}> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                     🌐 {i.ev.title}
                   </span>
                 ))}
@@ -371,7 +371,7 @@ export default function CalendarPanel(props: {
           })()}
           <div style={{ display: 'grid', gridTemplateColumns: '48px repeat(7, 1fr)', gap: 0, flex: 1, minHeight: 0, overflow: 'hidden' }}>
             {/* 表头行: 时刻列空位+7 日头（可拖放改期锚点+选中/今日态） */}
-            <div role="columnheader" aria-label="时刻" style={{ fontSize: 10, color: tokens.color.textSecondary, textAlign: 'center', padding: '2px 0', borderBottom: '1px solid rgba(255,255,255,0.10)' }}>时</div> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+            <div role="columnheader" aria-label="时刻" style={{ fontSize: 10, color: tokens.color.fgSecondary, textAlign: 'center', padding: '2px 0', borderBottom: '1px solid rgba(255,255,255,0.10)' }}>时</div> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
             {weekDays.map((d) => {
               const key = dateKey(d);
               const isSel = key === selected;
@@ -388,8 +388,8 @@ export default function CalendarPanel(props: {
                   style={{
                     fontSize: 11, padding: '3px 0', cursor: 'pointer', textAlign: 'center',
                     background: dragOver === key ? 'rgba(88,166,255,0.18)' : 'transparent', /* u02-allow: 链接蓝系 alpha */
-                    color: isToday ? tokens.color.primaryBright : isSel ? tokens.color.textPrimary : tokens.color.textSecondary,
-                    border: `1px solid ${isSel ? tokens.color.primaryBright : 'transparent'}`,
+                    color: isToday ? tokens.color.accentPrimaryBright : isSel ? tokens.color.fgPrimary : tokens.color.fgSecondary,
+                    border: `1px solid ${isSel ? tokens.color.accentPrimaryBright : 'transparent'}`,
                     borderBottom: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                     fontWeight: isToday || isSel ? 700 : 400,
                   }}
@@ -406,7 +406,7 @@ export default function CalendarPanel(props: {
             style={{ display: 'grid', gridTemplateColumns: '48px repeat(7, 1fr)', gap: 0, flex: 1, minHeight: 0, overflow: 'auto' }}>
             <div style={{ position: 'relative', borderRight: '1px solid rgba(255,255,255,0.06)' }}> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
               {Array.from({ length: 24 }, (_, h) => (
-                <div key={h} role="row" aria-label={`${pad(h)} 时`} style={{ height: `${AXIS_ROW_H}px`, fontSize: 10, color: tokens.color.textSecondary, textAlign: 'right', paddingRight: 6, paddingTop: 1, borderBottom: '1px dashed rgba(255,255,255,0.04)', boxSizing: 'border-box' }}> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+                <div key={h} role="row" aria-label={`${pad(h)} 时`} style={{ height: `${AXIS_ROW_H}px`, fontSize: 10, color: tokens.color.fgSecondary, textAlign: 'right', paddingRight: 6, paddingTop: 1, borderBottom: '1px dashed rgba(255,255,255,0.04)', boxSizing: 'border-box' }}> /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
                   {pad(h)}:00
                 </div>
               ))}
@@ -457,7 +457,7 @@ export default function CalendarPanel(props: {
                           overflow: 'hidden',
                           background: 'rgba(22,34,53,0.92)', /* u02-allow: 表面软底 */
                           borderLeft: `3px solid ${EV_COLORS[i.ev.color % 6]}`,
-                          color: tokens.color.textPrimary,
+                          color: tokens.color.fgPrimary,
                           cursor: 'default',
                         }}
                       >
@@ -474,7 +474,7 @@ export default function CalendarPanel(props: {
                       <div
                         role="presentation"
                         aria-label={`现在 ${pad(now.getHours())}:${pad(now.getMinutes())}`}
-                        style={{ position: 'absolute', top: `${(nowMin / 60) * AXIS_ROW_H}px`, left: 0, right: 0, height: 2, background: tokens.color.danger, boxShadow: '0 0 4px rgba(232,93,93,0.8)', zIndex: 2 }} /* u02-allow: 危险基色软底 */
+                        style={{ position: 'absolute', top: `${(nowMin / 60) * AXIS_ROW_H}px`, left: 0, right: 0, height: 2, background: tokens.color.semanticDanger, boxShadow: '0 0 4px rgba(232,93,93,0.8)', zIndex: 2 }} /* u02-allow: 危险基色软底 */
                       />
                     );
                   })()}
@@ -487,12 +487,12 @@ export default function CalendarPanel(props: {
                           draggable
                           onDragStart={(e) => e.dataTransfer.setData('text/task-id', t.id)}
                           title="拖拽到其他日期列改期（TaskRescheduled）"
-                          style={{ fontSize: 10, color: t.status === 'done' ? tokens.color.textSecondary : tokens.color.textPrimary, textDecoration: t.status === 'done' ? 'line-through' : 'none', cursor: 'grab', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                          style={{ fontSize: 10, color: t.status === 'done' ? tokens.color.fgSecondary : tokens.color.fgPrimary, textDecoration: t.status === 'done' ? 'line-through' : 'none', cursor: 'grab', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
                         >
                           {t.status === 'done' ? '✓ ' : '• '}{t.text}
                         </div>
                       ))}
-                      {tks.length > 3 && <span style={{ fontSize: 10, color: tokens.color.textSecondary }}>+{tks.length - 3} 项</span>}
+                      {tks.length > 3 && <span style={{ fontSize: 10, color: tokens.color.fgSecondary }}>+{tks.length - 3} 项</span>}
                     </div>
                   )}
                 </div>
@@ -512,7 +512,7 @@ const instanceKeyC10 = (i: EvInstance) => `${i.ev.id}@${i.offsetDays}`;
 
 const btnBase: React.CSSProperties = {
   width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
-  background: tokens.color.bgSurface, color: tokens.color.textPrimary,
+  background: tokens.color.bgSurface, color: tokens.color.fgPrimary,
   border: `1px solid ${'rgba(255,255,255,0.10)'}`, borderRadius: tokens.radius.sm, cursor: 'pointer', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
   fontSize: 12,
 };

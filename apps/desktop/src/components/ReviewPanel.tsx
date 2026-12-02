@@ -105,18 +105,18 @@ export default function ReviewPanel({ invoke, onClose }: Props) {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <strong style={{ fontSize: tokens.typography.title.size }}>📇 闪卡复习</strong>
-          <span style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+          <span style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
             {loading ? '加载中…' : `第 ${idx + 1} / ${cards!.length} 张 · 已评 ${done}`}
           </span>
         </div>
 
         {loading && (
-          <p style={{ color: tokens.color.textSecondary }}>队列加载中…</p>
+          <p style={{ color: tokens.color.fgSecondary }}>队列加载中…</p>
         )}
 
         {!loading && !card && (
           <div style={{ marginTop: tokens.spacing.md }}>
-            <p style={{ color: tokens.color.textSecondary }}>
+            <p style={{ color: tokens.color.fgSecondary }}>
               {done > 0 ? `本轮 ${done} 张已评完——下次到期见 🎉` : '今日无到期卡片'}
             </p>
             <div style={{ textAlign: 'right', marginTop: tokens.spacing.sm }}>
@@ -126,7 +126,7 @@ export default function ReviewPanel({ invoke, onClose }: Props) {
                   background: tokens.color.bgSurface,
                   border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
                   borderRadius: tokens.radius.sm,
-                  color: tokens.color.textPrimary,
+                  color: tokens.color.fgPrimary,
                   padding: '4px 14px',
                   cursor: 'pointer',
                 }}
@@ -169,7 +169,7 @@ export default function ReviewPanel({ invoke, onClose }: Props) {
                     )}
                     {(isBlock || isList) && sep > 0 ? (
                       <>
-                        <span style={{ color: tokens.color.textSecondary, fontWeight: 400 }}>{t.slice(0, sep)} · </span>
+                        <span style={{ color: tokens.color.fgSecondary, fontWeight: 400 }}>{t.slice(0, sep)} · </span>
                         {t.slice(sep + 3)}
                       </>
                     ) : (
@@ -178,10 +178,10 @@ export default function ReviewPanel({ invoke, onClose }: Props) {
                   </div>
                 );
               })()}
-              <div style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+              <div style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
                 {card.summary || (/:b[0-9a-f]{8}$|:l[0-9a-f]{8}$/.test(card.card_id ?? '') ? '（无正文——概念卡）' : '（无摘要——笔记首行即卡面，v1 笔记级整卡）')}
               </div>
-              <div style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size, marginTop: 8 }}>
+              <div style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size, marginTop: 8 }}>
                 可提取性 {(card.retrievability * 100).toFixed(0)}% · 复习 {card.reps} 次
                 {card.lapses > 0 ? ` · 遗忘 ${card.lapses} 次` : ''}
               </div>

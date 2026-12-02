@@ -41,11 +41,11 @@ const POLL_MS = 15_000;
 function gateView(gate: string): { icon: string; label: string; color: string } {
   switch (gate) {
     case 'Allow':
-      return { icon: '✓', label: '同步畅通', color: tokens.color.success };
+      return { icon: '✓', label: '同步畅通', color: tokens.color.semanticSuccess };
     case 'DeferUntilUnmetered':
-      return { icon: '⏸', label: '门控推迟（仅 Wi-Fi）', color: tokens.color.warning };
+      return { icon: '⏸', label: '门控推迟（仅 Wi-Fi）', color: tokens.color.semanticWarning };
     default:
-      return { icon: '⏸', label: '离线（已推迟）', color: tokens.color.textSecondary };
+      return { icon: '⏸', label: '离线（已推迟）', color: tokens.color.fgSecondary };
   }
 }
 
@@ -111,7 +111,7 @@ export default function SyncStatusBadge({
           borderRadius: tokens.radius.md,
           padding: `${tokens.spacing.xs + 2}px ${tokens.spacing.sm + 2}px`,
           cursor: 'pointer',
-          color: tokens.color.textPrimary,
+          color: tokens.color.fgPrimary,
           fontSize: tokens.typography.caption.size,
           minHeight: tokens.a11y.minTouchTarget - 12,
         }}
@@ -121,7 +121,7 @@ export default function SyncStatusBadge({
         </span>
         <span
           style={{
-            color: tokens.color.textSecondary,
+            color: tokens.color.fgSecondary,
             maxWidth: 132,
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -134,7 +134,7 @@ export default function SyncStatusBadge({
           <span
             title={`离线队列积压 ${status.queue_len} 条`}
             style={{
-              background: tokens.color.primary,
+              background: tokens.color.accentPrimary,
               color: tokens.color.onPrimary,
               borderRadius: 999,
               padding: '0 7px',
@@ -154,7 +154,7 @@ export default function SyncStatusBadge({
               width: 9,
               height: 9,
               borderRadius: 999,
-              background: tokens.color.danger,
+              background: tokens.color.semanticDanger,
               display: 'inline-block',
             }}
           />
@@ -202,7 +202,7 @@ export default function SyncStatusBadge({
                 fontSize: tokens.typography.body.size,
               }}
             >
-              <span style={{ color: tokens.color.textSecondary }}>{k}</span>
+              <span style={{ color: tokens.color.fgSecondary }}>{k}</span>
               <span>{v}</span>
             </div>
           ))}
@@ -260,7 +260,7 @@ const entryBtnStyle: React.CSSProperties = {
   border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
   borderRadius: tokens.radius.md,
   padding: `${tokens.spacing.sm + 2}px ${tokens.spacing.md}px`,
-  color: tokens.color.textPrimary,
+  color: tokens.color.fgPrimary,
   fontSize: tokens.typography.body.size,
   cursor: 'pointer',
 };

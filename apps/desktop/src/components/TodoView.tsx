@@ -133,8 +133,8 @@ export default function TodoView(props: {
             width: 14,
             height: 14,
             borderRadius: 3,
-            border: `1px solid ${isDone ? tokens.color.success : tokens.color.textDisabled}`,
-            background: isDone ? tokens.color.success : 'transparent',
+            border: `1px solid ${isDone ? tokens.color.semanticSuccess : tokens.color.fgDisabled}`,
+            background: isDone ? tokens.color.semanticSuccess : 'transparent',
             flexShrink: 0,
             position: 'relative',
             top: 2,
@@ -145,14 +145,14 @@ export default function TodoView(props: {
         <span
           style={{
             flex: 1,
-            color: isDone ? tokens.color.textDisabled : tokens.color.textPrimary,
+            color: isDone ? tokens.color.fgDisabled : tokens.color.fgPrimary,
             textDecoration: isDone ? 'line-through' : 'none',
             fontSize: tokens.typography.caption.size + 1,
           }}
         >
           {t.text || '（空任务行）'}
         </span>
-        <span style={{ fontSize: 11, color: tokens.color.textSecondary, flexShrink: 0 }}>
+        <span style={{ fontSize: 11, color: tokens.color.fgSecondary, flexShrink: 0 }}>
           {t.noteTitle ?? '（未命名笔记）'}
         </span>
       </li>
@@ -192,7 +192,7 @@ export default function TodoView(props: {
                   borderRadius: 999,
                   border: `1px solid ${mode === m ? 'rgba(88,166,255,0.5)' : 'rgba(255,255,255,0.12)'}`, /* u02-allow: root 属主文件稀有值（代码高亮/mermaid 图形域） */
                   background: mode === m ? 'rgba(88,166,255,0.14)' : 'transparent', /* u02-allow: root 属主文件稀有值（代码高亮/mermaid 图形域） */
-                  color: mode === m ? tokens.color.primaryBright : tokens.color.textSecondary,
+                  color: mode === m ? tokens.color.accentPrimaryBright : tokens.color.fgSecondary,
                   cursor: 'pointer',
                 }}
               >
@@ -202,7 +202,7 @@ export default function TodoView(props: {
           </span>
         </h1>
       )}
-      <p style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.textSecondary, fontSize: 12 }}>
+      <p style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.fgSecondary, fontSize: 12 }}>
         {failed
           ? '加载失败（已降级）'
           : open
@@ -214,11 +214,11 @@ export default function TodoView(props: {
       ) : (
         <>
           {!open && !failed && (items ?? []).length === 0 && (
-            <p style={{ color: tokens.color.textSecondary }}>全库暂无任务行（`- [ ] ` 开头即计入）</p>
+            <p style={{ color: tokens.color.fgSecondary }}>全库暂无任务行（`- [ ] ` 开头即计入）</p>
           )}
           {!open && pending.length > 0 && (
             <>
-              <h2 style={{ fontSize: tokens.typography.caption.size + 1, color: tokens.color.warning, margin: `0 0 4px` }}>
+              <h2 style={{ fontSize: tokens.typography.caption.size + 1, color: tokens.color.semanticWarning, margin: `0 0 4px` }}>
                 进行中
               </h2>
               <ul style={{ listStyle: 'none', margin: `0 0 ${tokens.spacing.md}px`, padding: 0 }}>
@@ -228,7 +228,7 @@ export default function TodoView(props: {
           )}
           {!open && done.length > 0 && (
             <>
-              <h2 style={{ fontSize: tokens.typography.caption.size + 1, color: tokens.color.success, margin: `0 0 4px` }}>
+              <h2 style={{ fontSize: tokens.typography.caption.size + 1, color: tokens.color.semanticSuccess, margin: `0 0 4px` }}>
                 已完成
               </h2>
               <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>

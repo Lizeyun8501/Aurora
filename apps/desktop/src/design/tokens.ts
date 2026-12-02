@@ -21,17 +21,17 @@ export const tokens = {
     bgSurface: "#162235",
     bgElevated: "#1D2633",
     /** 主色 — 与 V22.1 DM-1 色板对齐（表格用暗化变体） */
-    primary: "#1B6B7A",
-    primaryBright: "#37DCF2",
-    textPrimary: "#E8EDF2",
-    textSecondary: "#9AA7B4",
-    textDisabled: "#5A6672",
+    accentPrimary: "#1B6B7A",
+    accentPrimaryBright: "#37DCF2",
+    fgPrimary: "#E8EDF2",
+    fgSecondary: "#9AA7B4",
+    fgDisabled: "#5A6672",
     /** 语义色（图标+文字双载体） */
-    success: "#3DDB8E",
-    warning: "#E8B33D",
-    danger: "#E85D5D",
+    semanticSuccess: "#3DDB8E",
+    semanticWarning: "#E8B33D",
+    semanticDanger: "#E85D5D",
     /** 高亮态（选中/焦点） */
-    focus: "#37DCF2",
+    accentFocus: "#37DCF2",
     /** U-02 二段语义扩展——桌面 TSX 内联 hex 收编（原值直迁,零视觉变更） */
     /** 品牌紫（快捷键高亮——HOTKEY_VIOLET 消费面） */
     accentViolet: "#c9a9ff",

@@ -4,7 +4,7 @@
  * 对 bgBase 暗底做 WCAG 2.1 对比度批量实测。
  *
  * 面向:
- *  - 正文字对（textPrimary/textSecondary/textDisabled 等）: AA 4.5:1
+ *  - 正文字对（fgPrimary/fgSecondary/fgDisabled 等）: AA 4.5:1
  *  - 语义/品牌/状态色（作为前景）: AA 3:1（大字/图形件下限）
  *  - 墨水对（onPrimary/onAccent/dangerDeep 等「色底上墨水」）: 与其配对底
  *    组合实测（白底类 4.5:1）
@@ -55,24 +55,24 @@ const C = parseColorTokens(tokensSrc);
 /** 实测对清单: [前景, 背景, 门槛, 说明]。 */
 const PAIRS = [
   // ── 正文族（AA 4.5） ──
-  ['textPrimary', 'bgBase', 4.5, '暗底正文'],
-  ['textSecondary', 'bgBase', 4.5, '暗底次级文'],
-  ['textPrimary', 'bgSurface', 4.5, '面板正文'],
-  ['textSecondary', 'bgSurface', 4.5, '面板次级文'],
-  ['textDisabled', 'bgBase', 1.0, '禁用态（豁免 AA——弱化语义,仅防全隐≥1.0）'],
+  ['fgPrimary', 'bgBase', 4.5, '暗底正文'],
+  ['fgSecondary', 'bgBase', 4.5, '暗底次级文'],
+  ['fgPrimary', 'bgSurface', 4.5, '面板正文'],
+  ['fgSecondary', 'bgSurface', 4.5, '面板次级文'],
+  ['fgDisabled', 'bgBase', 1.0, '禁用态（豁免 AA——弱化语义,仅防全隐≥1.0）'],
   // ── 墨水对（色底上文字 4.5） ──
   // 修正: onPrimary 实底是 primary（暗青 #1B6B7A——DesktopShell 1383 主钮
-  // 实配;primaryBright 亮青是 focus/graphic 前景非钮底）
-  ['onPrimary', 'primary', 4.5, '主色钮底墨水'],
+  // 实配;accentPrimaryBright 亮青是 accentFocus/graphic 前景非钮底）
+  ['onPrimary', 'accentPrimary', 4.5, '主色钮底墨水'],
   ['onAccent', 'accentViolet', 4.5, '紫快捷键底墨水'],
   ['dangerDeep', 'dangerSoftBg', 4.5, '危险软底钮'],
   ['onPrimary', 'bgBase', 4.5, '白墨水基准（暗底自证）'],
   // ── 图形/大字前景（AA 3:1） ──
-  ['primaryBright', 'bgBase', 3.0, '主亮色/暗底'],
-  ['success', 'bgBase', 3.0, '成功语义/暗底'],
-  ['warning', 'bgBase', 3.0, '警告语义/暗底'],
-  ['danger', 'bgBase', 3.0, '危险语义/暗底'],
-  ['focus', 'bgBase', 3.0, '焦点环/暗底'],
+  ['accentPrimaryBright', 'bgBase', 3.0, '主亮色/暗底'],
+  ['semanticSuccess', 'bgBase', 3.0, '成功语义/暗底'],
+  ['semanticWarning', 'bgBase', 3.0, '警告语义/暗底'],
+  ['semanticDanger', 'bgBase', 3.0, '危险语义/暗底'],
+  ['accentFocus', 'bgBase', 3.0, '焦点环/暗底'],
   ['infoBlue', 'bgBase', 3.0, '信息蓝/暗底'],
   ['cvDanger', 'bgBase', 3.0, '导入预览红/暗底'],
   ['cvWarn', 'bgBase', 3.0, '导入预览金/暗底'],

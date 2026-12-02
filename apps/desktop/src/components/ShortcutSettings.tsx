@@ -102,19 +102,19 @@ export default function ShortcutSettings(props: {
         {/* A-09: 高级搜索语法帮助（设置页 DoD——与命令面板「搜索语法帮助」同文） */}
         <section aria-label="高级搜索语法帮助" style={{ margin: `0 0 ${tokens.spacing.md}px`, padding: tokens.spacing.sm, background: 'rgba(55,220,242,0.05)', borderRadius: tokens.radius.md }}> /* u02-allow: 焦点软底 */
           <strong style={{ fontSize: tokens.typography.caption.size + 2 }}>高级搜索语法</strong>
-          <div style={{ fontSize: 12, color: tokens.color.textSecondary, marginTop: 4, lineHeight: 1.8 }}>
+          <div style={{ fontSize: 12, color: tokens.color.fgSecondary, marginTop: 4, lineHeight: 1.8 }}>
             <div><code>path:文件夹</code> 按所在文件夹过滤（含子夹）</div>
             <div><code>tag:标签</code> 标签 AND 过滤（可多个）</div>
             <div><code>status:active|trashed|encrypted</code> 状态过滤</div>
             <div><code>type:note|folder|smartfolder|dailynote</code> 类型过滤</div>
             <div><code>date:2026-11</code> / <code>date:2026-11-01..11-30</code> / <code>date:&gt;2026-10-01</code> 按更新时间</div>
             <div><code>"引号短语"</code> 整词共现 · <code>-词</code> 排除（标题+摘要面）</div>
-            <div style={{ marginTop: 4, color: tokens.color.textDisabled }}>
+            <div style={{ marginTop: 4, color: tokens.color.fgDisabled }}>
               运算符可与关键词组合;未知运算符自动按普通词处理并给出提示（不静默忽略）。
             </div>
           </div>
         </section>
-        <p style={{ margin: `0 0 ${tokens.spacing.sm}px`, fontSize: 12, color: tokens.color.textSecondary }}>
+        <p style={{ margin: `0 0 ${tokens.spacing.sm}px`, fontSize: 12, color: tokens.color.fgSecondary }}>
           点击「改」后按下新组合键（须含 Mod/Control 或 ⌘；Esc 取消）。同组合后写覆盖先写。
         </p>
         <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
@@ -139,8 +139,8 @@ export default function ShortcutSettings(props: {
                     fontSize: 12,
                     padding: '3px 10px',
                     borderRadius: tokens.radius.sm,
-                    border: `1px dashed ${tokens.color.primaryBright}`,
-                    color: tokens.color.primaryBright,
+                    border: `1px dashed ${tokens.color.accentPrimaryBright}`,
+                    color: tokens.color.accentPrimaryBright,
                   }}
                 >
                   按下新组合键…（Esc 取消）
@@ -163,7 +163,7 @@ export default function ShortcutSettings(props: {
                     style={{
                       border: '1px solid rgba(255,255,255,0.15)', /* u02-allow: 白色系装饰 alpha */
                       background: 'transparent',
-                      color: tokens.color.textSecondary,
+                      color: tokens.color.fgSecondary,
                       borderRadius: tokens.radius.sm,
                       fontSize: 11,
                       padding: '2px 8px',
@@ -183,7 +183,7 @@ export default function ShortcutSettings(props: {
             style={{
               border: '1px solid rgba(255,255,255,0.15)', /* u02-allow: 白色系装饰 alpha */
               background: 'transparent',
-              color: tokens.color.textSecondary,
+              color: tokens.color.fgSecondary,
               borderRadius: tokens.radius.sm,
               fontSize: 12,
               padding: '5px 12px',
@@ -196,7 +196,7 @@ export default function ShortcutSettings(props: {
             onClick={() => save(table)}
             style={{
               border: 'none',
-              background: tokens.color.primary,
+              background: tokens.color.accentPrimary,
               color: '#fff', /* u02-allow: 属地面稀有值（语义分类待五段收编） */
               borderRadius: tokens.radius.sm,
               fontSize: 12,
@@ -206,14 +206,14 @@ export default function ShortcutSettings(props: {
           >
             保存
           </button>
-          {msg && <span style={{ fontSize: 11, color: tokens.color.success }}>{msg}</span>}
+          {msg && <span style={{ fontSize: 11, color: tokens.color.semanticSuccess }}>{msg}</span>}
           <span style={{ flex: 1 }} />
           <button
             onClick={onClose}
             style={{
               border: 'none',
               background: 'transparent',
-              color: tokens.color.textSecondary,
+              color: tokens.color.fgSecondary,
               cursor: 'pointer',
               fontSize: 12,
             }}

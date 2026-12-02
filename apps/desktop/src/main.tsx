@@ -108,7 +108,7 @@ function AppShell() {
       style={{
         minHeight: '100vh',
         background: tokens.color.bgBase,
-        color: tokens.color.textPrimary,
+        color: tokens.color.fgPrimary,
         fontFamily: tokens.typography.family,
       }}
     >
@@ -133,19 +133,19 @@ function AppShell() {
             border: '1px solid rgba(255,255,255,0.10)', /* u02-allow: 白色系装饰 alpha */
             borderRadius: tokens.radius.md,
             padding: `${tokens.spacing.sm + 2}px ${tokens.spacing.md}px`,
-            color: tokens.color.textPrimary,
+            color: tokens.color.fgPrimary,
             fontSize: tokens.typography.body.size,
             outline: 'none',
           }}
         />
         {stats && (
-          <span style={{ color: tokens.color.textSecondary, fontSize: tokens.typography.caption.size }}>
+          <span style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
             进行中 {stats.active} · 今日到期 {stats.due_today}
           </span>
         )}
       </header>
       <main style={{ padding: tokens.spacing.lg }}>
-        <p style={{ color: tokens.color.textSecondary }}>
+        <p style={{ color: tokens.color.fgSecondary }}>
           I1 桌面 Alpha：命令面板（Mod+K）+ 今日视图统计已接内核。
           编辑器/时间机器/画布按 I2-I4 迭代挂载。
         </p>
