@@ -61,6 +61,15 @@ DK-02 S1 软删写路径落地时漏改的入口。**trash: 标记键从未写�
 - 后续卡回执「基线红」口径**作废**——若 Test 再红即真回归,不得再挂基线账;
 - 41 卡总表推进序 ① 收口 → ②F-01 尾段（已派 Bravo,任务书 `dispatch-F01尾段-KV持久化+协作v2-Bravo.md`）。
 
+## CI 终证补记（22:41 落章）
+
+**52be0a6 帧 15/15 全绿**（check-runs API 实证,Test (stable) 于 14:41:05Z success 收官）:
+Test (stable)/Test (iroh-transport)/desktop-check/Clippy/Rustfmt/MSRV/KV gate/
+hardcoded-color gate/TS typecheck & vitest/Event dict parity/Docs 零断链/
+三 Wasm guest/backup drill——无一失败。
+**历史性帧**: 二十+卡以来 CI 首次全绿;isomorphic_write_path/plugin_policy_e2e
+本地 30G 盘未跑面由 Test (stable) green 一并终证。基线红口径自此作废生效。
+
 ## 同类遗留（非本卡范围,登记待裁决）
 
 - daily 投影 rebuild（event_bus/projection.rs L200）扫 `note:` 建日历索引,
