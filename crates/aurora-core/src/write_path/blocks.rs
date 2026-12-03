@@ -66,12 +66,26 @@ pub async fn rebuild_blocks_derivation(ctx: &WriteContext) -> Result<usize, Erro
         return Ok(0); // 无 blocks 后端（内存降级模式）— 无需重建
     };
     let core = ctx.core.as_ref();
+    // dk02_s2 同类清扫：软删笔记不重派生 blocks（trash: 在册者排除——
+    // 与 list_tree/evaluate_smart_folder 同口径）。跨笔记块消费面
+    // （待办聚合等）虽在命令层滤 trash,索引面保持干净——防未来消费
+    // 面过滤缺位时回收站任务块复活成幽灵待办。
+    let trashed: std::collections::HashSet<String> = core
+        .kv_store
+        .scan_prefix("trash:")
+        .await?
+        .into_iter()
+        .map(|(k, _)| k.trim_start_matches("trash:").to_string())
+        .collect();
     let pairs = core.kv_store.scan_prefix("note:").await?;
     let mut rebuilt = 0usize;
     for (key, bytes) in &pairs {
         let Some(note_id) = key.strip_prefix("note:") else {
             continue;
         };
+        if trashed.contains(note_id) {
+            continue; // 已软删——回收站内不重派生
+        }
         // seal 端（桌面）解封读权威内容；明文端（移动）直读
         let plain = match ctx.seal.as_ref() {
             Some(seal) => match (seal.unseal)(bytes) {

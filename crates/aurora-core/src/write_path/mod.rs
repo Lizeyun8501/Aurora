@@ -730,7 +730,10 @@ mod dk40a_tests {
 // ============================================================================
 #[cfg(test)]
 mod dk02_trash_tests {
-    use super::{is_trashed, list_trashed, purge_expired, TrashedNote, WriteContext};
+    use super::{
+        is_trashed, list_trashed, purge_expired, rebuild_blocks_derivation, NoteKind, NoteRecord,
+        TrashedNote, WriteContext, ENC_NONE,
+    };
     use crate::app_core::{AppCore, AppCoreBuilder};
     use crate::l1_infrastructure::storage_engine::MemoryKVStore;
     use crate::traits::kv_store::KVStore;
@@ -1043,6 +1046,136 @@ mod dk02_trash_tests {
         assert!(
             !is_trashed(&c, "n-2").await,
             "无 marker=false（防误伤未删笔记）"
+        );
+    }
+
+    /// dk02_s2 同类清扫回归: blocks 派生全量 rebuild 不重派生软删笔记——
+    /// 跨笔记块聚合面（待办聚合 task 块遍历）不得计入回收站笔记的块
+    /// （回收站任务复活成幽灵待办）。修复前: scan 全量 note: 无差别派生。
+    #[tokio::test]
+    async fn rebuild_blocks_derivation_skips_trashed_notes() {
+        let kv = Arc::new(MemoryKVStore::default());
+        let rec = |id: &str, content: &str| {
+            serde_json::to_vec(&NoteRecord {
+                id: id.into(),
+                title: id.into(),
+                content: content.into(),
+                created_at: "2026-12-03T00:00:00Z".into(),
+                updated_at: "2026-12-03T00:00:00Z".into(),
+                encryption: ENC_NONE.into(),
+                parent_id: None,
+                kind: NoteKind::Note,
+                sort_order: 0,
+                rule: None,
+                daily_date: None,
+                tags: vec![],
+            })
+            .unwrap()
+        };
+        kv.set("note:n-live", rec("n-live", "- [ ] 活任务").as_slice())
+            .await
+            .unwrap();
+        kv.set("note:n-dead", rec("n-dead", "- [ ] 幽灵任务").as_slice())
+            .await
+            .unwrap();
+        put_marker(kv.as_ref(), "n-dead", 1, "已删").await;
+
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        crate::app_core::apply_blocks_schema_for_tests(&conn);
+        let blocks = Arc::new(crate::blocks::BlockStore::new(conn));
+        let c = Arc::new(core(kv));
+        let ctx = WriteContext {
+            core: c,
+            blocks: Some(blocks.clone()),
+            seal: None,
+            content_cipher: None,
+            attachments: None,
+        };
+        let rebuilt = rebuild_blocks_derivation(&ctx).await.unwrap();
+        assert_eq!(rebuilt, 1, "软删笔记不重派生——仅活跃笔记入计");
+        let tasks = blocks.list_blocks_by_type("task").unwrap();
+        assert_eq!(tasks.len(), 1, "跨笔记 task 块聚合只见活跃笔记");
+        assert_eq!(tasks[0].0, "n-live", "幽灵任务块不得复活");
+    }
+
+    /// dk02_s2 同类清扫回归（明文形态——移动端同构）: DailyNoteProjection
+    /// 全量 rebuild 不回灌软删 DailyNote 的 daily:{date} 索引——日历入口
+    /// 不得指向回收站笔记（幽灵索引）;同日「软删一篇+活一篇」时活源为准。
+    /// seal 形态（note: 密文,decode None 失败）rebuild 为 no-op——与旧行为
+    /// 一致（既存盲区,登记不扩卡）。修复前: 扫全量 note: 无差别回灌。
+    #[tokio::test]
+    async fn daily_projection_rebuild_skips_trashed_note() {
+        use crate::event_bus::projection::Projection;
+        let kv = Arc::new(MemoryKVStore::default());
+        let rec = |id: &str, date: Option<&str>| {
+            serde_json::to_vec(&NoteRecord {
+                id: id.into(),
+                title: id.into(),
+                content: "d".into(),
+                created_at: "2026-12-03T00:00:00Z".into(),
+                updated_at: "2026-12-03T00:00:00Z".into(),
+                encryption: ENC_NONE.into(),
+                parent_id: None,
+                kind: NoteKind::DailyNote,
+                sort_order: 0,
+                rule: None,
+                daily_date: date.map(str::to_string),
+                tags: vec![],
+            })
+            .unwrap()
+        };
+        kv.set("note:d-live", rec("d-live", Some("2026-10-02")).as_slice())
+            .await
+            .unwrap();
+        kv.set("note:d-dead", rec("d-dead", Some("2026-10-03")).as_slice())
+            .await
+            .unwrap();
+        put_marker(kv.as_ref(), "d-dead", 1, "已删当日").await;
+        // 同日混合形态: 2026-10-04 软删一篇 + 活一篇——活源为准不清索引。
+        kv.set("note:m-live", rec("m-live", Some("2026-10-04")).as_slice())
+            .await
+            .unwrap();
+        kv.set("note:m-dead", rec("m-dead", Some("2026-10-04")).as_slice())
+            .await
+            .unwrap();
+        put_marker(kv.as_ref(), "m-dead", 2, "同日已删").await;
+        // 陈旧指向: 2026-10-05 活源换 id——索引应被活源覆盖修正。
+        kv.set("note:s-live", rec("s-live", Some("2026-10-05")).as_slice())
+            .await
+            .unwrap();
+        kv.set("daily:2026-10-05", b"note:stale").await.unwrap();
+
+        let c = Arc::new(core(kv.clone()));
+        let proj = crate::event_bus::projection::DailyNoteProjection::new(c.clone());
+        proj.rebuild().await.unwrap();
+
+        let get = |k: &str| {
+            let kv = kv.clone();
+            let k = k.to_string();
+            async move { kv.get(&k).await.unwrap() }
+        };
+        // 软删专属日期——幽灵索引清除。
+        assert!(
+            get("daily:2026-10-03").await.is_none(),
+            "软删 DailyNote 幽灵索引清除——回收站笔记不得成日历入口"
+        );
+        // 活跃日期——照常重灌。
+        assert_eq!(
+            get("daily:2026-10-02").await.as_deref(),
+            Some(b"d-live".to_vec().as_slice()),
+            "活跃日期索引照常重灌"
+        );
+        // 同日混合——活源为准。
+        assert_eq!(
+            get("daily:2026-10-04").await.as_deref(),
+            Some(b"m-live".to_vec().as_slice()),
+            "同日软删+活——活源为准"
+        );
+        // 陈旧指向——活源覆盖修正。
+        assert_eq!(
+            get("daily:2026-10-05").await.as_deref(),
+            Some(b"s-live".to_vec().as_slice()),
+            "陈旧指向被活源覆盖修正"
         );
     }
 

@@ -196,18 +196,56 @@ impl Projection for DailyNoteProjection {
     }
 
     async fn rebuild(&self) -> Result<(), crate::Error> {
-        // 全量重建：扫描全部 DailyNote（daily_date 非空）重灌 daily:{date} 索引
-        for (k, bytes) in self.core.kv_store.scan_prefix("note:").await? {
+        // 全量重建：daily:{date} 索引面 = 与活跃 DailyNote 源完全一致。
+        // dk02_s2 同类清扫: 软删 DailyNote（trash: 在册者）不回灌索引——
+        // 与 bootstrap 任务/标签投影同口径;locate 主路虽带 trash 双检兜底,
+        // 索引面保持干净——防未来直接读 daily: 的消费面继承幽灵指向
+        // （回收站笔记不得成日历入口）。
+        // 全量语义（三段）: ①扫源建活源 map（软删排除,记软删日期）;
+        // ②活源重灌; ③实证软删且无活跃笔记的日期——清幽灵索引。
+        // 清扫限「实证软删」面: 不做全键扫——防 seal 形态（note: 落库密文,
+        // decode None 失败→活源空）误判全空清掉整面索引。
+        let (notes, trashed) = tokio::join!(
+            self.core.kv_store.scan_prefix("note:"),
+            self.core.kv_store.scan_prefix("trash:")
+        );
+        let trash_ids: std::collections::HashSet<String> = trashed
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|(k, _)| k.strip_prefix("trash:").map(str::to_string))
+            .collect();
+        // ① 活源 map: date → id（同日多篇活 DailyNote 为历史异常态,后扫者
+        // 胜出——与旧 rebuild 覆盖写语义一致,不引入新裁决）。
+        let mut live: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+        let mut dead_dates: std::collections::HashSet<String> = std::collections::HashSet::new();
+        for (k, bytes) in notes? {
             let _ = k;
             if let Some(rec) = crate::write_path::decode_record(&bytes, None) {
                 if rec.kind == crate::write_path::NoteKind::DailyNote {
-                    if let Some(date) = &rec.daily_date {
-                        self.core
-                            .kv_store
-                            .set(&format!("daily:{date}"), rec.id.as_bytes())
-                            .await?;
+                    let Some(date) = rec.daily_date.clone() else {
+                        continue;
+                    };
+                    if trash_ids.contains(&rec.id) {
+                        dead_dates.insert(date); // 已软删——回收站内不回灌索引
+                        continue;
                     }
+                    live.insert(date, rec.id);
                 }
+            }
+        }
+        // ② 活源重灌（覆盖写——修复指向不一致的陈旧键）。
+        for (date, id) in &live {
+            self.core
+                .kv_store
+                .set(&format!("daily:{date}"), id.as_bytes())
+                .await?;
+        }
+        // ③ 幽灵清扫: 实证软删的日期且无活跃笔记 → 删索引键
+        // （同日混合「软删一篇+活一篇」时活源已重灌,不清）。
+        for date in &dead_dates {
+            if !live.contains_key(date) {
+                let _ = self.core.kv_store.delete(&format!("daily:{date}")).await;
+                // 幽灵索引——清除
             }
         }
         Ok(())
