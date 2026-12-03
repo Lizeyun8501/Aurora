@@ -1077,19 +1077,27 @@ impl UniffiAppCore {
 
     fn delete_note_impl(self: &Arc<Self>, note_id: String) -> Result<(), MobileError> {
         if let Some(core) = &self.core {
-            let kv = core.kv_store.clone();
-            let key = format!("note:{}", note_id);
+            // dk02_s2 根因修复: 走 WritePath 软删（trash: 标记键 + note: 物理键
+            // 保留——restore/purge 数据源）。原 V19 裸 kv.delete 硬删是 DK-02 S1
+            // 写路径落地时漏改的入口——软删标记从未写入,回收站永空+笔记无恢复
+            // 永久丢失（桌面 cmd_delete_note 早已同源走写路径）。
+            // 幂等: 重复删除仅刷新 deleted_at_ms（回收站语义下重复删除无害）;
+            // 笔记不存在 → NoteNotFound 显式 error（fail-loud,错误域已登记）。
+            let ctx = aurora_core::write_path::WriteContext {
+                core: core.clone(),
+                blocks: self.blocks.clone(),
+                seal: None, // 与 restore/purge 同源——移动端明文落盘口径
+                content_cipher: self.content_cipher.clone(),
+                attachments: None,
+            };
             self.runtime
-                .block_on(async { kv.delete(&key).await })
+                .block_on(async { aurora_core::write_path::delete_note(&ctx, &note_id).await })
                 .map_err(|e| MobileError::OperationFailed {
                     message: format!("delete: {e}"),
                 })?;
 
-            // V20 §4.5 事件驱动: NoteDeleted（投影删索引）+ 同步追赶
-            use aurora_core::event_bus::layered::AppEvent;
-            core.event_bus.publish(AppEvent::NoteDeleted {
-                note_id: note_id.clone(),
-            });
+            // V20 §4.5 事件驱动: NoteDeleted 由 write_path 发布（投影删索引）——
+            // 同步驱动投影追赶（与 create_note_impl 两段式同源）。
             let core_clone = core.clone();
             self.runtime
                 .block_on(async move { core_clone.catch_up_projections().await })

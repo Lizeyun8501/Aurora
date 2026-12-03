@@ -806,11 +806,29 @@ fn build_app_core(
                             .enable_all()
                             .build()
                             .ok().map(|rt| rt.block_on(async {
-                                    let pairs = kv.scan_prefix("note:").await.unwrap_or_default();
-                                    pairs
+                                    // dk02_s2 根因二层: 软删笔记不播种——note: 物理
+                                    // 键在软删后保留（restore 数据源）,须排除 trash:
+                                    // 标记键覆盖的笔记（与 list_notes/mobile list_notes_impl
+                                    // 同口径）,否则 rebuild/verify 把级联清理的行复活成幽灵任务。
+                                    let (notes, trashed) = tokio::join!(
+                                        kv.scan_prefix("note:"),
+                                        kv.scan_prefix("trash:")
+                                    );
+                                    let trash_ids: std::collections::HashSet<String> = trashed
+                                        .unwrap_or_default()
+                                        .iter()
+                                        .filter_map(|(k, _)| {
+                                            k.strip_prefix("trash:").map(str::to_string)
+                                        })
+                                        .collect();
+                                    notes
+                                        .unwrap_or_default()
                                         .iter()
                                         .filter_map(|(k, _bytes)| {
                                             let note_id = k.strip_prefix("note:")?.to_string();
+                                            if trash_ids.contains(&note_id) {
+                                                return None; // 已软删——回收站内不播种
+                                            }
                                             Some(aurora_core::l2_engines::task_projection::TaskViewRow {
                                                 task_id: format!("seed:{note_id}"),
                                                 note_id,
@@ -880,11 +898,28 @@ fn build_app_core(
                             .ok()
                             .map(|rt| {
                                 rt.block_on(async {
-                                    let pairs = kv.scan_prefix("note:").await.unwrap_or_default();
-                                    pairs
+                                    let (notes, trashed) = tokio::join!(
+                                        kv.scan_prefix("note:"),
+                                        kv.scan_prefix("trash:")
+                                    );
+                                    // dk02_s2 根因二层同类清扫: 软删笔记的 tags 不进
+                                    // 智能文件夹数据源（note: 物理键保留——须滤 trash:,
+                                    // 否则 verify-rebuild 把级联清理的行复活成幽灵笔记）。
+                                    let trash_ids: std::collections::HashSet<String> = trashed
+                                        .unwrap_or_default()
+                                        .iter()
+                                        .filter_map(|(k, _)| {
+                                            k.strip_prefix("trash:").map(str::to_string)
+                                        })
+                                        .collect();
+                                    notes
+                                        .unwrap_or_default()
                                         .iter()
                                         .filter_map(|(k, bytes)| {
                                             let note_id = k.strip_prefix("note:")?.to_string();
+                                            if trash_ids.contains(&note_id) {
+                                                return None; // 已软删——回收站内不播种
+                                            }
                                             let rec: aurora_core::write_path::NoteRecord =
                                                 serde_json::from_slice(bytes).ok()?;
                                             Some((note_id, rec.tags))
