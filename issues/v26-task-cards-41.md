@@ -38,7 +38,7 @@ shared/ui-components（84 文件，被 27 个文件真实 import）。
 
 | 卡号 | 标题 | 批次 | 优先级 | 人日 | 依赖 | 主要文件 |
 |---|---|---|---|---|---|---|
-| F-01 | 公开发布四重防护+协作 v2 | 二 | P1 | 12-18 | O-01 | share_commands.rs |
+| F-01 | 公开发布四重防护+协作 v2 | 二 | P1 | 12-18 | O-01 | share_commands.rs | ✅ 上半 8fb4e83+尾段 8ae2d5c+5b7a500（workspace 事实源+KV 发布态+协作 v2 契约;CI 14/14） |
 | F-02 | 移动端附件预览接线 | 二 | P1 | 8-12 | O-01 | MobileApp/NoteEditor/AttachmentPreview |
 | F-03 | 任务依赖 UI | 二 | P1 | 5 | O-01 | TodoView/TasksView |
 | F-04+U-06 | 右滑完成/左滑计划+手势工具抽 shared | 二 | P1 | 5 | O-01 同派 | TasksView/TodayView/useSwipeGesture |
