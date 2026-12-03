@@ -75,3 +75,22 @@ hardcoded-color gate/TS typecheck & vitest/Event dict parity/Docs 零断链/
 - daily 投影 rebuild（event_bus/projection.rs L200）扫 `note:` 建日历索引,
   未滤 trash:——软删 DailyNote 的 daily:{date} 索引复活风险（影响面: 日历入口指向回收站笔记）;
 - 搜索索引 rebuild 面同审计建议（l1_infrastructure/search.rs / vector_search.rs 扫 note: 面）。
+
+## 同类遗留裁决终态（996b018,当晚收口）
+
+**全审计结论（登记面+顺带 9 个 note: 扫描点全扫）**:
+
+| 面 | 结论 |
+|---|---|
+| 搜索 rebuild 闭包（bootstrap L692） | ✅ 已滤（DK-02 S1 补丁在案）——零改动 |
+| vector_search（L308 重建+L264 检索） | ✅ 已滤——零改动 |
+| list_tree / evaluate_smart_folder | ✅ 已滤——零改动 |
+| **daily 投影 rebuild** | ✗ 未滤→**修复**: 三段语义（活源 map→重灌→实证软删日期清幽灵索引）;清扫限实证软删面,防 seal 误判 |
+| **blocks 派生 rebuild** | ✗ 未滤→**修复**: trash: 在册者不重派生 |
+| 物理层扫描（verify_dual_write/resolve_origin_parent/collect_subtree/sort/move） | 语义正确不滤（物理完整性/恢复数据源） |
+
+验证: aurora-core lib 549 全绿（新增双测四断言: 软删专属日清扫/活跃日重灌/同日混合活源为准/陈旧指向覆盖）;bootstrap 三面 15+6+5 全绿;fmt+clippy 零红。
+
+**既存盲区登记（不扩卡）**: DailyNoteProjection seal 形态 rebuild 恒 no-op
+（note: 密文 decode None 失败）——与旧行为一致,生产未注册该投影;
+dk19 测试环境实证（seal 下索引不动,locate 双检兜底读路径安全）。
