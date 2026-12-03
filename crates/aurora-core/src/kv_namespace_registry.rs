@@ -72,6 +72,7 @@ pub static REGISTRY: &[Namespace] = &[
     Namespace { prefix: "fsrs", class: KvClass::B, purpose: "FSRS 复习队列", user_content: false, sync: false, sealed: false, debt: None },
     Namespace { prefix: "seed", class: KvClass::B, purpose: "启动种子（bootstrap 框架层）", user_content: false, sync: false, sealed: false, debt: None },
     Namespace { prefix: "share", class: KvClass::B, purpose: "分享追踪（share:trace:）", user_content: false, sync: false, sealed: false, debt: None },
+    Namespace { prefix: "pubstate", class: KvClass::B, purpose: "发布态持久化（pubstate:{user}:{note}——F-01 尾段: 仅 note_id+bool 态无正文,发布先本地跨端同步另裁决）", user_content: false, sync: false, sealed: false, debt: None },
     Namespace { prefix: "plugin", class: KvClass::B, purpose: "插件 KV（强制 {id}: 前缀隔离,DK-16 L1）", user_content: false, sync: false, sealed: false, debt: None },
     Namespace { prefix: "daily", class: KvClass::B, purpose: "每日笔记索引投影（projection.rs 事件驱动,可重建）", user_content: false, sync: false, sealed: false, debt: None },
     Namespace { prefix: "theme", class: KvClass::B, purpose: "用户自定义主题（theme:user:None=默认,A-11）", user_content: true, sync: false, sealed: false, debt: Some("O-02 登记: 自定义主题 JSON 明文——seal 改造另卡") },

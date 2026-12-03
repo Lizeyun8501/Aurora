@@ -123,6 +123,12 @@ fn default_encryption() -> String {
     ENC_NONE.to_string()
 }
 
+/// serde 默认值函数 — F-01 尾段: 存量 KV JSON（无 workspace 字段）读回
+/// "private"（fail-closed——存量全 private=发布面全拒，防护 3 保持）。
+fn default_workspace() -> String {
+    "private".to_string()
+}
+
 /// 内容级加解密函数类型（(note_id, 内容) → 结果）。
 pub type ContentCipherFn = Box<dyn Fn(&str, &str) -> Result<String, Error> + Send + Sync>;
 
@@ -168,6 +174,13 @@ pub struct NoteRecord {
     /// serde default 兼容存量数据，存量笔记首次标签变更前投影态为空集——诚实化注记）。
     #[serde(default)]
     pub tags: Vec<String>,
+    /// F-01 尾段：发布分区（workspace fact source——"private"|"public"…）。
+    /// default "private" 存量兼容（fail-closed: 存量数据全 private=全拒发布，
+    /// 防护 3 语义保持——与 encryption 字段存量兼容手法同构）。
+    /// A 类红线: 变更一律经 write_path record 更新（本卡只加字段+读面，
+    /// 无 workspace 写命令——值恒 default 至协作 v2 后续卡）。
+    #[serde(default = "default_workspace")]
+    pub workspace: String,
 }
 
 /// DK-02 S3：智能文件夹过滤规则（各条件 AND；缺省条件忽略）。
@@ -246,6 +259,7 @@ impl NoteRecord {
             rule: None,
             daily_date: None,
             tags: Vec::new(),
+            workspace: default_workspace(),
         }
     }
 }

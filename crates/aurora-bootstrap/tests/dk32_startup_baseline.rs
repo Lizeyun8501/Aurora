@@ -55,6 +55,7 @@ async fn seed_10k(kv: &Arc<dyn KVStore>) {
             rule: None,
             daily_date: None,
             tags,
+            workspace: "private".into(),
         };
         kv.set(&format!("note:n{i:05}"), &serde_json::to_vec(&rec).unwrap())
             .await

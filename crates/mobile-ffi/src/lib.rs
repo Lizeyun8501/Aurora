@@ -260,6 +260,8 @@ impl UniffiAppCore {
                     strategy
                 });
                 let _ = strategy;
+                // F-01 尾段: runtime 移入前提取 KV 装配 Handle（一次性快照）
+                let share_rt = runtime.handle().clone();
                 Ok(Arc::new(Self {
                     core: Some(booted.core.clone()),
                     runtime,
@@ -281,8 +283,14 @@ impl UniffiAppCore {
                     // F-11: 市场实例（Ed25519 provider 由 security 侧注入——
                     // 构造期即建,空 listings;宿主 publish 后列表面生效）
                     marketplace: Self::build_marketplace(),
-                    // F-01: 防护域（内存装配——KV workspace 持久化随协作 v2 后续段）
-                    share: Self::build_share(),
+                    // F-01 尾段: 持久化装配（KV workspace 源+KV 发布态——
+                    // DenyAll 缺省语义退役,真实段放行/private 拒按 KV 面;
+                    // fail-closed: 未知笔记/加密笔记/读取失败一律 private 拒）
+                    share: Self::build_share_persistent(
+                        booted.core.kv_store.clone(),
+                        share_rt,
+                        &booted.core.user_id,
+                    ),
                     #[cfg(feature = "p2p-sync")]
                     sync_engine: Mutex::new(None),
                 }))
@@ -374,6 +382,25 @@ impl UniffiAppCore {
             Box::new(MemState(std::sync::Mutex::new(
                 std::collections::HashMap::new(),
             ))),
+        ))
+    }
+
+    /// F-01 尾段: 持久化装配（KV workspace 事实源+KV 发布态——移动主路径）。
+    /// workspace 源读 note: 元数据（加密笔记反序列化必败→None→private 拒
+    /// ——fail-closed 双保险;MemState→KvPublishStateStore 跨重启顶栏保持）。
+    /// 降级模式（fallback）保持 build_share()（DenyAll——无 core 无 KV,
+    /// fail-closed 起步语义不破）。
+    fn build_share_persistent(
+        kv: std::sync::Arc<dyn aurora_core::traits::kv_store::KVStore>,
+        rt: tokio::runtime::Handle,
+        user_id: &str,
+    ) -> std::sync::Arc<aurora_core::l3_domain::share_commands::ShareCommands> {
+        use aurora_core::l3_domain::share_commands::{
+            KvPublishStateStore, KvWorkspaceSource, ShareCommands,
+        };
+        std::sync::Arc::new(ShareCommands::new(
+            Box::new(KvWorkspaceSource::new(kv.clone(), Some(rt.clone()))),
+            Box::new(KvPublishStateStore::new(kv, Some(rt), user_id)),
         ))
     }
 
