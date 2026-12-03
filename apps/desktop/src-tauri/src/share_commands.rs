@@ -482,3 +482,71 @@ mod share_tests {
         assert!(pack2.trace.is_some());
     }
 }
+
+// ════════════════════════════════════════════════════════════════════════
+// F-01 尾段: 公开发布防护桌面命令面（协作 v2 接口段三——移动 FFI 四命令
+// 同构;走同一 ShareCommands 实例+同一 KV 装配=单点 guard 不允许桌面绕过
+// 移动侧四重防护语义）。
+// ════════════════════════════════════════════════════════════════════════
+
+use aurora_core::l3_domain::share_commands::{
+    KvPublishStateStore, KvWorkspaceSource, PublishIntentToken, ShareCommands,
+};
+
+/// 桌面防护域单例（OnceLock 惰性装配——KV 双源与移动同构;
+/// rt=None 走域内临时 runtime 分支,tauri async 命令内调用经一次性
+/// 裸线程零嵌套）。
+fn share_guard() -> Result<std::sync::Arc<ShareCommands>, String> {
+    static SHARE: std::sync::OnceLock<std::sync::Arc<ShareCommands>> = std::sync::OnceLock::new();
+    if let Some(s) = SHARE.get() {
+        return Ok(s.clone());
+    }
+    let core = get_core()?;
+    let guard = std::sync::Arc::new(ShareCommands::new(
+        Box::new(KvWorkspaceSource::new(core.kv_store.clone(), None)),
+        Box::new(KvPublishStateStore::new(
+            core.kv_store.clone(),
+            None,
+            core.user_id.clone(),
+        )),
+    ));
+    let _ = SHARE.set(guard.clone());
+    Ok(SHARE.get().cloned().unwrap_or(guard))
+}
+
+/// F-01 桌面: 发布意图签发（防护 2 段一——token JSON 与移动 FFI 同形）。
+#[tauri::command]
+pub async fn cmd_publish_intent(note_id: String) -> Result<String, String> {
+    let g = share_guard()?;
+    match g.intent(&note_id) {
+        Ok(tok) => serde_json::to_string(&tok).map_err(|e| e.to_string()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+/// F-01 桌面: 发布提交（token 消费——单次+30s TTL;错误透传 fail-loud）。
+#[tauri::command]
+pub async fn cmd_publish_commit(token_json: String) -> Result<(), String> {
+    let g = share_guard()?;
+    let token: PublishIntentToken =
+        serde_json::from_str(&token_json).map_err(|e| format!("token 解析失败: {e}"))?;
+    g.publish(&token).map_err(|e| e.to_string())
+}
+
+/// F-01 桌面: 发布态查询（顶栏常驻红条数据源——跨重启 KV 持久）。
+#[tauri::command]
+pub async fn cmd_publish_state(note_id: String) -> Result<bool, String> {
+    let g = share_guard()?;
+    Ok(
+        g.publish_state(&note_id)
+            == aurora_core::l3_domain::share_commands::PublishState::Published,
+    )
+}
+
+/// F-01 桌面: 撤销发布（防护 4 状态翻转）。
+#[tauri::command]
+pub async fn cmd_publish_unpublish(note_id: String) -> Result<(), String> {
+    let g = share_guard()?;
+    g.unpublish(&note_id);
+    Ok(())
+}
