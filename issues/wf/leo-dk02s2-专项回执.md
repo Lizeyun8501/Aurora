@@ -1,0 +1,68 @@
+# dk02_s2 专项回执 · Leo（trash_flow 基线红根因收口）
+
+**日期**: 2026-12-03 · **锚点**: 04604c4 · **结论**: 双层根因收口,本地三面全绿
+
+## 背景与挂账
+
+`dk02_s2_trash_flow_roundtrip`（mobile-ffi 五段: 未软删 purge 拒/软删→list/restore 回归/
+幂等重删+purge 永久/purge_expired 30 天口径+days=0 边界）——**二十+卡一致 CI 基线红**
+（A-01~A-11 案录+F-03 帧+V20 帧完全同形）,历次回执均按「基线红口径」分离归因。
+本专项立项挖真根因（推进序 ①——CI 全绿是所有卡的护栏地基）。
+
+## 根因（双层——证据链在案）
+
+### 根因① FFI 入口漏改（V19 时代古董）
+
+`mobile-ffi delete_note_impl`（L1078）裸调 `kv.delete("note:{id}")` **硬删**——
+DK-02 S1 软删写路径落地时漏改的入口。**trash: 标记键从未写入** →
+
+- `list_trashed()`（core 扫 `trash:` 前缀）恒空 → 断言 ② 直接红（`left: 0, right: 1`）;
+- **真产品 bug**: 移动端删除笔记=无恢复永久丢失（桌面 cmd_delete_note 早已同源走写路径;
+  FFI 侧 restore/purge/purge_expired 四件全走写路径——唯独 delete 漏改）。
+
+### 根因② 投影数据源不识别软删（同类病灶,桌面同带）
+
+`aurora-bootstrap` 任务投影+标签投影**数据源闭包**扫全量 `note:` 键不滤 `trash:`——
+软删后物理键保留（restore 数据源语义）,NoteDeleted 级联清理的行被
+`catch_up` 尾部 verify（表行数<源行数→判损坏）**rebuild 复活**:
+
+- 幽灵任务行 → TodayView 统计入已删笔记（today_view_stats 断言红——修复过程首跑实证）;
+- 幽灵标签行 → 智能文件夹计入已删笔记;
+- **桌面端今天即带病**（桌面一直软删,verify-rebuild 路径长期存在）。
+
+### 修复（双层同 commit）
+
+1. `delete_note_impl` 走 `write_path::delete_note` 软删（与桌面/FFI restore/purge 同源）;
+   幂等=覆盖刷新 deleted_at_ms;不存在→NoteNotFound 显式 error（fail-loud,错误域已登记）;
+   NoteDeleted 事件由 write_path 发布（原手工 publish 双发消除）。
+2. 双闭包 tokio::join 双前缀扫描,soft-deleted 不播种（与 `list_notes_impl` 同口径）;
+   fallback 模式 DenyAll/MemState 语义不动。
+
+## 验证（本地三面+CI 终证）
+
+| 面 | 结果 |
+|---|---|
+| aurora-mobile-ffi 全量 | **33/33 绿**（含 dk02_s2 五段+today_view_stats 回归双绿——修复前该面 32/1 唯一红即本卡） |
+| aurora-bootstrap --lib | 6/6 绿 |
+| aurora-bootstrap --test dk02_s1_trash | 15/15 绿 |
+| aurora-core | 本卡零 diff——CI 终证 |
+| isomorphic_write_path/plugin_policy_e2e | 本地 30G 盘链不动（磁盘战役）——**CI 终证**（两测与 trash 面无共享状态,风险面低） |
+
+## 环境战役记录（30G 盘第三次）
+
+全 workspace debug 链+全量测试二进制周期性 100%（前科 2026-10-19）——
+`tools-freespace.sh` 救援后测试二进制连不进 30G 盘。策略: 大二进制面交 CI 终证,
+本地只证主链（lib+trash+mobile-ffi）。期间 504×2 断连——**当场 commit 锚定**生效
+（04604c4 在断连后完好）。
+
+## CI 意义与收尾
+
+- Test job 唯一基线红清偿——**CI 预期 14/14 全绿**（dk02_s2 挂账收口,二十+卡一致红债终偿）;
+- 后续卡回执「基线红」口径**作废**——若 Test 再红即真回归,不得再挂基线账;
+- 41 卡总表推进序 ① 收口 → ②F-01 尾段（已派 Bravo,任务书 `dispatch-F01尾段-KV持久化+协作v2-Bravo.md`）。
+
+## 同类遗留（非本卡范围,登记待裁决）
+
+- daily 投影 rebuild（event_bus/projection.rs L200）扫 `note:` 建日历索引,
+  未滤 trash:——软删 DailyNote 的 daily:{date} 索引复活风险（影响面: 日历入口指向回收站笔记）;
+- 搜索索引 rebuild 面同审计建议（l1_infrastructure/search.rs / vector_search.rs 扫 note: 面）。
