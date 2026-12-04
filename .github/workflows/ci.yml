@@ -425,7 +425,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dcheck-log
-          path: /tmp/dcheck.log
+          path: |
+            /tmp/dcheck.log
+            /tmp/dtest.log
           retention-days: 3
           if-no-files-found: ignore
       # 2026-09-25: ::error:: 命令 → annotation（check-run API 匿名可读），
@@ -434,6 +436,12 @@ jobs:
         if: failure()
         run: |
           echo "::error::dcheck-log-bytes>> $(wc -c < /tmp/dcheck.log 2>/dev/null || echo missing)"
+      # O-07: Test 步失败证据通道（dtest.log raw-tail 进 annotation——免认证）
+      - name: Report dtest crash tail
+        if: failure()
+        run: |
+          echo "::error::dtest-bytes>> $(wc -c < /tmp/dtest.log 2>/dev/null || echo missing)"
+          echo "::error::dtest-raw-tail>> $(tail -c 3000 /tmp/dtest.log 2>/dev/null | tr '\n' '§' | head -c 2800)"
           echo "::error::df>> $(df -h / | tail -1 | tr -s ' ')"
           echo "::error::free>> $(free -h | sed -n 2p | tr -s ' ')"
           echo "::error::oom>> $(sudo dmesg 2>/dev/null | rg -i 'oom|killed process' | tail -4 | tr '\n' '§' || echo none)"
