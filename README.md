@@ -125,6 +125,6 @@ cargo +1.91 build -p aurora-mobile-ffi --release --target aarch64-linux-android
 - 无遥测、无云端账号依赖
 
 
-## 插件数据语义（DK-14c.3）
+## 插件数据语义（DK-14c.3 → DK-16/17 已升级,与 security-model 统一）
 
-guest 经 `capability` 接口三自由函数访问 `docs` KV（read-doc/write-doc/query-docs，原生 option/result/list 返回，1 MiB guard，审计留痕）。**docs 是全 runtime 插件共享空间**（与 host-invoked 同一存储）——无 per-plugin 隔离，granted 含 Storage 即可互读互写（同机互信模型；per-plugin namespace 进 14c.4+ 候选）。返回 string 协议细节见 `docs/plugin-log-conventions.md`。
+guest 经 `capability` 接口访问 `docs` KV——**三自由函数全部强制 namespace 前缀 `{plugin_id}:`**（DK-16 L1 隔离:token→namespace→method 三环链,越界=CapabilityDenied trap）:read-doc/write-doc（宿主保留前缀硬清单写面拦截）/query-docs（键集过滤,只见本前缀）。1 MiB guard 与审计留痕（first-call/denied）同前。**host-invoked 面为宿主特权**（无前缀闸,1 MiB guard 对齐——边界语义见安全模型「host 预置键」）。跨插件只读授权走 **L2 share 明门**（DK-17 已落地:目标 accept_share opt-in+注册校验+自禁,revoke 可撤）。返回 string 协议细节见 `docs/plugin-log-conventions.md`;**权威语义基准统一指向 `docs/plugin-security-model.md`**（分层/不变量/边界语义/已堵面台账）。

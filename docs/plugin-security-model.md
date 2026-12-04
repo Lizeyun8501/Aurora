@@ -1,6 +1,7 @@
 # Aurora 插件安全模型总览（DK-14→17 语义基准）
 
 **出稿**: Alpha 2026-10-15 ｜ **性质**: 架构文档——跨卡安全语义首次全局成文；DK-17 实现以此为准 ｜ **状态**: L0/L1 已落地，L2 设计中
+**O-13 统一补记**（2026-12-04,Leo）: L2 share/revoke/read 豁免链**已在代码落地**（wasm_runtime.rs——share: accept_share opt-in+注册校验+自禁+namespace 前缀形校验;revoke;read 豁免=shares 命中+本插件 opt-in,写路径不豁免）。本文「L2 设计中」口径按此补记读;README 插件数据语义段已同步（O-13 文档统一卡）。
 
 ## 一、分层模型
 
@@ -55,7 +56,7 @@ guest (wasm32-wasip2 组件, wasmtime ComponentModel)
 | A-1 | pull_output 调用方鉴权 | 挂 DK-17（CallerCtx 接口位，桌面 IPC 接线时收口） |
 | A-5 | self-id 派生前缀 | 挂 DK-17（init 传 plugin_id，hello 写死退役） |
 | try_register | register 强签名 | 挂 DK-17（安装面接线统一收口；现全内控+堵口语义足够） |
-| L2 share | 跨插件授权 | DK-17 设计稿已派（只读+opt-in+revoke） |
+| L2 share | 跨插件授权 | **已落地**（O-13 补记:share/revoke/read 豁免链代码实证,见文首补记;原「设计稿已派」口径过时） |
 
 ## 六、演进纪律
 
