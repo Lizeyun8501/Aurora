@@ -60,3 +60,18 @@ clippy 本机段①③面绿+CI 全量 · fmt 0 · **CI 14/14（295c46e）**
 - 两真产品 bug 修复——快修卡另立（migration record_version+desktop HTML export）
 - backlink trash 图语义——裁决卡
 - E2E UI 链/竞品实测——不在本卡
+
+---
+
+## Leo 整合验收+三挂账快修线收口（12-04 晚）
+
+**验收结论**: CI 16bdd70 帧 14/14 实证（check-runs）;四段锚+DoD 全过;
+「装点测真相+CI Test 步激活」为**超额产出**（src-tauri 测试历史从未执行——
+激活即暴露五红,全部登记处置,无静默）。
+
+**三挂账全收口**（Leo 快修线 6330767+f10c5c5）:
+1. migration record_version: apply_v3-v6 尾补记——16/16 绿（四 ignore 解挂+characterization 回正）;
+2. backlink trash 语义裁决: **维持悬挂虚节点**（与悬挂/锁定同族+trash 可恢复+源文引用真实;修测对齐,实现零改动——用户若偏好彻底隐藏为单函数改留回滚线）;
+3. HTML 导出三根因: **inline_emph_links break 丢段**（主根因——无标记剩余段全灭）+heading 级数 off-by-one+href 双重转义——四 ignore 测解挂,纯函数抽取 rustc 直编 **12 断言全过**（本机语义验证,绕 GTK 链——方法沉淀: 纯函数门可脱离 crate 依赖独立证）。
+
+**f10c5c5 帧备注**: Test(stable) success;desktop-check exit 101=**runner OOM 于三方依赖编译段**（oom 注记+内存快照 1.4Gi+tauri/x11rb 编译尾迹;ignore 只跳执行不跳编译——测试二进制与白天四绿帧同构,无编译增量可归因）。语义验证三通道在案,CI 通道以下一帧 desktop-check 绿为终证;若复现 OOM 则升级为基建回归排查项。
