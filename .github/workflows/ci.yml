@@ -394,11 +394,16 @@ jobs:
       # 2026-09-25: loro 系 C++ 编译内存峰值 → 加 swap 兜底 + 削并行度。
       # 2026-11-15（B-05 帧观察）: B-06 帧起连红 OOM（ce52696 绿→ec5c26f 红
       # 三帧分离——workspace 增长越过 4G swap 余量线）→ 8G。
+      # 2026-12-04（O-07 后夜）: dtest 步（测试二进制全 codegen+link——
+      # check 与 test 面 fingerprint 不同,dtest 仍全量重编 tauri/wasmtime 系）
+      # 连续两帧同点位 OOM（f10c5c5 08:10Z + bc52d57 08:23Z;exit 101+
+      # oom 注记+jobs=2 双 rustc codegen 峰值;同构帧 16bdd70 白天过=内存
+      # 边缘态）→ 12G（runner 盘 98G 空闲,swap 无盘压力）。
       - name: Add swap
         run: |
           sudo swapoff -a || true
           sudo rm -f /mnt/swapfile
-          sudo fallocate -l 8G /mnt/swapfile
+          sudo fallocate -l 12G /mnt/swapfile
           sudo chmod 600 /mnt/swapfile
           sudo mkswap /mnt/swapfile
           sudo swapon /mnt/swapfile
