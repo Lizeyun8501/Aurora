@@ -497,3 +497,48 @@ pub async fn cmd_plugin_hot_update_rollback(
     state.runtime.take_cached_component(&plugin_id);
     Ok(result)
 }
+
+#[cfg(test)]
+mod o07_tests {
+    use super::*;
+    use aurora_core::l1_infrastructure::storage_engine::MemoryKVStore;
+    use aurora_core::traits::plugin_policy::set_plugin_sandbox_policy;
+    use std::sync::Arc;
+
+    /// O-07 段②: 策略列表三面——已配置（configured=true+限额值透出）/
+    /// 未配置（configured=false+缺省安全值）/空名单（空列表）。
+    #[tokio::test]
+    async fn build_policy_list_configured_default_empty() {
+        let kv = Arc::new(MemoryKVStore::default());
+        // 预置: p1 配置自定义限额
+        set_plugin_sandbox_policy(
+            kv.as_ref(),
+            "p1",
+            SandboxLimits {
+                epoch_deadline_ticks: 400,
+                max_memory_bytes: 128 * 1024 * 1024,
+            },
+        )
+        .await
+        .unwrap();
+
+        let list = build_policy_list(kv.as_ref(), &["p1".into(), "p2".into()])
+            .await
+            .unwrap();
+        assert_eq!(list.len(), 2);
+        // p1: 已配置——自定义值透出
+        assert_eq!(list[0].publisher, "p1");
+        assert!(list[0].configured);
+        assert_eq!(list[0].epoch_deadline_ticks, 400);
+        assert_eq!(list[0].max_memory_bytes, 128 * 1024 * 1024);
+        // p2: 未配置——缺省安全值+configured=false
+        assert_eq!(list[1].publisher, "p2");
+        assert!(!list[1].configured);
+        let def = default_limits();
+        assert_eq!(list[1].epoch_deadline_ticks, def.epoch_deadline_ticks);
+        assert_eq!(list[1].max_memory_bytes, def.max_memory_bytes);
+        // 空名单
+        let empty = build_policy_list(kv.as_ref(), &[]).await.unwrap();
+        assert!(empty.is_empty());
+    }
+}

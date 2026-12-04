@@ -267,3 +267,15 @@ pub async fn cmd_agent_audit_note(detail: String) -> Result<(), String> {
     agent_audit().record(e);
     Ok(())
 }
+
+#[cfg(test)]
+mod o07_tests {
+    use super::*;
+
+    /// O-07 段②: workspace 缺省回退（None→AI_DEFAULT_WORKSPACE_ID;Some 原样透传）。
+    #[test]
+    fn ws_or_default_fallback_and_passthrough() {
+        assert_eq!(ws_or_default(None), AI_DEFAULT_WORKSPACE_ID);
+        assert_eq!(ws_or_default(Some("ws-custom".into())), "ws-custom");
+    }
+}

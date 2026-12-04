@@ -194,3 +194,15 @@ pub async fn cmd_open_attachment(
 fn map_read_err(e: aurora_core::Error) -> String {
     e.to_string()
 }
+
+#[cfg(test)]
+mod o07_tests {
+    use super::*;
+
+    /// O-07 段②: 读取错误映射透传（Error 显示面——thiserror 消息不吞）。
+    #[test]
+    fn map_read_err_string_preserved() {
+        let e = aurora_core::Error::Database("kv locked".into());
+        assert_eq!(map_read_err(e), "Database error: kv locked");
+    }
+}

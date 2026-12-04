@@ -167,3 +167,24 @@ fn collection_json(col: &Collection) -> Value {
         "created_at": col.created_at,
     })
 }
+
+#[cfg(test)]
+mod o07_tests {
+    use super::*;
+
+    /// O-07 段②: collection JSON 序列化四字段映射（id/title/prop_defs/created_at）。
+    #[test]
+    fn collection_json_field_mapping() {
+        let col = Collection {
+            id: "col-1".into(),
+            title: "我的集合".into(),
+            prop_defs: Vec::new(),
+            created_at: 1700000000123,
+        };
+        let v = collection_json(&col);
+        assert_eq!(v["id"], "col-1");
+        assert_eq!(v["title"], "我的集合");
+        assert!(v["prop_defs"].is_array(), "prop_defs 展开为数组");
+        assert_eq!(v["created_at"], 1700000000123i64);
+    }
+}

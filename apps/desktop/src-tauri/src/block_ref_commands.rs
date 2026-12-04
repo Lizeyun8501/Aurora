@@ -112,3 +112,20 @@ fn valid_note_id(id: &str) -> bool {
 fn _b64_keep() -> base64::engine::GeneralPurpose {
     base64::engine::general_purpose::STANDARD
 }
+
+#[cfg(test)]
+mod o07_tests {
+    use super::*;
+
+    /// O-07 段②: note id 合法性五面（空/超长/合法字母数字连字符/非法字符/边界长度）。
+    #[test]
+    fn valid_note_id_boundaries() {
+        assert!(!valid_note_id(""), "空 id 拒");
+        assert!(valid_note_id("n-01_ab"));
+        assert!(valid_note_id(&"a".repeat(64)), "恰 64 字符合法（边界）");
+        assert!(!valid_note_id(&"a".repeat(65)), "超 64 拒");
+        assert!(!valid_note_id("n/01"), "非法字符（路径分隔）拒");
+        assert!(!valid_note_id("n 01"), "空格拒");
+        assert!(!valid_note_id("n.01"), "点拒（防路径段）");
+    }
+}

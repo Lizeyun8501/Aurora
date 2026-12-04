@@ -317,3 +317,18 @@ pub async fn cmd_import_xlsx(file: String) -> Result<aurora_import::ImportReport
     report.warnings = result.skipped;
     Ok(report)
 }
+
+#[cfg(test)]
+mod o07_tests {
+    use super::*;
+
+    /// O-07 段②: import manifest 目录解析双面（None 透传/Some→PathBuf）。
+    #[test]
+    fn manifest_none_and_some() {
+        assert_eq!(manifest(None), None);
+        assert_eq!(
+            manifest(Some("/tmp/import-x".into())),
+            Some(std::path::PathBuf::from("/tmp/import-x"))
+        );
+    }
+}

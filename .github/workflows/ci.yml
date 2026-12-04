@@ -409,6 +409,17 @@ jobs:
           CARGO_BUILD_JOBS=2 cargo check -p aurora-desktop 2>&1 | tee /tmp/dcheck.log; rc=${PIPESTATUS[0]}
           echo "CHECK_RC=$rc"; df -h / || true
           exit $rc
+      # O-07 段②（2026-12-04）: desktop 内联测首次获得执行通道——
+      # desktop-check 历来只 check 不 test（Test job exclude GTK 面）,
+      # src-tauri 全部 #[cfg(test)] mod 为零执行面「装点测」;本步激活
+      # 全量内联测（todo/tag/template/… 既有+O-07 六件新测）。链接+运行
+      # 仅本 job 具真 GTK/WebKit 库。装点测历史从未运行——首跑红面即
+      # 真实债面（逐测处置属 O-07 卡内测试面）。
+      - name: Test desktop crate
+        run: |
+          CARGO_BUILD_JOBS=2 cargo test -p aurora-desktop --lib 2>&1 | tee /tmp/dtest.log; rc=${PIPESTATUS[0]}
+          echo "TEST_RC=$rc"; df -h / || true
+          exit $rc
       - name: Upload dcheck log
         if: always()
         uses: actions/upload-artifact@v4
