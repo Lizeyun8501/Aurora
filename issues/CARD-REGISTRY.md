@@ -53,9 +53,10 @@
 
 ## V26 批次三 O 系余卡（待派发）
 
-| 卡号 | 名称 | 人日 |
-|---|---|---|
-| O-13 | 插件隔离文档统一（README/security-model/台账三处口径） | 1 |
+| 卡号 | 名称 | 人日 | 状态 |
+|---|---|---|---|
+| O-13 | 插件隔离文档统一（README/security-model/台账三处口径） | 1 | ✅ CLOSED 4f6b14f（Leo 直执行——README 对齐 L1/L2 现实+security-model O-13 补记+台账行;零断链 9/9） |
+| O-07 | 测试覆盖补强（migration/mobile-ffi/desktop 边界） | 10 | 🔄 已派 Bravo（任务书 4b6c68c,四段切法+coverage 基线落档） |
 
 ## V26 批次二（10 卡待开——CI 连续绿确认后）
 
