@@ -94,3 +94,13 @@ hardcoded-color gate/TS typecheck & vitest/Event dict parity/Docs 零断链/
 **既存盲区登记（不扩卡）**: DailyNoteProjection seal 形态 rebuild 恒 no-op
 （note: 密文 decode None 失败）——与旧行为一致,生产未注册该投影;
 dk19 测试环境实证（seal 下索引不动,locate 双检兜底读路径安全）。
+
+## 同类遗留卡 CI 终证补记（12-04 早收口）
+
+- **2034f32 帧**: 13/14 绿后 `desktop-check` 僵尸 job——起跑 15:05Z 十小时
+  in_progress 无输出（GitHub 基建异常,非代码问题;同帧 Test/Clippy/MSRV
+  全绿,同基底上帧 52be0a6 desktop-check 七分钟绿）。
+- **同帧集成终证**: Bravo F-01 尾段 5368386 帧 **14/14 全绿**（check-runs
+  实证）——含本卡全部修复+双测（Bravo 帮收口 rebase 语义撞车: NoteRecord
+  增 workspace 字段致本卡测试夹具 E0063,git 零文本冲突但语义破——
+  auto-merge 成功≠语义无损 三例实证,已入案）。僵尸 job 被覆盖,本卡关账。
