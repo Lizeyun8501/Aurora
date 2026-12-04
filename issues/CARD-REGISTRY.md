@@ -25,7 +25,7 @@
 | O-04 | README 数字口径 | ✅ CLOSED | 975e04b |
 | O-05 | 技术债台账收编 | ✅ CLOSED | c8778b2 |
 | O-06 | crdt.get_history 去占位 | ✅ CLOSED | 44c98a0 |
-| O-07 | 测试覆盖补强（migration/mobile-ffi/desktop 边界） | 批次三/P1/10 人日 | 待派发 |
+| O-07 | 测试覆盖补强（migration/mobile-ffi/desktop 边界） | ✅ CLOSED | d572f01/0b2834a/7786797/295c46e（四段+CI Test 步激活+三快修卡登记;CI 14/14） |
 | O-08 | 卡号注册表（本表） | ✅ CLOSED | 9572ea0 |
 | O-09 | TS 硬闸 | ✅ CLOSED | df26127/49eff1f |
 | O-10 | 依赖与平台版本（Capacitor v8/tauri-opener/netwatch） | 批次三/P2/4 人日 | 待派发 |

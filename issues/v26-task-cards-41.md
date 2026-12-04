@@ -58,7 +58,7 @@ shared/ui-components（84 文件，被 27 个文件真实 import）。
 | F-09 | N 跳图遍历 | 三 | P2 | 6 | F-08 | GraphPanel/bidi_link |
 | F-12 | i18n/RTL 契约 | 三 | P2 | 6 | O-01 | shared/types |
 | F-13 | 性能基准对测 RV-01 | 三 | P2 | 4 | O-01 | bench.yml |
-| O-07 | 测试覆盖补强 | 三 | P1 | 10 | O-01 | migration/mobile-ffi/desktop |
+| O-07 | 测试覆盖补强 | 三 | P1 | 10 | O-01 | migration/mobile-ffi/desktop | ✅ 四段+CI desktop Test 步激活（装点测真相+5 红处置+3 快修卡）;CI 14/14 |
 | O-10 | 依赖与平台版本 | 三 | P2 | 4 | O-01 | package.json/Tauri |
 | O-11 | 备份 RPO/RTO 实证 | 三 | P2 | 3 | O-01 | backup-drill.yml |
 | O-13 | 插件隔离文档统一 | 三 | P2 | 1 | O-01 | README ⚠/security-model |
