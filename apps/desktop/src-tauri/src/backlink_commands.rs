@@ -318,8 +318,13 @@ mod links_graph_tests {
     }
 
     #[test]
-    #[ignore = "O-07 桌面测激活首跑红——语义分歧裁决面: trash 目标篇当前实现=悬挂虚节点显示（诚实语义——被引目标不可达）;本测期望=彻底隐藏。设计裁决待 Leo/用户拍板（快修卡登记）;拍板后按裁决修实现或修测"]
-    fn graph_trash_excluded() {
+    /// O-07 快修卡裁决落地（Leo 2026-12-04）: trash 目标=**悬挂虚节点显示**
+    /// （与悬挂/锁定目标虚节点同族——诚实语义: 源文仍含 [[乙]],引用真实存在
+    /// 只是目标暂在回收站;restore 后图自愈）。trash 源=节点不入+出边删
+    /// （回收站笔记内容不参与图聚合）。原挂起测两断言自相矛盾（「乙不入图」
+    /// vs「悬挂虚节点乙」）——按裁决修测,实现零改动。
+    #[test]
+    fn graph_trash_target_dangling_node_kept() {
         let notes = ids(&[("a", Some("甲")), ("b", Some("乙"))]);
         let mut trash = std::collections::HashSet::new();
         trash.insert("b".to_string());
@@ -328,10 +333,13 @@ mod links_graph_tests {
             ("b".to_string(), vec!["甲".to_string()]),
         ];
         let g = build_links_graph(&notes, &trash, &outs, 80);
-        assert!(g.nodes.iter().all(|n| n.title != "乙"), "trash 篇不入图");
-        assert_eq!(g.edges.len(), 0, "trash src 的边全删");
-        // 甲节点仍在（存活），指向乙的边成悬挂
-        assert_eq!(g.nodes.len(), 2, "甲+悬挂虚节点乙");
+        // trash 目标（乙）: 悬挂虚节点——id=None,title 显示
+        let virt = g.nodes.iter().find(|n| n.title == "乙").unwrap();
+        assert_eq!(virt.id, None, "trash 目标=悬挂虚节点（id=None）");
+        // trash 源（乙作为 src）: 节点不入图（alive 排除）,出边删
+        assert_eq!(g.nodes.len(), 2, "甲+悬挂虚节点乙（trash 源不入）");
+        assert_eq!(g.edges.len(), 1, "仅存活源甲→乙悬挂边;trash 源出边删");
+        assert_eq!(g.edges[0].src_id, "a");
     }
 
     #[test]

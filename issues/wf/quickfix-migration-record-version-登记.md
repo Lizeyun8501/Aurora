@@ -17,3 +17,9 @@ apply_v3/v4/v5/v6 各尾补 `Self::record_version(&tx, N)?`（或 conn——随�
 ## 关联
 - O-07 卡纪律: 「发现真产品 bug 停手登记（快修卡另立,本卡不夹带修复;域隔离）」——本登记即停手面;
 - 修复落地后: characterization 测断言改回 `== 6`+移除 4 测 `#[ignore]`。
+
+## 收口（Leo 2026-12-04 快修落地）
+
+- 修复: apply_v3/v4/v5/v6 各尾补 `Self::record_version(conn, N)?`（tx.commit 后——v1 先例 &tx 形态随事务边界就近）;
+- 测试面: 四 ignore 测解挂+characterization 断言回正（MAX==CURRENT_SCHEMA_VERSION;二次 migrate 幂等）——**aurora-migration 16/16 全绿**（0.25s）;
+- 效果: 直达后版本跟踪正确（MAX=6）;启动不再重走 v3-v6 DDL;日志不再谎报。

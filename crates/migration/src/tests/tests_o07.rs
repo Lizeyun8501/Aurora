@@ -70,7 +70,6 @@ fn o07_query_failure_propagates() {
 /// 回滚边界: record_version 失败（触发器拒 INSERT）→ Exec;**半应用态**（DDL
 /// 已落+版本未记）后 DDL 幂等自愈——去触发器再 migrate 应恢复直达 6。
 #[test]
-#[ignore = "O-07 登记真产品 bug: apply_v3/v4/v5/v6 尾漏 record_version——版本跟踪失效（MAX 停 2,每次启动重走 v3-v6 DDL no-op;快修卡另立——修复后移除本 ignore 启用本测）"]
 fn o07_record_failure_exec_and_self_heal() {
     let mgr = MigrationManager::new_in_memory().unwrap();
     // 注入: 触发器拦截一切 _migrations INSERT（模拟版本记录失败）
@@ -106,7 +105,6 @@ fn o07_record_failure_exec_and_self_heal() {
 
 /// v1→v6 直达全程: 六代产物链抽验（版本记录+各代标志性表/列存在）。
 #[test]
-#[ignore = "O-07 登记真产品 bug: apply_v3/v4/v5/v6 尾漏 record_version——版本跟踪失效（MAX 停 2,每次启动重走 v3-v6 DDL no-op;快修卡另立——修复后移除本 ignore 启用本测）"]
 fn o07_v1_to_v6_full_chain() {
     let mgr = MigrationManager::new_in_memory().unwrap();
     mgr.migrate().unwrap();
@@ -152,7 +150,6 @@ fn o07_v1_to_v6_full_chain() {
 /// 增量路径: 全量库删 3..6 版本记录 → migrate 只走 v4/v5/v6 重记
 /// （DDL 幂等 no-op+record 4/5/6）——半程起点回归。
 #[test]
-#[ignore = "O-07 登记真产品 bug: apply_v3/v4/v5/v6 尾漏 record_version——版本跟踪失效（MAX 停 2,每次启动重走 v3-v6 DDL no-op;快修卡另立——修复后移除本 ignore 启用本测）"]
 fn o07_incremental_from_v3() {
     let mgr = MigrationManager::new_in_memory().unwrap();
     mgr.migrate().unwrap();
@@ -180,7 +177,6 @@ fn o07_incremental_from_v3() {
 /// 落盘往返+幂等: 文件库 migrate→重开→再 migrate 无操作无错
 /// （跨进程重启语义——真实落盘面,内存测覆盖不到）。
 #[test]
-#[ignore = "O-07 登记真产品 bug: apply_v3/v4/v5/v6 尾漏 record_version——版本跟踪失效（MAX 停 2,每次启动重走 v3-v6 DDL no-op;快修卡另立——修复后移除本 ignore 启用本测）"]
 fn o07_file_persistence_and_idempotent_rerun() {
     let dir = temp_dir_std();
     let db = dir.join("roundtrip.db");
@@ -211,10 +207,10 @@ fn o07_file_persistence_and_idempotent_rerun() {
 }
 
 /// O-07 characterization: 版本跟踪缺口现状锁定（真产品 bug 登记——
-/// apply_v3/v4/v5/v6 尾漏 record_version: 直达后 MAX(version)=2 而非 6;
-/// 影响=每次启动重走 v3-v6 DDL（存在性判断+IF NOT EXISTS 护栏下 no-op 幸存）
-/// +「migration completed」日志版本谎报。**快修卡修复后本断言翻红——
-/// 改回 == 6 并启用上方四 ignore 测**。
+/// O-07 快修回归: apply_v3/v4/v5/v6 尾 record_version 已补——直达后
+/// MAX(version)=CURRENT_SCHEMA_VERSION;二次 migrate 幂等（无 DDL 重走）。
+/// （原缺陷形态见 quickfix-migration-record-version-登记.md——v3..v6 漏记,
+/// MAX 停 2,每次启动重走 DDL 幸存于存在性护栏+日志谎报）
 #[test]
 fn o07_char_migration_version_tracking_gap() {
     let mgr = MigrationManager::new_in_memory().unwrap();
@@ -223,7 +219,10 @@ fn o07_char_migration_version_tracking_gap() {
     let max: i64 = conn
         .query_row("SELECT MAX(version) FROM _migrations", [], |r| r.get(0))
         .unwrap();
-    assert_eq!(max, 2, "现状锁定: v3..v6 版本漏记（bug 登记——应为 6）");
+    assert_eq!(
+        max, CURRENT_SCHEMA_VERSION,
+        "O-07 快修后: v3..v6 版本全记——MAX 直达当前版本"
+    );
     // 幂等幸存实证: 二次 migrate 无错（DDL 存在性护栏有效——无数据破坏）
     let mgr2 = MigrationManager::new_in_memory().unwrap();
     mgr2.migrate().unwrap();
@@ -233,7 +232,7 @@ fn o07_char_migration_version_tracking_gap() {
         .query_row("SELECT MAX(version) FROM _migrations", [], |r| r.get(0))
         .unwrap();
     assert_eq!(
-        max2, 2,
-        "二次 migrate 幂等幸存（版本仍 2——重走 no-op 无害）"
+        max2, CURRENT_SCHEMA_VERSION,
+        "二次 migrate 幂等（版本已直达——无 DDL 重走）"
     );
 }

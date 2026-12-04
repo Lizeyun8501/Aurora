@@ -142,6 +142,8 @@ impl MigrationManager {
         tx.commit()
             .map_err(|e| MigrationError::Exec(e.to_string()))?;
         info!("migration v4 applied: blocks table");
+        // O-07 快修: 版本跟踪补记（同 v3——原尾漏）
+        Self::record_version(conn, 4)?;
         Ok(())
     }
 
@@ -243,6 +245,8 @@ impl MigrationManager {
         tx.commit()
             .map_err(|e| MigrationError::Exec(e.to_string()))?;
         info!(version = 5, "V5 applied: unified tree + org tables");
+        // O-07 快修: 版本跟踪补记（同 v3——原尾漏）
+        Self::record_version(conn, 5)?;
         Ok(())
     }
 
@@ -276,6 +280,8 @@ impl MigrationManager {
         tx.commit()
             .map_err(|e| MigrationError::Exec(e.to_string()))?;
         info!(version = 6, "V6 applied: pomodoro_sessions");
+        // O-07 快修: 版本跟踪补记（同 v3——原尾漏）
+        Self::record_version(conn, 6)?;
         Ok(())
     }
 
@@ -316,6 +322,9 @@ impl MigrationManager {
         tx.commit()
             .map_err(|e| MigrationError::Exec(e.to_string()))?;
         info!("migration v3 applied: audit hash chain columns");
+        // O-07 快修: 版本跟踪补记（原漏——MAX 停 2,每次启动重走 v3-v6 DDL
+        // 幸存于存在性护栏;修复后一次直达,日志不再谎报）
+        Self::record_version(conn, 3)?;
         Ok(())
     }
 

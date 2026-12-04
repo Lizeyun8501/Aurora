@@ -35,3 +35,15 @@ dst_title 反查失败建虚节点——build_links_graph L171「悬挂/锁定�
 - 五测 #[ignore] 挂起（理由入属性）——修复后移除启用;
 - CI Test 步保留（新测全绿+既有装点测大面绿——share/tag/template/todo/shortcut
   +O-07 六件全绿;红面仅上述 5）。
+
+## 二（backlink trash 语义）裁决落地（Leo 2026-12-04）
+
+**裁决: 维持实现语义——trash 目标=悬挂虚节点显示（id=None,title 可读）;trash 源=节点不入+出边删。**
+理由: ①与悬挂/锁定目标虚节点同族（build_links_graph 设计内语义,graph_hanging_virtual_node 在案）;
+②trash 30 天可恢复——源文仍含 [[乙]],引用真实存在只是目标暂在回收站;隐藏=图与笔记内容不符;
+③restore 后图自愈;④零行为改动（最小 diff 纪律——反向口径若用户偏好「彻底隐藏」为单函数改,留回滚线）。
+处置: 原挂起测两断言自相矛盾（「乙不入图」vs「悬挂虚节点乙」+edges==0 与实现不符）——
+修测对齐裁决（graph_trash_target_dangling_node_kept: nodes=2+virt.id=None+edges=1 源=a）,ignore 移除。
+本机 GTK 链不可编——**desktop Test 步 CI 终证**。
+
+## 一（HTML 导出断链）状态: 待修（下一快修——md_to_html 渲染管线,调查中）
