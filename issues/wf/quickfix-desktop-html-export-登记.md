@@ -47,3 +47,17 @@ dst_title 反查失败建虚节点——build_links_graph L171「悬挂/锁定�
 本机 GTK 链不可编——**desktop Test 步 CI 终证**。
 
 ## 一（HTML 导出断链）状态: 待修（下一快修——md_to_html 渲染管线,调查中）
+
+## 一（HTML 导出断链）修复落地（Leo 2026-12-04）
+
+**三根因实证**（纯函数抽取本机验证 12 断言全过——绕 GTK 链 rustc 直编）:
+- **根因A（主吞段）**: `inline_emph_links` 主 loop `break` 处直接丢弃无标记剩余段
+  （纯文本行恒空串/`<strong></strong>` 空标签/递归内容全灭/段首尾丢失）——
+  修: break 前补 `out.push_str(rest)`;
+- **根因B（标题 off-by-one）**: heading 级数在 strip 首 `#` 后计数——单 `#` 恒不入
+  1..=6 落段落（`<p># …</p>`）,`##` 渲染成 h1——修: 级数在原文 trimmed 上计;
+- **根因C（链接双重转义）**: url 已在上游 inline_md html_escape 过,链接分支内
+  再 escape 一道（`&amp;`→`&amp;amp;`）——修: 转义单点化。
+
+验证: 四 ignore 测解挂;抽取纯函数 rustc 直编跑 12 断言（四测全文断言含
+attachment 透传）**全过**;desktop-check CI Test 步终证。

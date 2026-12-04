@@ -196,9 +196,11 @@ fn inline_emph_links(s: &str) -> String {
             out.push_str(before);
             match parse_md_link(after) {
                 Some((text, url, consumed)) => {
+                    // O-07 快修: url 已在上游 inline_md html_escape 过——此处
+                    // 不再二次转义（原双重转义 &amp;→&amp;amp; 实锤）
                     out.push_str(&format!(
                         "<a href=\"{}\">{}</a>",
-                        html_escape(&url),
+                        url,
                         inline_emph_links(&text)
                     ));
                     rest = &after[consumed..];
@@ -233,9 +235,11 @@ fn inline_emph_links(s: &str) -> String {
             out.push_str(before);
             match parse_md_link(after) {
                 Some((text, url, consumed)) => {
+                    // O-07 快修: url 已在上游 inline_md html_escape 过——
+                    // 不再二次转义（同上）
                     out.push_str(&format!(
                         "<a href=\"{}\">{}</a>",
-                        html_escape(&url),
+                        url,
                         inline_emph_links(&text)
                     ));
                     rest = &after[consumed..];
@@ -247,6 +251,10 @@ fn inline_emph_links(s: &str) -> String {
             }
             continue;
         }
+        // O-07 快修: 无标记剩余段原样透出——原 break 直接丢段（纯文本/标记
+        // 处理后尾段/递归无标记内容全灭——HTML 导出渲染断链主根因:
+        // 纯文本行恒空串、<strong></strong> 空标签、use/code/here 丢首尾）
+        out.push_str(rest);
         break;
     }
     // 斜体（单星——粗体已消费 **）
@@ -310,11 +318,13 @@ fn md_to_html(md: &str) -> String {
             out.push('\n');
             continue;
         }
-        if let Some(h) = trimmed.strip_prefix('#') {
-            let level = h.chars().take_while(|c| *c == '#').count();
-            if (1..=6).contains(&level) && h[level..].starts_with(' ') {
+        if trimmed.starts_with('#') {
+            // O-07 快修: 级数在原文上计（原在 strip 首# 后计数——整体 off-by-one,
+            // 单 # 恒不入 1..=6 落段落分支渲染成 <p># …</p>）
+            let level = trimmed.chars().take_while(|c| *c == '#').count();
+            if (1..=6).contains(&level) && trimmed[level..].starts_with(' ') {
                 close_list(&mut out, &mut list);
-                let body = inline_md(h[level..].trim_start());
+                let body = inline_md(trimmed[level..].trim_start());
                 out.push_str(&format!("<h{level}>{body}</h{level}>\n"));
                 continue;
             }
@@ -469,7 +479,6 @@ mod export_html_tests {
     }
 
     #[test]
-    #[ignore = "O-07 桌面测激活首跑红——真产品 bug: HTML 导出渲染断链（bold/h1/code/wikilink 全丢为空标签;快修卡 quickfix-desktop-html-export-登记.md;修复后启用"]
     fn test_headings_and_paragraph() {
         assert_eq!(md_to_html("# Title\n"), "<h1>Title</h1>\n");
         assert_eq!(md_to_html("### deep\n"), "<h3>deep</h3>\n");
@@ -477,7 +486,6 @@ mod export_html_tests {
     }
 
     #[test]
-    #[ignore = "O-07 桌面测激活首跑红——真产品 bug: HTML 导出渲染断链（bold/h1/code/wikilink 全丢为空标签;快修卡 quickfix-desktop-html-export-登记.md;修复后启用"]
     fn test_code_fence_and_inline() {
         assert_eq!(
             md_to_html("```\na<b & c\n```\n"),
@@ -495,7 +503,6 @@ mod export_html_tests {
     }
 
     #[test]
-    #[ignore = "O-07 桌面测激活首跑红——真产品 bug: HTML 导出渲染断链（bold/h1/code/wikilink 全丢为空标签;快修卡 quickfix-desktop-html-export-登记.md;修复后启用"]
     fn test_bold_em_link_list_quote() {
         assert_eq!(
             md_to_html("**b** *i*\n"),
@@ -514,7 +521,6 @@ mod export_html_tests {
     }
 
     #[test]
-    #[ignore = "O-07 桌面测激活首跑红——真产品 bug: HTML 导出渲染断链（bold/h1/code/wikilink 全丢为空标签;快修卡 quickfix-desktop-html-export-登记.md;修复后启用"]
     fn test_wikilink_inside_paragraph() {
         assert_eq!(
             md_to_html("see [[Other]] now\n"),
