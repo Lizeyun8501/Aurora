@@ -4633,3 +4633,128 @@ mod tests {
         assert!(core.clone().list_trashed().is_empty());
     }
 }
+
+// ═══════════════ O-07 段③: 函数面审计补厚（错误透传/降级边界） ═══════════════
+
+/// O-07: wifi_only KV roundtrip（默认 false→set true 读回 true→
+/// set false 读回 false;门与 KV 双面）+降级模式错误透传
+/// （fallback 实例 set → InitFailed「fallback 模式无同步装配」;
+/// impl 读恒 false——无同步装配面静默限 false）。
+#[test]
+fn o07_wifi_only_kv_roundtrip_and_fallback() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = UniffiAppCore::new(dir.path().to_str().unwrap().to_string()).unwrap();
+    assert!(!core.is_fallback);
+    // 默认 false（KV 无值）
+    assert!(!core.wifi_only_impl());
+    // set true → 读回 true（KV 持久）
+    core.set_wifi_only_impl(true).unwrap();
+    assert!(core.wifi_only_impl());
+    // set false → 读回 false
+    core.set_wifi_only_impl(false).unwrap();
+    assert!(!core.wifi_only_impl());
+
+    // 降级模式: 错误透传面
+    let fb = UniffiAppCore::new("/dev/null/aurora-o07".into()).unwrap();
+    assert!(fb.is_fallback);
+    let r = fb.set_wifi_only_impl(true);
+    match r {
+        Err(MobileError::InitFailed { message }) => {
+            assert!(message.contains("fallback"), "降级语义透传: {message}");
+        }
+        other => panic!("降级 set_wifi_only 必须 InitFailed: {other:?}"),
+    }
+    assert!(!fb.wifi_only_impl(), "降级读恒 false");
+}
+
+/// O-07: 书签四命令错误形态+roundtrip（坏 JSON 显式错误/合法链
+/// add→list→remove→list 空/reorder 缺 id 追尾）+降级透传
+/// （add →「core 未初始化」;list → "[]"）。
+#[test]
+fn o07_bookmark_crud_and_error_shapes() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = UniffiAppCore::new(dir.path().to_str().unwrap().to_string()).unwrap();
+    // 坏 JSON → 显式错误串（fail-loud 非静默）
+    let bad = core.bookmark_add("not-json{{");
+    assert!(
+        bad.contains("书签 JSON 无效") || bad.contains("失败"),
+        "坏 JSON 错误透传: {bad}"
+    );
+    // 合法链
+    let bm = r#"{"id":"bm-1","kind":"note","target_id":"n-1","title":"t1","sort_order":0,"created_at":1700000000000}"#;
+    let ok = core.bookmark_add(bm);
+    assert_eq!(ok, "ok", "add: {ok}");
+    let list = core.bookmark_list();
+    assert!(list.contains("bm-1"), "list 含: {list}");
+    // remove 幂等
+    assert_eq!(core.bookmark_remove("bm-1"), "ok");
+    assert_eq!(core.bookmark_remove("bm-1"), "ok", "remove 幂等");
+    let after = core.bookmark_list();
+    assert!(!after.contains("bm-1"), "移除后不在: {after}");
+    // reorder 缺 id（不存在的 bm-x）→ 追尾不丢
+    core.bookmark_add(bm);
+    let r = core.bookmark_reorder(r#"["bm-ghost"]"#, None);
+    assert_eq!(r, "ok", "reorder 缺 id 附尾: {r}");
+    let l2 = core.bookmark_list();
+    assert!(l2.contains("bm-1"), "追尾不丢: {l2}");
+
+    // 降级透传
+    let fb = UniffiAppCore::new("/dev/null/aurora-o07b".into()).unwrap();
+    assert_eq!(fb.bookmark_add(bm), "core 未初始化");
+    assert_eq!(fb.bookmark_list(), "[]");
+}
+
+/// O-07: 事件三命令（upsert→id/list→delete 幂等/list 空;坏 JSON
+/// 静默空串——现状锁定+注记:显式错误面改进另卡）+降级透传
+/// （upsert 空/delete false）。
+#[test]
+fn o07_events_crud_and_fallback() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = UniffiAppCore::new(dir.path().to_str().unwrap().to_string()).unwrap();
+    let ev = r#"{"id":"","title":"会","start":"2026-12-05T09:00:00Z","end":"2026-12-05T10:00:00Z","all_day":false,"color":0,"created_at":"2026-12-04T10:00:00Z","updated_at":"2026-12-04T10:00:00Z"}"#;
+    let id = core.upsert_event_json(ev);
+    assert!(!id.is_empty(), "create（id 空）返回生成 id: {id}");
+    let l = core.list_events_json();
+    assert!(l.contains("会"), "list 含新事件: {l}");
+    // 坏 JSON → 空串（现状锁定——fail-loud 改进登记回执）
+    assert_eq!(core.upsert_event_json("{{bad"), "");
+    // delete 幂等（用生成的 id）
+    assert!(core.delete_event(&id));
+    assert!(core.delete_event(&id), "delete 幂等");
+    let after = core.list_events_json();
+    assert!(!after.contains("会"), "删后不在: {after}");
+    // 错误透传现状锁定: id 非空且不存在 → NoteNotFound 静默空串
+    // （upsert=update-or-create（仅 id 空）;显式错误面改进登记回执）
+    assert_eq!(
+        core.upsert_event_json(
+            r#"{"id":"ev-ghost","title":"幽灵","start":"2026-12-05T09:00:00Z","all_day":false,"color":0,"created_at":"2026-12-04T10:00:00Z","updated_at":"2026-12-04T10:00:00Z"}"#
+        ),
+        "",
+        "不存在 id 静默空串（现状锁定）"
+    );
+    // 降级
+    let fb = UniffiAppCore::new("/dev/null/aurora-o07e".into()).unwrap();
+    assert_eq!(fb.upsert_event_json(ev), "", "降级 upsert 空串");
+    assert!(!fb.delete_event(&id), "降级 delete false");
+}
+
+/// O-07: calendar_vm 快照形态（主实例 JSON 可解析+降级空串）+
+/// block_ref 无效笔记 not_found 形态（降级同 not_found——存在性
+/// 面 fallback 无 KV 恒 miss）。
+#[test]
+fn o07_calendar_vm_and_block_ref_shapes() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = UniffiAppCore::new(dir.path().to_str().unwrap().to_string()).unwrap();
+    let vm = core.calendar_vm_json();
+    let v: serde_json::Value = serde_json::from_str(&vm).expect("vm JSON 可解析: {vm}");
+    assert!(v.is_object(), "vm 对象形态");
+    // block_ref 无效笔记 → not_found（fail-closed 显式态）
+    let br = core.block_ref_json("n-absent-o07", None);
+    assert!(br.contains("not_found"), "无效笔记 not_found: {br}");
+
+    // 降级
+    let fb = UniffiAppCore::new("/dev/null/aurora-o07c".into()).unwrap();
+    assert_eq!(fb.calendar_vm_json(), "", "降级 vm 空串");
+    let br2 = fb.block_ref_json("n-any", None);
+    assert!(br2.contains("not_found"), "降级 block_ref not_found: {br2}");
+}
