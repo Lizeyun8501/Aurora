@@ -44,7 +44,7 @@ jobs:
           {
             echo '## Rust 覆盖率基线（B-05——周追踪）'
             echo '```'
-            grep -E 'TOTAL|aurora-core|aurora-sync' /tmp/cov-rust.log | tail -20 || true
+            grep -E 'TOTAL|aurora-core|aurora-sync|migration|mobile-ffi' /tmp/cov-rust.log | tail -25 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
