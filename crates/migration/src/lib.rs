@@ -718,6 +718,18 @@ mod tests {
     }
 
     #[cfg(test)]
+    impl MigrationManager {
+        /// O-07 测试专用: 内部连接访问（失败注入/半程态构造——cfg(test) 面,
+        /// 产品零暴露）。
+        pub(crate) fn conn_mut_for_tests(&self) -> std::sync::MutexGuard<'_, rusqlite::Connection> {
+            self.conn.lock().expect("test conn poisoned")
+        }
+    }
+
+    #[cfg(test)]
+    #[path = "tests_o07.rs"]
+    mod tests_o07;
+    #[cfg(test)]
     #[path = "tests_v2.rs"]
     mod tests_v2;
 
