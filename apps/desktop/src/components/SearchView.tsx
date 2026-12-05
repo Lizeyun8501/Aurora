@@ -178,7 +178,7 @@ export default function SearchView({ invoke, openNote, initialQuery }: SearchVie
             padding: `${tokens.spacing.sm} ${tokens.spacing.md}`,
             background: semantic ? tokens.color.accentPrimary : 'transparent',
             color: semantic ? tokens.color.fgOnPrimary : tokens.color.fgSecondary,
-            border: `1px solid ${semantic ? tokens.color.accentPrimary : 'rgba(255,255,255,0.12)'}`,
+            border: `1px solid ${semantic ? tokens.color.accentPrimary : 'rgba(255,255,255,0.12)'}`, /* u02-allow: 白色系装饰 alpha */
             borderRadius: tokens.radius.md,
             cursor: 'pointer',
             fontSize: tokens.typography.caption.size,
@@ -212,7 +212,7 @@ export default function SearchView({ invoke, openNote, initialQuery }: SearchVie
             padding: `${tokens.spacing.sm} ${tokens.spacing.md}`,
             background: 'rgba(245, 158, 11, 0.12)', /* u02-allow: 琥珀软底 alpha */
             color: tokens.color.semanticWarning,
-            border: '1px solid rgba(245, 158, 11, 0.35)',
+            border: '1px solid rgba(245, 158, 11, 0.35)', /* u02-allow: 琥珀软底 alpha */
             borderRadius: tokens.radius.md,
             fontSize: tokens.typography.caption.size,
           }}
@@ -229,7 +229,7 @@ export default function SearchView({ invoke, openNote, initialQuery }: SearchVie
             padding: `${tokens.spacing.sm} ${tokens.spacing.md}`,
             background: 'rgba(245, 158, 11, 0.08)', /* u02-allow: 琥珀软底 alpha */
             color: tokens.color.fgSecondary,
-            border: '1px solid rgba(245, 158, 11, 0.2)',
+            border: '1px solid rgba(245, 158, 11, 0.2)', /* u02-allow: 琥珀软底 alpha */
             borderRadius: tokens.radius.md,
             fontSize: tokens.typography.caption.size,
           }}
