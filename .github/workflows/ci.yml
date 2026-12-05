@@ -378,7 +378,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
       - uses: dtolnay/rust-toolchain@stable
+      # O-07 后夜三连 OOM 对策②: cache-on-failure——失败帧也存增量
+      # （重试帧从断点续温,不再全量冷编撞内存峰值）。
       - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
       # DK-16 补丁（D1 小卡后续）：dist 不入仓模式 → 干净 clone 无 frontend 产物，
       # tauri-build 的 generate_context 校验 frontendDist(../dist) 存在性 → check 前置 build。
       - uses: actions/setup-node@v4
@@ -422,7 +426,11 @@ jobs:
       # 真实债面（逐测处置属 O-07 卡内测试面）。
       - name: Test desktop crate
         run: |
-          CARGO_BUILD_JOBS=2 cargo test -p aurora-desktop --lib 2>&1 | tee /tmp/dtest.log; rc=${PIPESTATUS[0]}
+          # O-07 后夜三连 OOM 对策①: jobs=1——check 与 test 面 fingerprint
+          # 不同,dtest 仍全量重编 tauri/wasmtime 系;jobs=2 时双大件 rustc
+          # codegen 并行（tauri+x11rb+wasmtime 同窗）峰值越 15G 边缘。
+          # 串行削半峰值（单 rustc 大件 ~5-8G 落安全域）;墙钟代价 ~2x。
+          CARGO_BUILD_JOBS=1 cargo test -p aurora-desktop --lib 2>&1 | tee /tmp/dtest.log; rc=${PIPESTATUS[0]}
           echo "TEST_RC=$rc"; df -h / || true
           exit $rc
       - name: Upload dcheck log
