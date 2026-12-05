@@ -317,12 +317,13 @@ mod links_graph_tests {
         assert!(!g.truncated);
     }
 
-    #[test]
     /// O-07 快修卡裁决落地（Leo 2026-12-04）: trash 目标=**悬挂虚节点显示**
     /// （与悬挂/锁定目标虚节点同族——诚实语义: 源文仍含 [[乙]],引用真实存在
     /// 只是目标暂在回收站;restore 后图自愈）。trash 源=节点不入+出边删
     /// （回收站笔记内容不参与图聚合）。原挂起测两断言自相矛盾（「乙不入图」
     /// vs「悬挂虚节点乙」）——按裁决修测,实现零改动。
+    /// （补记: 首版误留双 #[test] ——duplicated attribute 被 CI 注记切片
+    /// 截尾藏错,五帧误判 OOM;见 ci.yml 注记通道修复。）
     #[test]
     fn graph_trash_target_dangling_node_kept() {
         let notes = ids(&[("a", Some("甲")), ("b", Some("乙"))]);

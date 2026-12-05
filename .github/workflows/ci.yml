@@ -462,7 +462,10 @@ jobs:
         if: failure()
         run: |
           echo "::error::dtest-bytes>> $(wc -c < /tmp/dtest.log 2>/dev/null || echo missing)"
-          echo "::error::dtest-raw-tail>> $(tail -c 3000 /tmp/dtest.log 2>/dev/null | tr '\n' '§' | head -c 2800)"
+          # 2026-12-05 修复: 原 tail -c 3000 | head -c 2800 切片把「最后 200
+          # 字节」截掉——错误行恰在末尾被藏（五帧误判 OOM 的真元凶;
+          # dmesg 空=无 OOM 实证本可纠偏）。改纯 tail 保真末尾。
+          echo "::error::dtest-raw-tail>> $(tail -c 2800 /tmp/dtest.log 2>/dev/null | tr '\n' '§' | head -c 2700)"
           echo "::error::dtest-retry-tail>> $(tail -c 1200 /tmp/dtest-retry.log 2>/dev/null | tr '\n' '§' | head -c 1100)"
           echo "::error::df>> $(df -h / | tail -1 | tr -s ' ')"
           echo "::error::free>> $(free -h | sed -n 2p | tr -s ' ')"
