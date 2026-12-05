@@ -90,7 +90,9 @@ interface AndroidBridge {
   /** C-13: 附件 base64 通道（失败/未装配返空串——JSON DTO 契约同桌面）。 */
   readAttachmentBase64?(attachmentId: string, rangeStart: number, rangeLen: number): string;
   // A-09: 高级搜索（5 运算符+徽章面——与桌面 cmd_search_advanced 同源）
-  advancedSearch?(query: string): string;
+  /** F-08 段③: mode 可选（null/undefined=纯 BM25;"hybrid" 移动无向量建置→
+   * Rust 侧降级 BM25+warnings 显式提示——向后兼容追加）。 */
+  advancedSearch?(query: string, mode?: string): string;
   // C-02: NL 日期多词预览（chip 群——与桌面 cmd_preview_due_multi 同源;失败 "[]"）
   previewDueMulti?(text: string): string;
   // A-05: 块引用解析（status 三态 JSON——与桌面 cmd_resolve_block_ref 同源;anchor 空串=无锚点）

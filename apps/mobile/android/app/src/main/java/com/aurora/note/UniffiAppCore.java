@@ -397,7 +397,14 @@ public class UniffiAppCore {
 
     /** A-09: 高级搜索 JSON（hits+warnings+elapsed;失败空串——fail-closed 惯例）。 */
     public String advancedSearch(String query) {
-        return nativeAdvancedSearch(handle, query);
+        /* F-08 段③: 旧签名保持（无模式=纯 BM25）——向后兼容 */
+        return nativeAdvancedSearch(handle, query, null);
+    }
+
+    /** F-08 段③: 高级搜索（mode=null 纯 BM25;mode="hybrid" 移动侧无向量建置→
+     * 降级 BM25+warnings 显式提示——同桌面降级语义,禁静默假语义）。 */
+    public String advancedSearch(String query, String mode) {
+        return nativeAdvancedSearch(handle, query, mode);
     }
 
     /** C-02: NL 日期多词预览 JSON（chip 群;桌面 cmd_preview_due_multi 同源;失败 "[]"）。 */
@@ -507,7 +514,7 @@ public class UniffiAppCore {
     private static native String nativeQueryEvents(long handle, long fromMs, long toMs);
     // A-08: task 域 + CalendarVm JNI 声明（Rust 侧 Java_com_aurora_note_UniffiAppCore_native*）
     private static native String nativeTaskSync(long handle, String tasksJson);
-    private static native String nativeAdvancedSearch(long handle, String query);
+    private static native String nativeAdvancedSearch(long handle, String query, String mode);
     private static native String nativePreviewDueMulti(long handle, String text);
     private static native String nativeBlockRef(long handle, String noteId, String anchor);
     private static native String nativeBreadcrumb(long handle, String noteId);

@@ -484,6 +484,15 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** F-08 段③: 混合检索入口（mode=null 纯 BM25;"hybrid" 移动降级 BM25+显式警告）。 */
+        public String advancedSearch(String query, String mode) {
+            try {
+                return core != null ? core.advancedSearch(query, mode) : "";
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
         /** A-08: 任务全量镜像同步（双写面——移动 localStorage 权威,core 镜像供
          *  桌面日历同源消费;失败返空串,调用方 console.warn 非静默）。 */
         @JavascriptInterface

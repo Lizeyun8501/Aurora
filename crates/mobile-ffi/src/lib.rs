@@ -1648,7 +1648,7 @@ impl UniffiAppCore {
 
     /// A-09: 高级搜索 JSON（BM25 执行器——移动无 hybrid 建置,解析+过滤+徽章面
     /// 与桌面同一 core run_advanced_search;match_source 恒 bm25,语义路=桌面专属）。
-    pub fn advanced_search_json(self: &Arc<Self>, query: &str) -> String {
+    pub fn advanced_search_json(self: &Arc<Self>, query: &str, mode: Option<&str>) -> String {
         let Some(core) = &self.core else {
             return String::new();
         };
@@ -1661,11 +1661,21 @@ impl UniffiAppCore {
         let executor = Bm25Executor {
             core: core.as_ref(),
         };
+        // F-08 段③: mode=hybrid——移动侧无向量建置（nomic 移动加载不在本卡
+        // 停手边界）→ 降级 BM25+显式警告（同桌面降级语义——禁静默假语义）
+        let hybrid_req = mode == Some("hybrid");
         match self
             .runtime
             .block_on(run_advanced_search(core.as_ref(), &executor, query, &opts))
         {
-            Ok(r) => serde_json::to_string(&r).unwrap_or_else(|_| String::new()),
+            Ok(mut r) => {
+                if hybrid_req {
+                    r.warnings.push(
+                        "语义检索不可用（移动向量建置未装配——F-08 段③停手边界）——已回退关键词检索（BM25）".into(),
+                    );
+                }
+                serde_json::to_string(&r).unwrap_or_else(|_| String::new())
+            }
             Err(e) => {
                 tracing::warn!(error = %e, "advanced_search failed");
                 String::new()
@@ -2853,10 +2863,13 @@ pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeAdvancedSearch(
     _class: JClass,
     handle: jlong,
     query: JString,
+    mode: JString,
 ) -> jstring {
     let core = unsafe { core_from_handle(handle) };
     let q = jstring_to_rust(&mut env, &query).unwrap_or_default();
-    let json = core.advanced_search_json(&q);
+    // F-08 段③: mode null → None（jstring_to_rust 对 null 天然 None——空模式=纯 BM25）
+    let m = jstring_to_rust(&mut env, &mode);
+    let json = core.advanced_search_json(&q, m.as_deref());
     dk49_json_to_jstring(&mut env, &serde_json::Value::String(json))
 }
 
@@ -4757,4 +4770,49 @@ fn o07_calendar_vm_and_block_ref_shapes() {
     assert_eq!(fb.calendar_vm_json(), "", "降级 vm 空串");
     let br2 = fb.block_ref_json("n-any", None);
     assert!(br2.contains("not_found"), "降级 block_ref not_found: {br2}");
+}
+
+/// F-08 段③: 移动 hybrid 降级语义——mode=hybrid 无向量建置→BM25 回退
+/// +warnings 显式降级提示（禁静默假语义）;mode=None 纯 BM25 无降级警告。
+#[test]
+fn f08_advanced_search_hybrid_mode_degrades_with_warning() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = UniffiAppCore::new(dir.path().to_str().unwrap().to_string()).unwrap();
+    // 建笔记（索引链——advanced 走 core.search）
+    let id = core.clone().create_note("混合检索降级".into()).unwrap();
+    core.clone()
+        .save_note_content(id.clone(), "F-08 段三降级语义".into())
+        .unwrap();
+
+    // mode=None: 纯 BM25——零降级警告
+    let j = core.advanced_search_json("混合检索", None);
+    let v: serde_json::Value = serde_json::from_str(&j).unwrap();
+    assert!(
+        v["warnings"].as_array().unwrap().is_empty(),
+        "纯 BM25 无警告: {j}"
+    );
+
+    // mode=hybrid: 降级 BM25+显式警告
+    let j2 = core.advanced_search_json("混合检索", Some("hybrid"));
+    let v2: serde_json::Value = serde_json::from_str(&j2).unwrap();
+    let warns = v2["warnings"].as_array().unwrap();
+    assert!(
+        warns
+            .iter()
+            .any(|w| w.as_str().unwrap_or("").contains("语义检索不可用")),
+        "hybrid 降级警告透出: {j2}"
+    );
+    // 降级=BM25 执行（命中仍在——match_source bm25;非静默空结果）
+    assert!(
+        !v2["hits"].as_array().unwrap().is_empty(),
+        "降级后 BM25 命中仍在: {j2}"
+    );
+
+    // 降级模式（fallback 实例）: 空串保持
+    let fb = UniffiAppCore::new("/dev/null/aurora-f08".into()).unwrap();
+    assert_eq!(
+        fb.advanced_search_json("x", Some("hybrid")),
+        "",
+        "降级实例空串"
+    );
 }
