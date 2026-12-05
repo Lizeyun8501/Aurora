@@ -10,6 +10,7 @@ export * from './blocks';
 export * from './knowledge';
 export * from './gtd';
 export * from './ai';
+export * from './search'; /* F-08: 混合检索域 */
 export * from './assets';
 export * from './settings';
 export * from './today';

@@ -99,14 +99,18 @@ export interface AIProvider {
   functionCall(prompt: string, tools: Tool[]): Promise<ToolCall>;
 }
 
-/** Hybrid search result item (full-text + vector). */
+/** Hybrid search result item (full-text + vector).
+ *
+ * F-08 段①: matched_by 值域修正——真实 `HybridSearcher`/`HitSource` serde 序列化
+ * 出 `bm25` | `vector` | `both`（旧值域 fulltext/hybrid 为设计期错位,无产品消费者
+ * 依赖旧值——mock 面同帧对齐）。 */
 export interface SearchResult {
   doc_id: string;
   title: string;
   score: number;
   snippet: string | null;
-  /** Source of the match. */
-  matched_by: 'fulltext' | 'vector' | 'hybrid';
+  /** Source of the match（RRF 融合后各路命中来源）。 */
+  matched_by: 'bm25' | 'vector' | 'both';
 }
 
 /** Reciprocal Rank Fusion (RRF) result. */

@@ -53,6 +53,8 @@ import QueuePanel from './QueuePanel';
 import ConflictReviewPanel from './ConflictReviewPanel';
 const MarketplaceView = React.lazy(() => import('./MarketplaceView'));
 const PluginsView = React.lazy(() => import('./PluginsView'));
+/* F-08 段②: 全局搜索视图（lazy——徽章+双模式+降级态;jump 预填） */
+const SearchView = React.lazy(() => import('./SearchView'));
 
 export interface InvokeFn {
   (cmd: string, args?: Record<string, unknown>): Promise<unknown>;
@@ -193,7 +195,8 @@ export type MainView =
   | 'plugins'
   | 'collections'
   | 'tasks'
-  | 'calendar'; // A-08: 桌面日历视图
+  | 'calendar' // A-08: 桌面日历视图
+  | 'search'; // F-08 段②: 全局搜索视图（palette jump 落地真页面）
 
 /** browser-mock 演示数据 — 形状与内核 NoteSummary/NoteContent 对齐 */
 const MOCK_NOTES: NoteSummary[] = [
@@ -449,6 +452,17 @@ export default function DesktopShell() {
   }, [view, selectedId]);
   const [stats, setStats] = useState<{ active: number; done: number; due_today: number } | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  /* F-08 段②: 全局搜索跳入（palette「进入全局搜索」→ 真页面;预填串随 jump 携带） */
+  const [searchJumpQuery, setSearchJumpQuery] = useState('');
+  useEffect(() => {
+    const onJump = (e: Event) => {
+      const q = ((e as CustomEvent).detail?.query as string) ?? '';
+      setSearchJumpQuery(q);
+      setView('search');
+    };
+    window.addEventListener('aurora:search-jump', onJump);
+    return () => window.removeEventListener('aurora:search-jump', onJump);
+  }, []);
   const [results, setResults] = useState<PaletteItem[]>([]);
   /** DK-09：迁移向导开关（内容区条件渲染，不动 MainView 类型面）。 */
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -945,6 +959,16 @@ export default function DesktopShell() {
         id: 'theme-settings',
         title: '主题设置（A-11 白名单定制）',
         run: () => setThemePanelOpen(true),
+      },
+      {
+        kind: 'command' as const,
+        id: 'global-search',
+        title: '全局搜索（混合检索——关键词+语义 RRF）',
+        run: () => {
+          /* F-08: 正向入口（jump 预填链外）——空串起手,SearchView 聚焦输入框 */
+          setSearchJumpQuery('');
+          setView('search');
+        },
       },
       {
         kind: 'command' as const,
@@ -1585,6 +1609,17 @@ export default function DesktopShell() {
               setSelectedId(nid);
               setView('notes');
             }}
+          /></Suspense>
+        ) : view === 'search' ? (
+          /* F-08 段②: 全局搜索——cmd_search_advanced 同源（A-09 链）;徽章三态+
+             双模式切换+降级态（hybrid 不可达→显式回退 BM25）;palette jump 预填。 */
+          <Suspense fallback={<div style={{ padding: 24, color: FALLBACK_GRAY }}>视图加载中…</div>}><SearchView
+            invoke={invoke}
+            openNote={(nid) => {
+              setSelectedId(nid);
+              setView('notes');
+            }}
+            initialQuery={searchJumpQuery}
           /></Suspense>
         ) : view === 'tags' ? (
           /* DK-2.5 标签面板 v1（聚合+AND/NOT 组合过滤——写通路复用 set_note_tags） */

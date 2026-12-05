@@ -55,7 +55,7 @@ export function useAI(): UseAIResult {
           title: `Result for "${query}"`,
           score: 1,
           snippet: null,
-          matched_by: 'hybrid',
+          matched_by: 'both', /* F-08 段①: 值域对齐 HitSource serde */
         },
       ];
       return mockResult(results, stop);
