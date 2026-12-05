@@ -430,7 +430,14 @@ jobs:
           # 不同,dtest 仍全量重编 tauri/wasmtime 系;jobs=2 时双大件 rustc
           # codegen 并行（tauri+x11rb+wasmtime 同窗）峰值越 15G 边缘。
           # 串行削半峰值（单 rustc 大件 ~5-8G 落安全域）;墙钟代价 ~2x。
+          # 对策③（Test job 同款兜底）: 失败重跑一次——job 内 target/ 保温,
+          # 重跑只重编崩点 crate（已编 dep 产物全在 target/）,单 crate
+          # 全内存余量可过;两轮都挂=真失败证据链更强（10-07 先例模式）。
           CARGO_BUILD_JOBS=1 cargo test -p aurora-desktop --lib 2>&1 | tee /tmp/dtest.log; rc=${PIPESTATUS[0]}
+          if [ $rc -ne 0 ]; then
+            echo "DTEST_RETRY: 首轮失败（疑编译内存边缘态）,重跑一次（target/ 保温续编）"
+            CARGO_BUILD_JOBS=1 cargo test -p aurora-desktop --lib 2>&1 | tee /tmp/dtest-retry.log; rc=${PIPESTATUS[0]}
+          fi
           echo "TEST_RC=$rc"; df -h / || true
           exit $rc
       - name: Upload dcheck log
@@ -441,6 +448,7 @@ jobs:
           path: |
             /tmp/dcheck.log
             /tmp/dtest.log
+            /tmp/dtest-retry.log
           retention-days: 3
           if-no-files-found: ignore
       # 2026-09-25: ::error:: 命令 → annotation（check-run API 匿名可读），
@@ -455,6 +463,7 @@ jobs:
         run: |
           echo "::error::dtest-bytes>> $(wc -c < /tmp/dtest.log 2>/dev/null || echo missing)"
           echo "::error::dtest-raw-tail>> $(tail -c 3000 /tmp/dtest.log 2>/dev/null | tr '\n' '§' | head -c 2800)"
+          echo "::error::dtest-retry-tail>> $(tail -c 1200 /tmp/dtest-retry.log 2>/dev/null | tr '\n' '§' | head -c 1100)"
           echo "::error::df>> $(df -h / | tail -1 | tr -s ' ')"
           echo "::error::free>> $(free -h | sed -n 2p | tr -s ' ')"
           echo "::error::oom>> $(sudo dmesg 2>/dev/null | rg -i 'oom|killed process' | tail -4 | tr '\n' '§' || echo none)"
