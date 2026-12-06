@@ -29,7 +29,7 @@
 | O-08 | 卡号注册表（本表） | ✅ CLOSED | 9572ea0 |
 | O-09 | TS 硬闸 | ✅ CLOSED | df26127/49eff1f |
 | O-10 | 依赖与平台版本（Capacitor v8/tauri-opener/netwatch） | 批次三/P2/4 人日 | 待派发 |
-| O-11 | 备份演练 RPO/RTO 实证 | 批次三/P2/3 人日 | 待派发 |
+| O-11 | 备份演练 RPO/RTO 实证 | 批次三/P2/3 人日 | ✅ CLOSED（Leo 直执行 2026-12-06——o11_drill_rto_rpo 实证: RTO 522ms/RPO 1h 机制窗;dk17_drill.sh+CI 周 artifact 载体;长会话无周期重触发器=观察项如实入 evidence） |
 | O-12 | M0/M1 验收清单 | ✅ CLOSED | daf7859（issues/acceptance/M0-M1-验收清单.md，M1 80%→✅ 六子项证据链） |
 
 ## 历史系（族级汇总——文件级证据在 wf/）

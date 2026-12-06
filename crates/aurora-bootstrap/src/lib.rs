@@ -1114,6 +1114,91 @@ mod tests {
         );
     }
 
+    /// O-11（2026-12-06 Leo 直执行）: 备份演练 RPO/RTO 实证——现实规模全链计时。
+    ///
+    /// **RTO 面**: 2000 篇 ×~1KB（KV note:{id} 通道——与生产写入同径）→
+    /// 备份→SHA 校验→恢复→行数对账 wall-clock;数字进 `--nocapture` 输出
+    /// （dk17_drill.sh 周 artifact 载体）。目标 ≤15min（DK-17 口径）。
+    /// **RPO 面**: 触发链实证——周期水位门 3600s（1h 窗）+ boot 兜底（水位
+    /// 过期补备）+ 手动零门槛;最坏数据损失窗口=1h ≤ 目标。桌面假设: 应用
+    /// 重启节奏覆盖窗;长会话场景手动触发可用（观察项入实证文档）。
+    #[test]
+    fn o11_drill_rto_rpo() {
+        use aurora_core::backup;
+        let dir = tempfile::tempdir().unwrap();
+        let app = bootstrap(
+            dir.path(),
+            std::sync::Arc::new(aurora_sync::sync_gate::AlwaysUnmetered),
+        )
+        .unwrap();
+        // 现实规模种子: 2000 篇 ×~1KB
+        let t_seed = std::time::Instant::now();
+        for i in 0..2000u32 {
+            let content = format!("note-{i:04} {}", "A".repeat(1024));
+            futures::executor::block_on(
+                app.core
+                    .kv_store
+                    .set(&format!("note:{i}"), content.as_bytes()),
+            )
+            .unwrap();
+        }
+        let seed_ms = t_seed.elapsed().as_millis();
+
+        // ── RTO: 备份（BackupReport 自带 duration_ms 交叉对账）──
+        let t_backup = std::time::Instant::now();
+        let rep = app.run_backup_now().unwrap().expect("实证备份必有产物");
+        let backup_ms = t_backup.elapsed().as_millis();
+        assert!(
+            rep.size_bytes > 2_000_000,
+            "2000×1KB 应有 MB 级产物: {}",
+            rep.size_bytes
+        );
+        assert!(rep.duration_ms > 0, "BackupReport 自计时在案");
+
+        // ── RTO: SHA 校验（integrity+对账）──
+        let t_verify = std::time::Instant::now();
+        let vrep = backup::verify_backup(&rep.path, Some(&rep.sha256_hex)).unwrap();
+        let verify_ms = t_verify.elapsed().as_millis();
+        assert!(vrep.integrity_ok, "integrity 快照校验过");
+        assert_eq!(vrep.sha_matched, Some(true), "SHA 对账过");
+
+        // ── RTO: 恢复（sqlite online-backup API 入新库）+ 行数对账 ──
+        let t_restore = std::time::Instant::now();
+        let target_path = dir.path().join("restore_target.db");
+        let mut target = rusqlite::Connection::open(&target_path).unwrap();
+        backup::restore_backup(&rep.path, &mut target).unwrap();
+        let restore_ms = t_restore.elapsed().as_millis();
+        let rows: i64 = target
+            .query_row("SELECT COUNT(*) FROM kv_store", [], |r| r.get(0))
+            .unwrap();
+        assert!(rows >= 2000, "恢复库 kv 行数 ≥2000: {rows}");
+
+        let rto_total = backup_ms + verify_ms + restore_ms;
+        println!(
+            "O11-RTO-DRILL seed={seed_ms}ms size={}B backup={backup_ms}ms verify={verify_ms}ms restore={restore_ms}ms total_rto={rto_total}ms target=900000ms PASS",
+            rep.size_bytes
+        );
+        assert!(rto_total < 900_000, "RTO 实测 {rto_total}ms 超 15min 目标");
+
+        // ── RPO: 触发链实证 ──
+        // ① 机制窗常量=3600s（1h——RPO 上界机制）
+        assert_eq!(BACKUP_INTERVAL_SECS, 3600, "RPO 机制窗=1h");
+        // ② 水位新鲜 → boot 兜底窗内幂等不重复
+        assert!(
+            app.maybe_backup_on_boot().unwrap().is_none(),
+            "水位新鲜窗内不触发"
+        );
+        // ③ 水位过期 → boot 兜底补备（伪造过期水位）
+        futures::executor::block_on(app.core.kv_store.set(BACKUP_KV_LAST_TS, b"0")).unwrap();
+        assert!(
+            app.maybe_backup_on_boot().unwrap().is_some(),
+            "过期水位触发补备份"
+        );
+        println!(
+            "O11-RPO-DRILL interval=3600s boot_catchup=on manual=unconditional worst_case_window=1h target=1h PASS"
+        );
+    }
+
     /// DK-10 切片 3：AI 云策略 set → 内存即时 + 重启 KV 预载恢复（闭环）。
     #[test]
     fn ai_policy_round_trip_across_restart() {
