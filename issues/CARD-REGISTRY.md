@@ -56,7 +56,8 @@
 | 卡号 | 名称 | 人日 | 状态 |
 |---|---|---|---|
 | O-13 | 插件隔离文档统一（README/security-model/台账三处口径） | 1 | ✅ CLOSED 4f6b14f（Leo 直执行——README 对齐 L1/L2 现实+security-model O-13 补记+台账行;零断链 9/9） |
-| O-07 | 测试覆盖补强（migration/mobile-ffi/desktop 边界） | 10 | 🔄 已派 Bravo（任务书 4b6c68c,四段切法+coverage 基线落档） |
+| O-07 | 测试覆盖补强（migration/mobile-ffi/desktop 边界） | 10 | ✅ CLOSED 16bdd70（Bravo 七帧四段——CI 14/14;**装点测真相发现+CI desktop Test 步激活**+三挂账登记）+Leo 快修线 6330767/f10c5c5（三挂账全收口: migration record_version/backlink 裁决/HTML 三根因）;CI 终证 24aed7c 14/14（五帧 OOM 战役——真错双 #[test] 被注记切片藏,Leo 收口） |
+| F-08 | 混合检索 RRF+语义徽章 | 10 | ✅ CLOSED f485c30/3205735/e1db911（Bravo 三段——search.ts 契约+SearchView 徽章三态+mobile mode 四层降级语义;tsc 双面 0/vitest 148/FFI 38/38;CI ac2c538 14/14 全绿含 desktop-check;Leo 代修 u02 卫生 0256d8f） |
 
 ## V26 批次二（10 卡待开——CI 连续绿确认后）
 
