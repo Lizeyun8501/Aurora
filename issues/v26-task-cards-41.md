@@ -51,7 +51,7 @@ shared/ui-components（84 文件，被 27 个文件真实 import）。
 | U-03 | V26.1 界面规范修订 | 三 | **P0** | 8 | U-02 同派 F-14 | V26 规格六部/ADR-006 |
 | F-14 | 界面设计资产入仓 | 三 | P2 | 4 | U-03 同派 | docs/design/screens/ |
 | U-11 | 深色对比度实测 | 三 | P2 | 2 | U-02 | check-contrast.mjs |
-| F-08 | 混合检索 RRF+语义徽章 | 三 | P2 | 10 | O-01 | hybrid_search/SearchView |
+| F-08 | 混合检索 RRF+语义徽章 | 三 | P2 | 10 | O-01 | hybrid_search/SearchView | ✅ 三段（f485c30/3205735/e1db911——search.ts 契约+SearchView+jump 落地+mobile mode 四层降级语义;CI 主面全绿） |
 | F-10 | Agent 工具时间轴/Kill-Switch | 三 | P2 | 10 | O-01 | AgentView/LiquifyReview |
 | F-05 | CRDT 画布协同+移动只读 | 三 | P2 | 12 | O-01/O-06 | CanvasView/crdt.rs |
 | F-06 | 24h 像素轴周视图 | 三 | P2 | 2 | O-01 | CalendarPanel |
