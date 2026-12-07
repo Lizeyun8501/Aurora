@@ -144,11 +144,11 @@ pub async fn cmd_export_attachment(
     Ok(path)
 }
 
-/// 系统应用原子打开（unseal→临时目录落盘→Rust 侧 shell open——不经前端
-/// capability 面，插件已在 Builder 注册）。临时文件名=附件原名（dedupe 单调）。
+/// 系统应用原子打开（unseal→临时目录落盘→Rust 侧 opener——不经前端
+/// capability 面，插件已在 Builder 注册;O-10 迁 tauri-plugin-opener）。临时文件名=附件原名（dedupe 单调）。
 ///
 /// # Errors
-/// 同 cmd_export_attachment + shell open 失败。
+/// 同 cmd_export_attachment + opener 失败。
 #[tauri::command]
 pub async fn cmd_open_attachment(
     app: tauri::AppHandle,
@@ -178,15 +178,14 @@ pub async fn cmd_open_attachment(
         .map_err(|e| format!("write temp: {e}"))?;
     let path_str = path.to_string_lossy().into_owned();
 
-    // Rust 侧 shell open（ShellExt——generate_handler 自动注入 AppHandle,
-    // 不经前端 capability 面）。shell.open 已 deprecated（建议迁
-    // tauri-plugin-opener——v2 登记 ledger;v1 功能面正常,allow 保最小 diff）。
-    use tauri_plugin_shell::ShellExt as _;
-    #[allow(deprecated)]
-    // tauri shell().open() 返 ()——clippy::let_unit_value（绑定无值,直调）
-    app.shell()
-        .open(&path_str, None)
-        .map_err(|e| format!("shell open: {e}"))?;
+    // Rust 侧 opener 打开（OpenerExt——generate_handler 自动注入 AppHandle,
+    // 不经前端 capability 面）。O-10（2026-12-07）: shell.open deprecated →
+    // 迁 tauri-plugin-opener 官方径（open_path;返 Result——shell 返 () 的
+    // clippy::let_unit_value 面随之消亡）。
+    use tauri_plugin_opener::OpenerExt as _;
+    app.opener()
+        .open_path(&path_str, None::<&str>)
+        .map_err(|e| format!("opener: {e}"))?;
     Ok(path_str)
 }
 

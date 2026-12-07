@@ -10,7 +10,10 @@ description = "Aurora Note Desktop (Tauri v2)"
 # V20 P0-1: 默认 headless 编译模式（无 wry/WebView）— 服务器 CI 无 GTK/WebKit 也可
 # 参与 workspace 编译验证；完整桌面构建在装齐系统库的开发机启用 "full" feature。
 tauri = { version = "2", default-features = false, features = [] }
-tauri-plugin-shell = "2"
+# O-10（2026-12-07）: tauri-plugin-shell → tauri-plugin-opener（shell.open 已
+# deprecated——官方 v2 迁移径;open 用点仅 attachment 一处,Rust 侧调用
+# 无 capability 配套面负担）。
+tauri-plugin-opener = "2"
 serde = { workspace = true }
 serde_json = { workspace = true }
 tracing = { workspace = true }

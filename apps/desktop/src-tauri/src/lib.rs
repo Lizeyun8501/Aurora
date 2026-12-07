@@ -163,7 +163,8 @@ fn box_err(e: impl std::fmt::Display) -> Box<dyn std::error::Error> {
 /// 初始化桌面应用并启动 Tauri 事件循环（V19 §36.1 真实启动入口）。
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_shell::init())
+        // O-10: shell→opener 插件注册（open 官方 v2 径;shell.open deprecated）
+        .plugin(tauri_plugin_opener::init())
         // DK-3.3：全局快捷键插件（register_shortcut 真实现底座——
         // Rust 侧注册+emit 事件，前端权限面不经）
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())

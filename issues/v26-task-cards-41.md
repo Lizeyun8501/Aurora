@@ -59,7 +59,7 @@ shared/ui-components（84 文件，被 27 个文件真实 import）。
 | F-12 | i18n/RTL 契约 | 三 | P2 | 6 | O-01 | shared/types |
 | F-13 | 性能基准对测 RV-01 | 三 | P2 | 4 | O-01 | bench.yml |
 | O-07 | 测试覆盖补强 | 三 | P1 | 10 | O-01 | migration/mobile-ffi/desktop | ✅ 四段+CI desktop Test 步激活（装点测真相+5 红处置+3 快修卡）;CI 14/14 |
-| O-10 | 依赖与平台版本 | 三 | P2 | 4 | O-01 | package.json/Tauri |
+| O-10 | 依赖与平台版本 | 三 | P2 | 4 | O-01 | package.json/Tauri | ✅ Leo 直执行（①opener 迁移: shell→tauri-plugin-opener 2.5.5 三处外科换+CI 终证;②netwatch/iroh 审计: 维持 vendoring,iroh 升级立独立卡;③Capacitor 6→9.1.0 三大版本延后决策——无真机通道不盲跳;evidence/o10_dependency_audit_20261207.md） |
 | O-11 | 备份 RPO/RTO 实证 | 三 | P2 | 3 | O-01 | backup-drill.yml | ✅ Leo 直执行（o11_drill_rto_rpo 测试+dk17_drill.sh 接线——RTO 522ms vs 15min 目标 ~1700× 余量;RPO 1h 机制窗三断言;evidence/o11_drill_20261206.md） |
 | O-13 | 插件隔离文档统一 | 三 | P2 | 1 | O-01 | README ⚠/security-model |
 | U-07 | FAB 状态机 | 三 | P2 | 2 | U-02 | mobile.css/MobileApp ⚠ |
