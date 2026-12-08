@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-08T04:26:18.053Z",
+  "scope": [
+    "apps/desktop/src",
+    "apps/mobile/src",
+    "shared/ui-components/src"
+  ],
+  "sharedExportedComponents": 40,
+  "perApp": {
+    "desktop": {
+      "files": 48,
+      "sharedUses": 25,
+      "localUses": 47,
+      "reuseRate": 0.347
+    },
+    "mobile": {
+      "files": 32,
+      "sharedUses": 35,
+      "localUses": 37,
+      "reuseRate": 0.486
+    }
+  },
+  "overall": {
+    "sharedUses": 60,
+    "localUses": 84,
+    "reuseRate": 0.417
+  },
+  "duplicationSuspects": [],
+  "method": "JSX 用点分类（shared import/导出面 vs 应用域定义）;className 签名 Jaccard≥0.6 启发式嫌疑——人工复核裁决,非门禁"
+}

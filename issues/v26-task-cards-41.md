@@ -66,7 +66,7 @@ shared/ui-components（84 文件，被 27 个文件真实 import）。
 | U-08 | CSS 拆分 | 三 | P2 | 4 | U-02 同派 U-13 | mobile.css ⚠ |
 | U-13 | 动效令牌三档 | 三 | P3 | 1 | U-02 同派 U-08 | tokens/a11y.css |
 | U-09 | 四态变体矩阵+冲突屏 | 三 | P2 | 6 | U-02 | shared/views/states.md |
-| U-10 | 复用率度量 | 三 | P2 | 2 | U-01 | measure-ui-reuse.mjs |
+| U-10 | 复用率度量 | 三 | P2 | 2 | U-01 | measure-ui-reuse.mjs | ✅ Leo 直执行（脚本+基线 0.417 入档+嫌疑 0;npm run ui:reuse——度量先行不设阈值,阈值化另卡） |
 | U-12 | 平板/折叠屏回归 | 三 | P2 | 2 | U-05 | MobileApp ⚠/E2E |
 | U-14 | 桌面三栏栅格 | 三 | P3 | 2 | U-01 | DesktopShell ⚠ |
 

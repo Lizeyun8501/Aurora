@@ -12,5 +12,8 @@
   },
   "optionalDependencies": {
     "pdfjs-dist": "^4.10.38"
+  },
+  "scripts": {
+    "ui:reuse": "node scripts/measure-ui-reuse.mjs"
   }
 }
