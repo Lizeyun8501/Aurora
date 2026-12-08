@@ -435,15 +435,20 @@ pub fn build_n_hop_subgraph(
             if let Some(outs) = alive_outs.iter().find(|(s, _)| *s == cur).map(|(_, o)| *o) {
                 for t in outs {
                     match title_map.get(t.as_str()) {
-                        Some(&dst) if !visited.contains(dst) => {
-                            visited.insert(dst);
-                            hop_of.insert(dst, depth + 1);
-                            next.push(dst);
-                            if visited.len() > max_nodes {
-                                truncated = true;
+                        Some(&dst) => {
+                            if !visited.contains(dst) {
+                                visited.insert(dst);
+                                hop_of.insert(dst, depth + 1);
+                                next.push(dst);
+                                if visited.len() > max_nodes {
+                                    truncated = true;
+                                }
                             }
+                            // 环回/已 visited 目标——静默跳过（非悬挂;
+                            // 边仍由边集段按 visited 存活保留——F09④ Leo 代修:
+                            // 原卫兵落空误入悬挂分支致虚节点多计,环测 3≠2）
                         }
-                        _ => {
+                        None => {
                             // 悬挂: trash 目标/不在库标题（12-04 裁决——显示)
                             dangling_titles.push(t.clone());
                         }
