@@ -295,6 +295,7 @@ pub fn run() {
             export_commands::cmd_export_note_pdf,
             backlink_commands::cmd_backlinks_of,
             backlink_commands::cmd_links_graph,
+            backlink_commands::cmd_n_hop_graph, /* F-09: N 跳邻域子图 */
             collection_commands::cmd_collection_create,
             collection_commands::cmd_collection_list,
             collection_commands::cmd_collection_get,
