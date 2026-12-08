@@ -55,7 +55,7 @@ shared/ui-components（84 文件，被 27 个文件真实 import）。
 | F-10 | Agent 工具时间轴/Kill-Switch | 三 | P2 | 10 | O-01 | AgentView/LiquifyReview |
 | F-05 | CRDT 画布协同+移动只读 | 三 | P2 | 12 | O-01/O-06 | CanvasView/crdt.rs |
 | F-06 | 24h 像素轴周视图 | 三 | P2 | 2 | O-01 | CalendarPanel |
-| F-09 | N 跳图遍历 | 三 | P2 | 6 | F-08 | GraphPanel/bidi_link |
+| F-09 | N 跳图遍历 | 三 | P2 | 6 | F-08 | GraphPanel/bidi_link | ✅ 四段（64c44fd/75db371/d6e6691/d77a55e——核心+接线+路径标注+Leo 代修环回;CI 14/14） |
 | F-12 | i18n/RTL 契约 | 三 | P2 | 6 | O-01 | shared/types |
 | F-13 | 性能基准对测 RV-01 | 三 | P2 | 4 | O-01 | bench.yml |
 | O-07 | 测试覆盖补强 | 三 | P1 | 10 | O-01 | migration/mobile-ffi/desktop | ✅ 四段+CI desktop Test 步激活（装点测真相+5 红处置+3 快修卡）;CI 14/14 |
