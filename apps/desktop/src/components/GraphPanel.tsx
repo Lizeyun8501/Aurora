@@ -231,6 +231,52 @@ export default function GraphPanel(props: {
           }),
         );
 
+  /* F-09 段③: 种子→hover 节点最短路径（n-hop 模式;BFS 无向——边集 ≤80 节点
+     亚毫秒级;路径边加粗高亮+路径节点描边=「怎么走到这」可视答案） */
+  const seedIdx = noteId ? idxOf.get(`id:${noteId}`) ?? null : null;
+  const pathEdges = useMemo(() => {
+    if (mode !== 'nhop' || hover === null || seedIdx === null || hover === seedIdx) {
+      return new Set<number>();
+    }
+    // BFS 无向: 边可从 s→d 或 d→s 走
+    const adjEdges = new Map<number, number[]>();
+    edgePairs.forEach((p, i) => {
+      if (p.s !== undefined) adjEdges.set(p.s, [...(adjEdges.get(p.s) ?? []), i]);
+      if (p.d !== undefined && p.d !== p.s) adjEdges.set(p.d, [...(adjEdges.get(p.d) ?? []), i]);
+    });
+    const prev = new Map<number, number>([[seedIdx, -1]]);
+    let frontier = [seedIdx];
+    while (frontier.length > 0) {
+      const next: number[] = [];
+      for (const cur of frontier) {
+        for (const ei of adjEdges.get(cur) ?? []) {
+          const p = edgePairs[ei];
+          const other = p.s === cur ? p.d : p.s;
+          if (other !== undefined && !prev.has(other)) {
+            prev.set(other, ei);
+            if (other === hover) {
+              // 回溯路径边
+              const out = new Set<number>();
+              let at = other;
+              while (at !== seedIdx) {
+                const ei2 = prev.get(at);
+                if (ei2 === undefined || ei2 < 0) break;
+                out.add(ei2);
+                const p2 = edgePairs[ei2];
+                at = p2.s === at ? p2.d! : p2.s!;
+              }
+              return out;
+            }
+            next.push(other);
+          }
+        }
+      }
+      frontier = next;
+    }
+    return new Set<number>();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, hover, seedIdx, nhop, graph]);
+
   return (
     <section style={S.box}>
       <h4 style={S.h4}>
@@ -284,6 +330,7 @@ export default function GraphPanel(props: {
           const [x1, y1] = pos[s];
           const [x2, y2] = pos[d];
           const dstVirtual = renderNodes[d].id === null;
+          const onPath = pathEdges.has(i);
           const hl = neighborEdges.has(i);
           return (
             <line
@@ -292,8 +339,8 @@ export default function GraphPanel(props: {
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke={hl ? tokens.color.graphLink : tokens.color.graphIdle}
-              strokeWidth={hl ? 1.6 : 1}
+              stroke={onPath ? tokens.color.accentPrimaryBright : hl ? tokens.color.graphLink : tokens.color.graphIdle}
+              strokeWidth={onPath ? 2.4 : hl ? 1.6 : 1}
               strokeDasharray={dstVirtual ? '4 3' : undefined}
             />
           );
@@ -317,7 +364,14 @@ export default function GraphPanel(props: {
                 cy={y}
                 r={r}
                 fill={nd.id === null ? tokens.color.graphRootFill : tokens.color.graphNodeFill}
-                stroke={nd.id === null ? tokens.color.graphIdle : tokens.color.graphLink}
+                stroke={
+                  mode === 'nhop' && i === seedIdx
+                    ? tokens.color.accentPrimaryBright
+                    : nd.id === null
+                      ? tokens.color.graphIdle
+                      : tokens.color.graphLink
+                }
+                strokeWidth={mode === 'nhop' && i === seedIdx ? 2 : 1}
               />
               <text x={x + r + 3} y={y + 3} fontSize={10} fill="#334155"> /* u02-allow: 稀有 hex（长尾属地面） */
                 {label}
