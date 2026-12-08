@@ -17,6 +17,9 @@ type InvokeFn = (cmd: string, args?: Record<string, unknown>) => Promise<unknown
 type GraphNode = { id: string | null; title: string; degree: number };
 type GraphEdge = { srcId: string; dstTitle: string };
 type LinksGraph = { nodes: GraphNode[]; edges: GraphEdge[]; truncated: boolean };
+/** F-09 段①: N 跳子图（cmd_n_hop_graph——serde camelCase 镜像）。 */
+type NHopNode = { id: string | null; title: string; hop: number };
+type NHopGraph = { nodes: NHopNode[]; edges: GraphEdge[]; truncated: boolean; hopsUsed: number };
 
 /** 静态力导向布局：返回每节点 [x, y]。斥力（库仑）+边弹簧（胡克）。 */
 export function layoutGraph(
@@ -97,11 +100,17 @@ export function layoutGraph(
 export default function GraphPanel(props: {
   invoke: InvokeFn | null;
   onSelect: (id: string) => void;
+  /** F-09 段②: 当前篇 id（「以此篇为中心 N 跳」种子——InfoPanelTabs 已有 noteId 直通）。 */
+  noteId?: string;
 }): React.ReactElement {
-  const { invoke, onSelect } = props;
+  const { invoke, onSelect, noteId } = props;
   const [graph, setGraph] = useState<LinksGraph | null>(null);
   const [failed, setFailed] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
+  /* F-09 段②: 全图 ↔ N 跳邻域（默认全图——既有行为零回归）;深度 1-3 */
+  const [mode, setMode] = useState<'global' | 'nhop'>('global');
+  const [hops, setHops] = useState<1 | 2 | 3>(1);
+  const [nhop, setNhop] = useState<NHopGraph | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -123,11 +132,39 @@ export default function GraphPanel(props: {
     };
   }, [invoke]);
 
+  /* F-09 段②: N 跳邻域数据（mode=nhop 且有种子——失败降级 n-hop 空态不炸全图） */
+  useEffect(() => {
+    if (mode !== 'nhop' || !invoke || !noteId) {
+      setNhop(null);
+      return;
+    }
+    let alive = true;
+    invoke('cmd_n_hop_graph', { seedId: noteId, hops })
+      .then((g) => {
+        if (alive) setNhop(g as NHopGraph);
+      })
+      .catch(() => {
+        if (alive) setNhop({ nodes: [], edges: [], truncated: false, hopsUsed: hops });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [mode, hops, noteId, invoke]);
+
+  /* F-09 段②: 渲染数据统一——mode 分路（nhop 节点 degree 用 hop 反向:
+     种子最大越远越小——视觉层次即深度语义) */
+  const renderNodes: GraphNode[] =
+    mode === 'nhop' && nhop
+      ? nhop.nodes.map((n) => ({ id: n.id, title: n.title, degree: Math.max(0, 8 - n.hop * 2) }))
+      : graph?.nodes ?? [];
+  const renderEdges: GraphEdge[] = mode === 'nhop' && nhop ? nhop.edges : graph?.edges ?? [];
+  const hopsUsed = mode === 'nhop' && nhop ? nhop.hopsUsed : null;
+  const truncated = mode === 'nhop' && nhop ? nhop.truncated : graph?.truncated ?? false;
   const W = 560;
   const H = 320;
   const pos = useMemo(
-    () => (graph ? layoutGraph(graph.nodes, graph.edges, W, H) : []),
-    [graph],
+    () => (renderNodes.length ? layoutGraph(renderNodes, renderEdges, W, H) : []),
+    [renderNodes, renderEdges],
   );
 
   if (failed) {
@@ -144,22 +181,34 @@ export default function GraphPanel(props: {
       </section>
     );
   }
-  if (graph.nodes.length === 0) {
+  /* F-09 段②: n-hop 加载态（防加载中闪空邻域态——诚实加载指示） */
+  if (mode === 'nhop' && !nhop && noteId && invoke) {
+    return (
+      <section style={S.box}>
+        <h4 style={S.h4}>本篇 {hops} 跳邻域 · …</h4>
+      </section>
+    );
+  }
+  if (renderNodes.length === 0) {
     return (
       <section style={S.box}>
         <h4 style={S.h4}>链接图谱</h4>
-        <p style={S.empty}>暂无链接关系（在笔记中写 [[标题]] 建立链接）</p>
+        {mode === 'nhop' ? (
+          <p style={S.empty}>本篇暂无链接邻域（在笔记中写 [[标题]] 建立链接后可见 N 跳关系）</p>
+        ) : (
+          <p style={S.empty}>暂无链接关系（在笔记中写 [[标题]] 建立链接）</p>
+        )}
       </section>
     );
   }
 
   // hover 邻接计算：节点 idx → 相邻边 idx 集
   const idxOf = new Map<string, number>();
-  graph.nodes.forEach((nd, i) => {
+  renderNodes.forEach((nd, i) => {
     if (nd.id !== null) idxOf.set(`id:${nd.id}`, i);
     idxOf.set(`t:${nd.title}`, i);
   });
-  const edgePairs = graph.edges.map((e) => ({
+  const edgePairs = renderEdges.map((e) => ({
     e,
     s: idxOf.get(`id:${e.srcId}`),
     d: idxOf.get(`t:${e.dstTitle}`),
@@ -185,16 +234,56 @@ export default function GraphPanel(props: {
   return (
     <section style={S.box}>
       <h4 style={S.h4}>
-        链接图谱 · {graph.nodes.length} 节点 · {graph.edges.length} 边
-        {graph.truncated ? ' · 已裁剪（仅显示连接最多的 80 篇）' : ''}
+        {mode === 'nhop' ? `本篇 ${hopsUsed} 跳邻域` : '链接图谱'} · {renderNodes.length} 节点 · {renderEdges.length} 边
+        {truncated
+          ? mode === 'nhop'
+            ? ' · 已截断（邻域超 80 节点——可缩深度）'
+            : ' · 已裁剪（仅显示连接最多的 80 篇）'
+          : ''}
         <span style={S.meta}>（静态布局 · 点击节点跳转）</span>
       </h4>
+      {/* F-09 段②: 全图 ↔ N 跳切换+深度 stepper（键盘可达+aria-pressed） */}
+      <div style={S.ctl} role="group" aria-label="图谱范围与深度">
+        <button
+          type="button"
+          aria-pressed={mode === 'global'}
+          onClick={() => setMode('global')}
+          style={mode === 'global' ? S.ctlOn : S.ctlOff}
+        >
+          全图
+        </button>
+        <button
+          type="button"
+          aria-pressed={mode === 'nhop'}
+          disabled={!noteId}
+          title={noteId ? '以当前篇为种子看 1-3 跳邻域' : '打开一篇笔记后可用'}
+          onClick={() => setMode('nhop')}
+          style={mode === 'nhop' ? S.ctlOn : S.ctlOff}
+        >
+          以此篇为中心
+        </button>
+        {mode === 'nhop' && (
+          <span style={{ display: 'inline-flex', gap: 4, marginLeft: 8 }} role="group" aria-label="跳数深度">
+            {[1, 2, 3].map((h) => (
+              <button
+                key={h}
+                type="button"
+                aria-pressed={hops === h}
+                onClick={() => setHops(h as 1 | 2 | 3)}
+                style={hops === h ? S.ctlOn : S.ctlOff}
+              >
+                {h} 跳
+              </button>
+            ))}
+          </span>
+        )}
+      </div>
       <svg width={W} height={H} style={S.svg} role="img" aria-label="全库链接图谱">
         {edgePairs.map(({ s, d }, i) => {
           if (s === undefined || d === undefined) return null;
           const [x1, y1] = pos[s];
           const [x2, y2] = pos[d];
-          const dstVirtual = graph.nodes[d].id === null;
+          const dstVirtual = renderNodes[d].id === null;
           const hl = neighborEdges.has(i);
           return (
             <line
@@ -209,7 +298,7 @@ export default function GraphPanel(props: {
             />
           );
         })}
-        {graph.nodes.map((nd, i) => {
+        {renderNodes.map((nd, i) => {
           const [x, y] = pos[i];
           const r = 4 + Math.min(nd.degree, 8) * 1.2;
           const label = nd.id === null ? `${nd.title}（虚）` : nd.title || nd.id.slice(0, 8);
@@ -253,4 +342,16 @@ const S: Record<string, React.CSSProperties> = {
   meta: { marginLeft: 8, fontWeight: 400, fontSize: 11, color: tokens.color.graphMeta },
   empty: { margin: 0, fontSize: 12, color: tokens.color.graphMeta },
   svg: { display: 'block', border: '1px solid #eef2f7', borderRadius: 6, background: '#fff' }, /* u02-allow: 稀有 hex（长尾属地面） */
+  /* F-09 段②: 范围/深度控件（InfoPanelTabs tabBtn 同款语义色） */
+  ctl: { display: 'flex', gap: 6, margin: '0 0 8px', alignItems: 'center', flexWrap: 'wrap' },
+  ctlOn: {
+    padding: '3px 10px', fontSize: 11, borderRadius: 6, cursor: 'pointer',
+    border: `1px solid ${tokens.color.accentPrimaryBright}`,
+    background: tokens.color.accentPrimary, color: tokens.color.fgOnPrimary,
+  },
+  ctlOff: {
+    padding: '3px 10px', fontSize: 11, borderRadius: 6, cursor: 'pointer',
+    border: '1px solid rgba(255,255,255,0.12)', /* u02-allow: 白色系装饰 alpha（边线/覆盖/高光） */
+    background: 'transparent', color: tokens.color.fgSecondary,
+  },
 };
