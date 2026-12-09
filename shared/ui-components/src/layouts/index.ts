@@ -6,3 +6,5 @@ export { Modal } from './Modal';
 export type { ModalProps } from './Modal';
 export { dialog, DialogHost } from './dialogs';
 export type { ConfirmOptions, PromptOptions, InfoOptions } from './dialogs';
+export { fabVisibility, fabPresentation } from './fabState';
+export type { FabVisibility, FabStateInput, FabPresentation } from './fabState';

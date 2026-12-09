@@ -62,7 +62,7 @@ shared/ui-components（84 文件，被 27 个文件真实 import）。
 | O-10 | 依赖与平台版本 | 三 | P2 | 4 | O-01 | package.json/Tauri | ✅ Leo 直执行（①opener 迁移: shell→tauri-plugin-opener 2.5.5 三处外科换+CI 终证;②netwatch/iroh 审计: 维持 vendoring,iroh 升级立独立卡;③Capacitor 6→9.1.0 三大版本延后决策——无真机通道不盲跳;evidence/o10_dependency_audit_20261207.md） |
 | O-11 | 备份 RPO/RTO 实证 | 三 | P2 | 3 | O-01 | backup-drill.yml | ✅ Leo 直执行（o11_drill_rto_rpo 测试+dk17_drill.sh 接线——RTO 522ms vs 15min 目标 ~1700× 余量;RPO 1h 机制窗三断言;evidence/o11_drill_20261206.md） |
 | O-13 | 插件隔离文档统一 | 三 | P2 | 1 | O-01 | README ⚠/security-model |
-| U-07 | FAB 状态机 | 三 | P2 | 2 | U-02 | mobile.css/MobileApp ⚠ |
+| U-07 | FAB 状态机 | 三 | P2 | 2 | U-02 | mobile.css/MobileApp ⚠ | ✅ Leo 直执行（fabVisibility/fabPresentation 纯函数单点+组合表 6 测;三约束口径冻结: 日历域>键盘>常显;呈现 props 同源映射） |
 | U-08 | CSS 拆分 | 三 | P2 | 4 | U-02 同派 U-13 | mobile.css ⚠ |
 | U-13 | 动效令牌三档 | 三 | P3 | 1 | U-02 同派 U-08 | tokens/a11y.css |
 | U-09 | 四态变体矩阵+冲突屏 | 三 | P2 | 6 | U-02 | shared/views/states.md |

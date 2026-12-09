@@ -37,7 +37,7 @@ import { DiaryView } from './views/DiaryView';
 import CalendarView from './views/CalendarView';
 const MarketplaceView = React.lazy(() => import('./views/MarketplaceView'));
 const MSuspense = ({ children }: { children: React.ReactNode }) => <React.Suspense fallback={<div style={{ padding: 24 }}>加载中…</div>}>{children}</React.Suspense>;
-import { SplitPane, EmptyState, DialogHost } from '@aurora/ui-components'; // A-10: 平板双栏（shared 单份——桌面同源比例/拖拽语义）
+import { SplitPane, EmptyState, DialogHost, fabVisibility, fabPresentation } from '@aurora/ui-components'; // A-10: 平板双栏（shared 单份——桌面同源比例/拖拽语义）;U-07: FAB 状态机单点
 import { expandAll } from './views/repeatUtil';
 
 // 编辑器懒加载 — schema/wasm 初始化失败不拖垮整个应用（白屏防御）
@@ -695,18 +695,21 @@ export default function App() {
             )}
           </main>
 
-          {/* 悬浮捕获 — 永不隐藏（**日历页除外**——CALENDAR-VIVO 11-01: 日历 FAB 属日历域,
-              由 CalendarView 渲染（日程+任务双入口——不吃笔记捕获流）;其余页保持笔记捕获。 */}
-          {view !== 'calendar' && (
-            <button
-              className={`fab${kbOpen ? ' fab-kb-hidden' : ''}`}
-              onClick={() => setCaptureOpen(true)}
-              aria-label="捕获"
-              aria-hidden={kbOpen}
-            >
-              {I.plus}
-            </button>
-          )}
+          {/* 悬浮捕获 — U-07 状态机单点（三约束形式化: 日历域例外>键盘避让>常显——
+              CALENDAR-VIVO 11-01/ADR-007 口径冻结,呈现 props 同源映射） */}
+          {(() => {
+            const fab = fabPresentation(fabVisibility({ view, kbOpen }));
+            return fab.render ? (
+              <button
+                className={fab.className}
+                onClick={() => setCaptureOpen(true)}
+                aria-label="捕获"
+                aria-hidden={fab.ariaHidden}
+              >
+                {I.plus}
+              </button>
+            ) : null;
+          })()}
 
           <TabBar current={view} onChange={(v) => setView(v as ViewId)} />
 
