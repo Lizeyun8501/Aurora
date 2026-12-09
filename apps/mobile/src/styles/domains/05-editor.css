@@ -1,0 +1,284 @@
+
+/* ============================================================
+   编辑页 — V19 移动端页面4: 顶部返回+标题+工具菜单
+   ============================================================ */
+
+.editor-page {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column;
+  background: var(--bg-primary);
+  animation: fadeIn var(--motion-fast);
+}
+.editor-bar {
+  display: flex; align-items: center; gap: 4px;
+  padding: 8px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-primary); flex: 0 0 auto;
+}
+.editor-bar-title {
+  flex: 1; font-size: 15px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+  text-align: center;
+}
+.editor-bar-status { font-size: 12px; color: var(--text-tertiary); white-space: nowrap; }
+.editor-bar-status.dirty { color: var(--warning); }
+.editor-bar-status.saved { color: var(--success); }
+
+/* 菜单弹层 */
+.menu-pop {
+  position: absolute; top: 48px; right: 8px; z-index: 70;
+  min-width: 168px; background: var(--bg-primary);
+  border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  padding: 4px; animation: fadeIn var(--motion-fast);
+}
+.menu-group-title {
+  font-size: 11px; color: var(--text-tertiary);
+  padding: 8px 12px 4px; letter-spacing: 0.5px;
+  border-top: 1px solid var(--border); margin-top: 4px;
+}
+.menu-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 42px; padding: 0 12px;
+  border: none; background: transparent; border-radius: 6px;
+  font-size: 14px; color: var(--text-primary); cursor: pointer; text-align: left;
+}
+.menu-item:active { background: var(--bg-secondary); }
+.menu-item.danger { color: var(--danger); }
+.menu-item svg { flex: 0 0 auto; color: var(--text-secondary); }
+.menu-item.danger svg { color: var(--danger); }
+
+/* V26 I4/DK-05M: 键盘上方工具条是移动端唯一可用方案 — focus 时保留
+   （viewport interactive-widget=resizes-content 使键盘弹出缩小视口,
+   工具条随 flex 布局贴在键盘上方, 不再被遮挡）*/
+
+/* ============================================================
+   工具栏 — 低饱和线性，40px 触控热区
+   ============================================================ */
+
+.editor-toolbar {
+  display: flex; align-items: center; gap: 2px;
+  padding: 4px 8px;
+  /* DK-05M：fixed 贴可视视口底（键盘态=贴键盘上方）；max() 处理收起态 safe-area */
+  position: fixed;
+  left: 0; right: 0;
+  bottom: max(var(--kbd-inset, 0px), env(safe-area-inset-bottom));
+  z-index: 80;
+  padding: 4px 8px;
+  padding-bottom: 4px; /* DK-05M：底部安全区已由 bottom max() 表达，不重复叠加 */
+  flex: 0 0 auto;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+  background: var(--bg-primary);
+  /* 键盘上方贴附: 视口 resizes-content 时 flex 尾部元素天然贴键盘 */
+  background: var(--bg-primary); flex: 0 0 auto;
+}
+.editor-toolbar::-webkit-scrollbar { display: none; }
+/* E7: 紧凑 popover 期栏恒贴底（撤 E5 半屏上浮——面板 max 40vh 无需让半屏） */
+.editor-toolbar.pop-open {
+  /* 栏保持贴底（kbd/安全区公式同基线）——面板悬于栏上方右侧,编辑区可视化最大化 */
+}
+@keyframes tbPopDown {
+  /* E11: 自工具栏位向下生长（面板在栏下） */
+  from { opacity: 0; transform: scaleY(0.72) translateY(-4px); }
+  to { opacity: 1; transform: scaleY(1) translateY(0); }
+}
+
+.tb-btn { flex: 0 0 auto; min-width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 8px; background: transparent; color: var(--text-secondary); font-size: 14px; cursor: pointer; }
+/* E26-④（TA 22:13）: :active 瞬态背景删——移动 WebView touch 后 :active 常不释放=阴影残留;
+ * 语义态 .active（格式已应用）保留。 */
+.tb-btn:active { background: transparent; }
+.tb-btn.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.tb-sep { flex: 0 0 1px; height: 20px; margin: 0 6px; background: var(--border); }
+
+/* ============================================================
+   VIVO 原子笔记对标（2026-11-01）— 文字色/字号/高亮弹出组
+   ============================================================ */
+.tb-pop-wrap { position: relative; flex: 0 0 auto; display: flex; }
+.tb-pop {
+  /* E4: 同步向下弹语义（实际引用面仅 fmt 面板内 static 覆写——此处为防御性一致性） */
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 40;
+  display: flex; gap: 4px; align-items: center;
+  padding: 6px; border-radius: 10px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-pop);
+}
+.tb-swatch {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid var(--border); cursor: pointer;
+}
+.tb-swatch:active { transform: scale(0.88); }
+.tb-pop-reset {
+  min-width: 28px; height: 24px; padding: 0 6px;
+  border-radius: 12px; border: 1px solid var(--border);
+  background: var(--bg-secondary); color: var(--text-tertiary);
+  font-size: 11px; cursor: pointer;
+}
+.tb-size {
+  min-width: 30px; height: 28px; padding: 0 4px;
+  border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-secondary); color: var(--text-secondary);
+  font-size: 12px; cursor: pointer;
+}
+.tb-size:active { background: transparent; color: inherit; } /* E26-④: 瞬态清 */
+
+/* Aa 面板预设样式块（原子笔记·样式预设渲染态） */
+span.tag-mark::before { content: '‹'; color: var(--text-tertiary); margin-right: 1px; }
+span.tag-mark::after { content: '›'; color: var(--text-tertiary); margin-left: 1px; }
+span.quote-mark::before { content: '“'; margin-right: 1px; }
+span.quote-mark::after { content: '”'; margin-left: 1px; }
+
+/* E2 格式面板: B/I/U/S 行+字号/色板/高亮纵排流式（.tb-pop 复用但覆 absolute 为流式） */
+.tb-fmt-panel { display: flex; flex-direction: column; gap: 10px; }
+.tb-fmt-panel .tb-pop { position: static; flex-wrap: wrap; box-shadow: none; border: none; padding: 0; background: transparent; }
+.tb-fmt-row { display: flex; gap: 6px; }
+.tb-fmt-row .tb-btn { min-width: 36px; }
+
+/* 样式预设面板（Aa 弹组） */
+.tb-style-pop {
+  /* E4（TA 13:53 裁决定稿）: 面板向下弹——贴视口底（工具栏正下方底部区）。
+     前提链: 开面板→view.dom.blur() 收输入法→kbd-inset→0→工具栏贴屏底（fixed bottom）→面板在栏下=屏幕底部;
+     overflow 裁剪防线（E3 教训）: fixed 跳层（toolbar overflow-x: auto 隐含 overflow-y: auto 裁 absolute）。
+     E3 的「栏上方」版作废——TA 裁决选键盘让位而非面板让位。 */
+  position: fixed;
+  /* E9 定稿（TA 13:03 图1 对标·VIVO sheet 式）: 全宽 8 边距+栏正上方+高内容自适应≤42vh。
+     撤 E7 右下小气泡（「向上弹+这么小」否决）与 E5 恒半屏——中道=宽度满幅分区化观感,
+     高度弹开即合身（内容多少占多少,上限 42vh 滚收）;栏恒贴底可点,kbd 让位链保留。 */
+  bottom: 0; /* E11（TA 16:19 裁决）: 面板贴屏底——弹期栏上浮（JS 动态 bottom=面板高+隙）,面板恒在栏正下方 */
+  left: 8px;
+  right: 8px;
+  max-height: 46vh;
+  z-index: 70; /* 70: >editor-page 60（body 直挂后需压编辑页才可点）<栏 80（栏恒在上可点） */
+  overflow-y: auto;
+  animation: tbPopDown var(--motion-normal) cubic-bezier(.2, .9, .3, 1);
+  transform-origin: top center; /* E11: 面板在栏下方——自栏位向下生长 */
+  display: flex; flex-direction: column; gap: 10px; /* 分区间呼吸（图1: 分区堆叠+均匀小距） */
+  padding: 12px; border-radius: 16px; /* 大圆角 sheet 体感（图1 目标形） */
+  background: color-mix(in srgb, var(--bg-primary) 93%, transparent); /* 半透磨砂（图1 质感） */
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-sheet);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-pop);
+}
+.tb-style-btn {
+  min-width: 64px; height: 34px; padding: 0 8px;
+  border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-secondary); cursor: pointer;
+  font-size: 11px; color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+}
+.tb-style-btn:active { border-color: inherit; color: inherit; } /* E26-④: 瞬态阴影清 */
+.tb-style-btn.blockquote-prev { border-left: 3px solid var(--cal-ji); }
+.tb-style-btn.tag-prev { text-decoration: underline; font-weight: 600; }
+.tb-style-btn.tag-prev::before { content: '‹'; }
+.tb-style-btn.tag-prev::after { content: '›'; }
+.tb-style-btn.quote-prev { color: var(--accent); font-style: italic; }
+.tb-style-btn.quote-prev::before { content: '“'; }
+.tb-style-btn.quote-prev::after { content: '”'; }
+.tb-style-btn.hl-prev { background: var(--hl-bg); color: var(--text-primary); border: none; }
+.tb-style-btn.red-prev { color: var(--red-text); font-weight: 800; }
+
+/* E9（TA 13:03 图1 对标）: 分区卡——独立圆角块+左上小标题（sheet 内三段分区化观感） */
+.tb-sec {
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  padding: 8px 10px 10px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.tb-sec-title {
+  font-size: 11px; color: var(--text-tertiary);
+  letter-spacing: 0.04em; font-weight: 600;
+}
+/* E9: 钮群等分呼吸（图1 第一行 6 列等宽——fmt 行/插入 grid 统一 flex:1） */
+.tb-fmt-row .tb-btn { min-width: 36px; flex: 1; height: 40px; border-radius: 10px; font-size: 15px; }
+.tb-style-grid-btns { grid-template-columns: repeat(4, 1fr); gap: 6px; } /* E26-①(TA 22:13): 14 项 6 列溢出→4 列×4 行全显（禁横滑）;面板 max-height 竖滚已备 */
+.tb-style-grid-btns .tb-style-btn { height: 40px; border-radius: 10px; font-size: 15px; }
+
+/* Aa 面板 v2: tab 头+符号 grid（原子笔记「符号」tab 对标） */
+.tb-style-tabs { display: flex; gap: 4px; margin-bottom: 4px; }
+.tb-style-tab {
+  flex: 1; height: 26px; border-radius: 6px; border: none;
+  background: var(--bg-secondary); color: var(--text-tertiary);
+  font-size: 11px; cursor: pointer;
+}
+.tb-style-tab.on { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.tb-style-grid-btns { display: grid; } /* 列数/间距在 E9 分区块统一定义 */
+.tb-symbol-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; }
+.tb-symbol {
+  width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--bg-secondary); color: var(--text-primary);
+  font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.tb-symbol:active { border-color: var(--brand); color: var(--brand); }
+
+/* Aa 面板 v3: 图文模板 tab（原子笔记「图文模板」对标——卡片式） */
+.tb-tmpl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+.tb-tmpl {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; min-width: 76px; height: 54px;
+  border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-secondary); cursor: pointer;
+}
+.tb-tmpl:active { border-color: var(--brand); }
+.tb-tmpl-icon { font-size: 18px; line-height: 1; }
+.tb-tmpl-name { font-size: 11px; color: var(--text-secondary); }
+
+/* ============================================================
+   编辑画布 — V19 §1.2 字号层级（正文 15px/1.5）
+   ============================================================ */
+
+.rich-editor-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.rich-editor-host { flex: 1; overflow-y: auto; }
+.rich-editor-wrap.loading { opacity: .6; }
+
+.editor-fallback-wrap { flex: 1; display: flex; }
+.editor-textarea {
+  flex: 1; padding: 16px; border: none; outline: none; resize: none;
+  background: var(--bg-primary); color: var(--text-primary);
+  font-size: 15px; line-height: 1.5; font-family: inherit;
+}
+
+.ProseMirror {
+  min-height: 100%;
+  /* E8 排版精修（优质软件调研: Bear/Notion 17px 正文黄金值+1.75 优雅行距——长文阅读舒适度最佳实践） */
+  padding: 20px 24px 120px; /* 底垫 120: 工具栏/键盘不压末行——尾部内容常可见（Bear 同款尾部呼吸） */
+  outline: none;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--text-primary);
+  word-break: break-word;
+  max-width: 34em; /* 长行帽 ≤75ch 可读性铁律（30-75 字符研究区间中上位——中文 34em 等效） */
+  margin: 0 auto; /* 窄内容居中——宽屏/平板优雅降级 */
+  caret-color: var(--brand);
+}
+.ProseMirror > * { margin: 0 0 12px; } /* 段距 12: 1.75 行距配套呼吸 */
+.ProseMirror h1 { font-size: 27px; font-weight: 700; line-height: 1.25; margin: 28px 0 14px; letter-spacing: -0.02em; }
+.ProseMirror h2 { font-size: 23px; font-weight: 700; line-height: 1.25; margin: 24px 0 12px; letter-spacing: -0.015em; }
+.ProseMirror h3 { font-size: 19px; font-weight: 600; line-height: 1.3; margin: 20px 0 10px; }
+.ProseMirror h1:first-child, .ProseMirror h2:first-child, .ProseMirror h3:first-child { margin-top: 4px; }
+.ProseMirror blockquote {
+  border-left: 3px solid var(--brand); /* 品牌色引用杆——Bear 式强调（原 border 灰→品牌 3px） */
+  margin: 14px 0; padding: 6px 14px; color: var(--text-secondary);
+  background: color-mix(in srgb, var(--brand) 4%, transparent); /* 微衬底——引用体感分层 */
+  border-radius: 0 8px 8px 0;
+}
+.ProseMirror pre {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px; margin: 14px 0;
+  font-size: 13.5px; line-height: 1.6; overflow-x: auto;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  /* E8: tab-size 2+滚动圆角——代码块现代观感 */
+  tab-size: 2;
+}
+.ProseMirror code {
+  background: var(--bg-secondary); border-radius: 4px;
+  padding: 1px 5px; font-size: 13px;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+}
+.ProseMirror pre code { background: transparent; padding: 0; }
+.ProseMirror hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+.ProseMirror ul, .ProseMirror ol { padding-left: 24px; }
+.ProseMirror li { margin-bottom: 4px; }

@@ -1,0 +1,595 @@
+
+/* ============================================================
+   TodayView — V19 移动端页面1
+   ============================================================ */
+
+.today-header { padding: 8px 4px 12px; }
+.today-date { font-size: 20px; font-weight: 600; line-height: 1.3; }
+.today-sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; display: flex; align-items: center; gap: 8px; }
+
+.insight-card { display: flex; gap: 10px; align-items: flex-start; }
+.insight-icon { color: var(--brand); flex: 0 0 auto; margin-top: 1px; }
+.insight-text { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+.task-section { margin-bottom: 4px; }
+.task-section-head {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  padding: 10px 4px; border: none; background: transparent;
+  font-size: 13px; font-weight: 500; color: var(--text-secondary);
+  cursor: pointer;
+}
+.task-section-head .count {
+  flex: 1; text-align: left; color: var(--text-tertiary); font-weight: 400;
+}
+.task-section-head .chev { transition: transform var(--motion-normal); color: var(--text-tertiary); }
+.task-section.open .chev { transform: rotate(90deg); }
+.task-section-body { overflow: hidden; }
+.task-section.collapsed .task-section-body { display: none; }
+
+.task-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 4px; border-bottom: 1px solid var(--border);
+  position: relative; touch-action: pan-y;
+  /* 11-08 23:10: 长按删除手势——禁系统长按文本选择菜单/呼出,防双弹。 */
+  -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
+}
+.task-item:last-child { border-bottom: none; }
+.task-check {
+  width: 20px; height: 20px; flex: 0 0 auto; margin-top: 2px;
+  border: 1.5px solid var(--border); border-radius: 4px;
+  background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-on-brand); padding: 0;
+}
+.task-check.checked { background: var(--success); border-color: var(--success); }
+.task-check svg { display: none; }
+.task-check.checked svg { display: block; }
+.task-body { flex: 1; min-width: 0; }
+.task-text { font-size: 15px; line-height: 1.5; color: var(--text-primary); word-break: break-word; }
+.task-item.done .task-text { color: var(--text-tertiary); text-decoration: line-through; }
+.task-meta { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 12px; color: var(--text-tertiary); }
+.task-due { color: var(--warning); }
+.task-due.overdue { color: var(--danger); font-weight: 700; }
+
+/* ===== E17 任务中心增强（TA 19:30）===== */
+/* 统计头: 完成率环+三数位 */
+.task-stats-row {
+  display: flex; gap: 10px; align-items: center;
+  padding: 14px 4px 6px;
+}
+.task-stat {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 6px;
+}
+.task-stat-ring {
+  width: 46px; height: 46px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.task-stat-ring::after {
+  content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--bg-card);
+}
+.task-stat-ring-num { position: relative; font-size: 12px; font-weight: 700; color: var(--text-primary); }
+.task-stat-num { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+.task-stat-label { font-size: 11px; color: var(--text-tertiary); }
+.chip-row-sep { flex: 0 0 1px; height: 22px; background: var(--border); margin: 0 4px; align-self: center; }
+
+/* 日期分组: 组头+计数 */
+.task-group { margin-bottom: 10px; }
+.task-group-head {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600; color: var(--text-secondary);
+  padding: 8px 8px 6px;
+}
+.task-group-head.danger { color: var(--danger); }
+.task-group-count {
+  font-size: 11px; color: var(--text-tertiary);
+  background: var(--bg-secondary); border-radius: 99px; padding: 1px 7px;
+}
+.task-sub-prog { font-size: 11px; color: var(--brand); font-weight: 600; }
+
+/* 优先级: 色点行内件+捕获三段 */
+.task-prio-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  vertical-align: middle;
+}
+.task-prio-dot-btn {
+  border: none; background: transparent; padding: 6px 2px; cursor: pointer;
+  display: flex; align-items: center;
+}
+.task-prio-dot-btn .task-prio-dot { width: 10px; height: 10px; box-shadow: 0 0 0 3px var(--bg-card); }
+.task-prio-row {
+  display: flex; gap: 6px; margin-bottom: 10px;
+}
+.task-prio-seg {
+  flex: 1; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-secondary); color: var(--text-secondary);
+  font-size: 12px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.task-prio-seg.on { border-color: var(--brand); background: var(--brand-soft); color: var(--text-primary); font-weight: 600; }
+.task-note-link { color: var(--brand); display: inline-flex; align-items: center; gap: 2px; }
+.task-swipe-del {
+  position: absolute; right: 0; top: 8px; bottom: 8px; width: 0;
+  overflow: hidden; border: none; border-radius: 8px;
+  background: var(--danger); color: var(--text-on-brand); font-size: 13px;
+  transition: width var(--motion-normal);
+  display: flex; align-items: center; justify-content: center;
+}
+.task-swipe-del.show { width: 64px; }
+
+/* 本周日历 — 2026-10-28 可点（div→button：清按钮默认样式+可点反馈） */
+.week-calendar { display: flex; gap: 4px; }
+.week-day {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 0; border-radius: 8px; font-size: 12px; color: var(--text-secondary);
+  background: none; border: none; cursor: pointer; font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.week-day:active { background: var(--bg-secondary); }
+.week-day .d { font-size: 15px; font-weight: 500; color: var(--text-primary); }
+.week-day.today { background: var(--brand-soft); color: var(--brand); }
+.week-day.today .d { color: var(--brand); font-weight: 600; }
+.week-dot { width: 4px; height: 4px; border-radius: 50%; background: transparent; }
+.week-dot.has { background: var(--brand); }
+
+/* 重点笔记 mini */
+.mini-note { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.mini-note:last-child { border-bottom: none; }
+.mini-note-title { flex: 1; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-note-time { font-size: 12px; color: var(--text-tertiary); }
+
+/* 番茄钟 */
+.pomodoro { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 4px 0; }
+.pomo-time { font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 2px; line-height: 1; }
+.pomo-time.running { color: var(--brand); }
+.pomo-btns { display: flex; gap: 8px; }
+
+/* ============================================================
+   知识库列表 — V19 移动端页面3
+   ============================================================ */
+
+.note-list { display: flex; flex-direction: column; }
+.note-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  position: relative;
+  box-shadow: var(--shadow-xs);
+  transition: background var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-normal), transform var(--motion-fast);
+  box-shadow: var(--shadow-sm);
+}
+.note-card:active {
+  background: var(--bg-secondary);
+  transform: scale(0.985); /* E8 按压微缩——触觉反馈（Apple HIG 轻触感） */
+}
+.note-card.swiped { background: var(--danger); border-color: transparent; }
+.note-card.swiped .note-title, .note-card.swiped .note-snippet, .note-card.swiped .note-meta { color: var(--text-on-brand); }
+.note-card-body { flex: 1; min-width: 0; }
+.note-title { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-snippet {
+  font-size: 13px; color: var(--text-secondary); margin-top: 2px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.note-meta { font-size: 12px; color: var(--text-tertiary); margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+.task-red-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--danger); flex: 0 0 auto; }
+.note-card-chevron { color: var(--text-tertiary); flex: 0 0 auto; }
+.swipe-delete {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: var(--bg-primary); color: var(--danger); border: 1px solid var(--border);
+  border-radius: 8px; min-height: 36px; padding: 0 14px; font-size: 13px; font-weight: 500;
+}
+/* VIVO 原子笔记对标（NOTEBOOK-OPT-01）: 右滑收藏——绿色态+左侧钮位。 */
+.note-card.dragging { opacity: 0.55; transform: scale(0.97); box-shadow: var(--shadow-drag); z-index: 5; position: relative; }
+.note-card.drag-over { border-top: 2px solid var(--brand); }
+.note-card.swiped-fav { background: var(--brand); border-color: transparent; }
+.note-card.swiped-fav .note-title, .note-card.swiped-fav .note-snippet, .note-card.swiped-fav .note-meta { color: var(--text-on-brand); }
+.swipe-fav {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  background: var(--bg-primary); color: var(--brand); border: 1px solid var(--border);
+  border-radius: 8px; min-height: 36px; padding: 0 14px; font-size: 13px; font-weight: 600;
+}
+
+/* 标签 */
+.tag {
+  display: inline-flex; align-items: center;
+  font-size: 11px; color: var(--text-secondary);
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: 4px; padding: 1px 6px;
+}
+
+/* 空状态 — V19 极简文字引导 */
+.empty-state { text-align: center; padding: 48px 24px; color: var(--text-tertiary); }
+.empty-text { font-size: 14px; line-height: 1.6; }
+
+/* ============================================================
+   搜索中心 — V19 移动端页面5
+   ============================================================ */
+
+.search-hero { padding: 8px 0 12px; }
+.search-hero-input {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 0 12px; background: var(--bg-primary);
+}
+.search-hero-input:focus-within { border-color: var(--brand); }
+.search-hero-input input {
+  flex: 1; min-height: 48px; border: none; outline: none;
+  background: transparent; font-size: 15px; color: var(--text-primary);
+}
+.search-hint { font-size: 12px; color: var(--text-tertiary); margin-top: 8px; line-height: 1.5; }
+.search-history { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+/* DK-CALENDAR-01 黄历宜忌 — 变量取色自动适配暗色 */
+.almanac {
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--bg-secondary); border-radius: 10px;
+  padding: 8px 12px; margin: 0 0 8px;
+}
+.almanac-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.almanac-tag {
+  flex-shrink: 0; width: 18px; height: 18px; border-radius: 5px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: var(--text-on-brand);
+}
+.almanac-tag.yi { background: var(--cal-yi); }
+.almanac-tag.ji { background: var(--cal-ji); }
+.almanac-item { font-size: 12px; color: var(--text-secondary); }
+.almanac-item::after { content: ' '; }
+
+/* ============================================================
+   DK-CALENDAR-01 任务 2/3 — 月/日双视图 + 美观渲染精修
+   ============================================================ */
+.cal-mode-seg { display: flex; gap: 2px; margin-left: auto; }
+/* 日视图时间轴（08-22） */
+.day-axis { display: flex; flex-direction: column; }
+.day-axis-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 6px 4px; border-bottom: 1px solid var(--bg-secondary);
+  animation: calAxisIn var(--motion-normal) ease both;
+}
+.day-axis-row.all-day { background: var(--bg-secondary); border-radius: 8px; margin-bottom: 4px; }
+/* 11-06 18:47 ②: all-day 行 time 列同 26——「全天」与时段刻度同列右对齐,items 左界一顺。 */
+.day-axis-hours .day-axis-row.all-day .day-axis-time { flex: 0 0 20px; width: 20px; box-sizing: border-box; } /* 11-08 16:59: 同步 26→20 */
+.day-axis-time {
+  flex: 0 0 52px; font-size: 11px; color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums; /* 23:37: padding-top 3 真根——后段不覆同名属性,i 心偏 3.5 */
+}
+.day-axis-items { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+.day-axis-item {
+  font-size: 12px; padding: 3px 10px; border-radius: 99px;
+  cursor: pointer; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: transform var(--motion-normal) ease;
+}
+.day-axis-item:active { transform: scale(0.96); }
+.day-axis-item.task { background: var(--day-axis-task-bg); color: var(--brand); }
+.day-axis-item.note { background: var(--day-axis-note-bg); color: var(--cal-note); }
+.day-axis-item.diary { background: var(--day-axis-diary-bg); color: var(--cal-diary); }
+@keyframes calAxisIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* 任务 3：月历按压+翻月动效（无 FLIP——key 重挂触发） */
+.cal-day-btn { transition: transform var(--motion-normal) ease; }
+.cal-day-btn:active { transform: scale(0.96); }
+.cal-grid { animation: calAxisIn var(--motion-normal) ease both; grid-auto-rows: 52px; grid-template-rows: 22px; }
+/* 任务 3：节假日红/调休金暗色模式可读性（亮度抬升） */
+[data-theme='dark'] .cal-lunar.fest { color: var(--cal-fest-dark); }
+[data-theme='dark'] .cal-day.workday .cal-lunar { color: var(--cal-workday-dark); border-color: var(--cal-workday-dark); }
+[data-theme='dark'] .day-axis-item.note { background: var(--day-axis-note-bg-dark); color: var(--cal-note-dark); }
+[data-theme='dark'] .day-axis-item.diary { background: var(--day-axis-diary-bg-dark); color: var(--cal-diary-dark); }
+
+/* ============================================================
+   DK-CALENDAR-02 — 事件角标 + 编辑 sheet 字段
+   ============================================================ */
+.cal-ev-dots {
+  position: absolute; bottom: 2px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 3px;
+}
+.cal-ev-dot { display: block; width: 4px; height: 4px; border-radius: 50%; }
+.cal-day.sel .cal-ev-dot { box-shadow: 0 0 0 1px var(--badge-outline); }
+.ev-field {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 10px; font-size: 13px;
+}
+.ev-field > span:first-child { flex: 0 0 40px; color: var(--text-tertiary); }
+.ev-field input[type='datetime-local'] {
+  flex: 1; padding: 6px 8px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg-secondary);
+  color: var(--text-primary); font-size: 13px; font-family: inherit;
+}
+.ev-check input { width: 18px; height: 18px; }
+.ev-colors { flex: 1; display: flex; gap: 8px; flex-wrap: wrap; }
+.ev-color {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid transparent; cursor: pointer;
+  transition: transform var(--motion-normal) ease;
+}
+.ev-color:active { transform: scale(0.92); }
+.ev-color.sel { border-color: var(--text-primary); box-shadow: 0 0 0 2px var(--bg-primary); }
+.ev-freq-seg {
+  flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+}
+.ev-freq {
+  padding: 6px 4px; border-radius: 8px; font-size: 12px;
+  background: var(--bg-secondary); color: var(--text-secondary);
+  border: 1px solid transparent; cursor: pointer;
+}
+.ev-freq.sel {
+  background: var(--accent-soft);
+  color: var(--accent); border-color: var(--accent);
+}
+.ev-interval input {
+  width: 52px; padding: 4px 6px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--bg-secondary);
+  color: var(--text-primary); text-align: center; font-size: 13px;
+}
+.ev-weekdays { flex: 1; display: flex; gap: 6px; }
+.ev-wd {
+  width: 30px; height: 30px; border-radius: 50%; font-size: 12px;
+  background: var(--bg-secondary); color: var(--text-secondary);
+  border: 1px solid var(--border); cursor: pointer;
+}
+.ev-wd.sel {
+  background: var(--accent); color: var(--text-on-brand); border-color: var(--accent);
+}
+.ev-lunar-hint {
+  margin-top: 8px; font-size: 12px; color: var(--text-tertiary);
+  background: var(--bg-secondary); border-radius: 8px; padding: 8px 10px;
+}
+
+/* ============================================================
+   DK-CALENDAR-04 — 周/年/列表视图 + 提醒段
+   ============================================================ */
+/* 11-05 12:16 ②③: 周=天列×24h 网格——左竖线=周日列左界（时间刻度右对齐贴线）;横线 48px 共享单线。 */
+/* 11-05 13:54 根修: 容器限高 480 时 flex 压缩——time span 48→20px、天列拉伸,两组横线完全错乱。
+   改: 整体垂直滚动（time+days 同容器同步滚）+内容定全高 1152（24×48）。 */
+.week-axis {
+  display: flex; overflow: hidden; overflow-y: auto; margin-top: 4px;
+  max-height: calc(100vh - 320px);
+}
+/* 11-06 17:29 ③: 周/日铺满整屏抵底导航——view 高=content100%-60（fixed tabbar 56+4 缝）,flex 链伸展。 */
+.view.cal-scroll-mode {
+  display: flex; flex-direction: column;
+  height: calc(100% - 52px); box-sizing: border-box;
+  padding-bottom: 0;
+}
+.view.cal-scroll-mode .card.cal-card {
+  display: flex; flex-direction: column; flex: 1; min-height: 0;
+  margin-bottom: 0; padding-bottom: 0;
+}
+.view.cal-scroll-mode .week-axis { flex: 1; max-height: none; min-height: 0; }
+.view.cal-scroll-mode .day-axis { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.view.cal-scroll-mode .day-axis-hours { flex: 1; max-height: none; min-height: 0; }
+/* 11-06 17:29 ④: 周列头对齐轴首列——头区左让 46（times 列宽）+列间 gap 归零同 days 分隔,周日=第一列。 */
+.view.cal-scroll-mode .week-grid {
+  margin-left: 20px; column-gap: 0; /* 11-06 18:47 ②: 26 同步;11-08 16:59: 26→20 */
+}
+.view.cal-scroll-mode .week-grid .week-col { min-width: 0; }
+/* 11-06 18:47 ③: 周日一二三四五六行去所有竖线——不引入框线到本行。 */
+/* 11-05 18:13 用户令: 时间列无线（线只在日程区）;刻度数值中心对齐右侧对应横线（行底分界）。
+   字底贴行底+下移半字（i translateY 6）→中心≈47.5=分界线。 */
+/* 11-05 23:37 用户令: 0 点对齐日程区首线——字心=行顶（h 点=h×48 分界）;padding-top 6 容 i 上移不裁。 */
+.week-times {
+  /* 11-06 18:47 ②: 刻度压缩 46→26（去 :00 后两位数字）——线/三角/任务区整体左移。
+     11-08 16:59 用户令: 再次左移 26→20（两位数字 12px+3 距实需 ~15）——日程区再 +6px。 */
+  flex: 0 0 20px; display: flex; flex-direction: column;
+  padding-top: 0; background: transparent;
+}
+.week-times span {
+  flex: 0 0 48px; height: 48px; box-sizing: border-box; /* shrink 0——限高不压行 */
+  display: flex; align-items: flex-start; justify-content: flex-end;
+  padding-right: 3px;
+}
+.week-times span i {
+  font-style: normal; font-size: 10px; color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums; line-height: 1.3;
+  transform: translateY(-6px);
+}
+/* 11-06 12:19 ①: 顶空格（0 之上留格线）/24 点字心=末行顶线。 */
+.week-times .wt-pad { visibility: hidden; }
+.week-times .wt-24 i { transform: translateY(-6px); }
+.week-days {
+  flex: 1; display: flex; position: relative;
+  /* 11-06 12:19 ①: 1248=48(顶空格)+24×48+48(底空格)——0 之上/24 之下各留格线。 */
+  min-height: 1248px;
+  border-top: 1px solid var(--border); border-right: 1px solid var(--border);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 47px, var(--border) 47px 48px);
+}
+.week-day-col {
+  flex: 1 1 0; position: relative;
+  min-height: 1248px;
+  border-left: 1px solid var(--border);
+  min-width: 0; overflow: visible; /* 11-06 12:19: ev top+48 后越顶格,events 挂 col 相对仍内——留 hidden 保溢裁,改回 */
+  overflow: hidden;
+}
+.week-ev {
+  position: absolute; left: 2px; right: 2px;
+  border: none; border-radius: 6px;
+  font-size: 10px; line-height: 1.25; text-align: left;
+  padding: 2px 4px; overflow: hidden;
+  background: var(--bg-secondary); color: var(--text-secondary);
+  white-space: nowrap; text-overflow: ellipsis;
+}
+.week-ev.event {
+  background: var(--accent-soft-bg); color: var(--link-blue);
+  font-weight: 600;
+}
+.week-ev.task { background: var(--brand-soft); color: var(--cal-accent); }
+/* 11-08 22:19 用户令: 放不下字的块（<30min 或同列重叠）→色点表示「有几件事」。
+   absolute 居中不受块高 8px/padding 裁剪;色随 kind（event 蓝/task accent,currentColor 继承块字色）。 */
+.week-ev .we-dot {
+  position: absolute; left: 50%; top: 50%;
+  width: 6px; height: 6px; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: currentColor; opacity: 0.9;
+}
+.week-ev.dot { overflow: visible; }
+/* 11-08 08:41 ①: ::after border 三角退役——DPR3 光栅量化黑洞(0.1px 调整被物理px取整吞掉,
+   -3.5 与 -3.6 真机渲染全同)根除。三角改 SVG 矢量(JSX 内嵌 .now-tri):
+   - 矢量 path AA 栅格化: 顶点亚像素连续,dy 小数→AA 覆盖度渐变,0.1px 级微调真实生效;
+   - 几何链(Playwright 实测标定): svg absolute 包含块=线盒 padding box(线 border-top 2px 下沿),
+     triTop = 线盒顶 + 2 + dy;三角心 = triTop + 3;线心 = 线盒顶 + 1 → **对心 dy = -4**
+     (DPR3 真机 -4×3=-12 物理 px 天然整数,量化零损耗);
+   - 后续微调只改 dy 一个常数(下移 0.4 → -4.4);真机残余系统差(旧 border 实证 +1 物理行):
+     PIL 扫真机截图一次定补偿并入 dy,终身稳定不再试错。 */
+.week-now {
+  /* 11-06 12:19 ②③: 挂 week-days 直子——贯整周 7 列（原仅当天列内）;右端小三角（偏小一点点）。 */
+  position: absolute; left: 0; right: 0; height: 0;
+  border-top: 2px solid var(--cal-accent); z-index: 3; pointer-events: none;
+}
+.now-tri {
+  /* 11-08 08:41: SVG 三角通用定位——left 0 对齐线左(旧 left 0 语义保持);
+     dy=-4 对心(几何链见上段,Playwright 实测: 心=线心 精确成立);亚像素微调唯一旋钮。 */
+  position: absolute; left: 0; top: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+}
+/* 11-08 22:01 ①: 周几条独立行——紧贴年月周日日程页签下,7 列 1fr 与 week-grid 同列。
+   margin-left 20 同步（cal-scroll-mode 下与刻度列/列头对齐——周几字正落每列中央）。 */
+.view.cal-scroll-mode {
+  /* 11-09 15:39 用户令: 真机左右滑根修配套——竖滚交给浏览器,横向手势全给 JS
+     (默认 auto 下 week-grid overflow-x 容器会在判定期吞横向 touch 流)。 */
+  touch-action: pan-y;
+}
+.week-wd-strip {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  margin: 2px 0 0;
+  touch-action: pan-y; /* 11-09 15:39: 周几条横滑=翻周,禁原生横滚吞手势 */
+}
+.view.cal-scroll-mode .week-wd-strip { margin-left: 20px; }
+.week-wd-strip span {
+  text-align: center; font-size: 11px; line-height: 1;
+  color: var(--text-tertiary); padding: 4px 0 2px;
+}
+.week-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 4px; margin-top: 8px;
+  overflow-x: auto;
+  touch-action: pan-y; /* 11-09 15:39: 真机横滑翻周——列头区禁原生横滚吞 touch 流(overflow-x 留给桌面窄窗滚轮) */
+}
+/* 11-04 07:39 ①②: 列=纯表头（事件片退役归 24h 轴）——灰底+180px 空高同删,今日列灰框根除。 */
+.week-col {
+  min-width: 46px; display: flex; flex-direction: column;
+}
+/* 11-04 08:51 ②三令: ①取消日块所有边框（button 原生 outset 黑框根除,today outline 废）
+   ②今日=accent 红字粗（深色 cal-fest-dark 抬亮,同月历暗节红）
+   ③选中=类月历 sel 描框（accent 1px radius8）+底线加粗+中央 V 内凹三角。 */
+/* 11-04 19:51 ①: head min-height 54——原 ~40px 容不下 42×48 框,下边越界被 day-axis 顶部盖住=「下边框没有线」。 */
+.week-col-head { border: none; outline: none; background: transparent; min-height: 52px; /* 11-08 22:01 ②: 68→52——wd 上移后两行(num+lunar) */ }
+.week-col, .week-col:focus, .week-col-head:focus { outline: none; }
+.week-col.today .week-num { color: var(--cal-accent); font-weight: 700; }
+[data-theme='dark'] .week-col.today .week-num { color: var(--cal-fest-dark); }
+/* 11-04 19:20 ③④: sel=月页同款 42×48 定尺寸描框（::before,与 cal-day-btn.sel 完全一致）;
+   底线下实心闭环 accent 三角 16×8（原开口 V 填底色看不出三角——实心+加大+闭环）。 */
+.week-col.sel { position: relative; border: none; border-radius: 0; }
+.week-col.sel::before {
+  /* 11-08 23:10 用户令: top 6→2 上移——框 2~44 心=23 ≈内容群(7~38)心 22.5,字居框中;
+     框底 44 < head 52 下边线露 8px。 */
+  content: ''; position: absolute; left: 50%; top: 2px; transform: translateX(-50%);
+  width: 42px; height: 42px;
+  border: 1px solid var(--cal-accent); border-radius: 10px;
+  pointer-events: none;
+}
+/* 11-04 21:22 用户令: 周页三角取消（太难看）——sel 只留 42×48 描框（::before）。 */
+.week-col-head {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 7px 0 4px; gap: 2px; cursor: pointer; background: transparent; /* 11-08 22:19: 6→7 配 42 框垂直居中(num7~28+lunar30~38 vs 框6~48) */
+}
+/* 11-09 17:46 ④(纠偏): 周页 24h 轴时间格选中框（点灰区交织格）——同日页 slot-sel 观感体系。
+   格框 pointer-events none(不挡事件块/列点击),唯加号可点。列头 week-head-add 方案已撤。 */
+.week-slot-sel {
+  position: absolute; z-index: 1;
+  box-sizing: border-box;
+  border: 1.5px solid var(--link-blue); border-radius: 10px;
+  background: var(--accent-faint-bg);
+  pointer-events: none;
+}
+.week-slot-sel .slot-plus {
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.week-wd { font-size: 11px; color: var(--text-tertiary); }
+/* 11-04 23:31 ②: 周条农历小字（同月历 cal-lunar 观感）。 */
+.week-lunar { font-size: 8px; color: var(--text-tertiary); letter-spacing: -0.1px; line-height: 1; margin-top: 2px; /* 11-08 22:01 ②: 10→2 撤「推出框底」——农历并入 sel 框（用户令）;框 48: top4+num21+mt2+lunar8=底35<52 富余 */ }
+.week-lunar.fest { color: var(--cal-accent); }
+[data-theme='dark'] .week-lunar.fest { color: var(--cal-fest-dark); }
+.week-num { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.week-col.today .week-num { color: var(--accent); }
+.week-col-items {
+  flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 4px 3px;
+  overflow-y: auto;
+}
+.week-col-items .day-axis-item { font-size: 10px; padding: 3px 4px; }
+.week-more { font-size: 10px; color: var(--text-tertiary); padding: 2px 4px; }
+.year-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
+}
+/* 11-02 07:12 用户指令: 年模式填充整屏——view→card→year-vivo→grid 全链 flex 拉伸
+   +4 行均分（格高弹性+日期行 6 行均分垂直居中）;仅 .cal-year-fill 下生效,月模式零影响。 */
+.view.cal-year-fill { height: calc(100% - 56px); display: flex; flex-direction: column; padding-bottom: 0; }
+.view.cal-year-fill > .card { flex: 1; display: flex; flex-direction: column; min-height: 0; padding-bottom: 0; }
+.view.cal-year-fill .year-vivo { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.view.cal-year-fill .year-grid { flex: 1; min-height: 0; grid-template-rows: repeat(4, minmax(0, 1fr)); margin-top: 8px; }
+.view.cal-year-fill .ym-dates { flex: 1; grid-template-rows: repeat(6, minmax(0, 1fr)); min-height: 0; }
+.view.cal-year-fill .ym-dates i { display: flex; align-items: center; justify-content: center; }
+.year-month {
+  border-radius: 10px; background: var(--bg-secondary); padding: 10px 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  cursor: pointer; transition: transform var(--motion-normal) ease;
+}
+.year-month:active { transform: scale(0.96); }
+.ym-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.ym-dots { display: flex; gap: 3px; min-height: 6px; }
+.ym-dot { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.ev-list { margin-top: 8px; }
+.ev-list-filters { display: flex; gap: 6px; margin-top: 8px; }
+.ev-list-group { margin-top: 10px; }
+.ev-list-head {
+  font-size: 12px; font-weight: 600; color: var(--text-tertiary);
+  padding: 4px 2px; border-bottom: 1px solid var(--border);
+}
+.ev-list-item {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 8px 6px; background: transparent; cursor: pointer;
+  border-radius: 8px; text-align: left;
+}
+.ev-list-item:active { background: var(--bg-secondary); }
+.ev-list-dot { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; }
+.ev-list-time { flex: 0 0 38px; font-size: 12px; color: var(--text-tertiary); }
+.ev-list-title { flex: 1; font-size: 13px; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-list-badge {
+  flex: 0 0 auto; font-size: 10px; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 4px; padding: 1px 4px;
+}
+.ev-reminders { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+.ev-rem { display: inline-flex; align-items: center; gap: 2px; }
+.ev-rem-btn {
+  padding: 4px 10px; border-radius: 14px; font-size: 12px;
+  background: var(--bg-secondary); color: var(--text-secondary);
+  border: 1px solid var(--border); cursor: pointer;
+}
+.ev-rem.sel .ev-rem-btn {
+  background: var(--accent); color: var(--text-on-brand); border-color: var(--accent);
+}
+.ev-rem-alarm {
+  width: 22px; height: 22px; border-radius: 50%; font-size: 11px;
+  background: var(--bg-secondary); color: var(--text-tertiary);
+  border: 1px solid var(--border); cursor: pointer;
+}
+.ev-rem-alarm.on {
+  background: var(--cal-diary); color: var(--text-on-brand); border-color: var(--cal-diary);
+}
+
+.result-section-title {
+  font-size: 13px; font-weight: 500; color: var(--text-secondary);
+  padding: 12px 4px 8px;
+}
+.search-hit-score { color: var(--brand); font-size: 12px; }
+
+/* AI SQL 审计折叠 */
+.sql-audit { font-size: 11px; color: var(--text-tertiary); line-height: 1.6; word-break: break-all; font-family: 'SFMono-Regular', Consolas, monospace; }

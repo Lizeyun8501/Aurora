@@ -1,0 +1,155 @@
+
+/* ============================================================
+   AppBar — 实色 + 细分割线（去毛玻璃）
+   ============================================================ */
+
+.app-bar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 12px;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border);
+}
+.app-bar-title { font-size: 17px; font-weight: 600; flex: 1; }
+.app-bar-actions { display: flex; align-items: center; gap: 4px; }
+
+.icon-btn {
+  width: 40px; height: 40px; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  border: none; border-radius: 8px;
+  background: transparent; color: var(--text-primary);
+  cursor: pointer;
+}
+.icon-btn:active { background: var(--brand-soft); }
+.icon-btn svg { display: block; }
+
+/* 同步状态徽章 — V19 §1.3 */
+.sync-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-secondary);
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+}
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.sync-dot.ok { background: var(--success); }
+.sync-dot.warn { background: var(--warning); }
+.sync-dot.err { background: var(--danger); }
+.sync-dot.off { background: var(--text-tertiary); }
+
+/* ============================================================
+   底部 Tab 栏 — V19 §3.1 五入口常驻
+   ============================================================ */
+
+.tab-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: flex;
+  background: var(--bg-primary);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab-item {
+  flex: 1; height: 56px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; border: none; background: transparent;
+  color: var(--text-secondary); font-size: 11px;
+  cursor: pointer;
+}
+.tab-item.active { color: var(--brand); font-weight: 500; }
+.tab-item svg { display: block; }
+
+/* ============================================================
+   收集箱 — C-01/ADR-007（GTD 收集→处理）
+   ============================================================ */
+.inbox-view { padding: 12px 14px 8px; }
+.inbox-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.inbox-count { font-size: 12px; color: var(--text-secondary); }
+.inbox-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.inbox-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.inbox-item-text { font-size: 14px; line-height: 1.5; word-break: break-all; }
+.inbox-item-actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+.inbox-item-actions .btn { padding: 4px 10px; font-size: 12px; min-height: 32px; }
+
+/* C-01/ADR-007: FAB 键盘避让——软键盘弹起（visualViewport 收缩）隐藏,
+   不遮挡输入区;aria-hidden 同步（PW 断言锚）。 */
+.fab.fab-kb-hidden { display: none; }
+
+/* 悬浮捕获按钮 — 永不隐藏 V19 §3.1（2026-10-28 圆形化——用户指令） */
+.fab {
+  /* C-07: 手势条/刘海机型——bottom 含 env(safe-area-inset-bottom) 补偿
+   * （72=TabBar 56+16 间隙基准,安全区叠加不遮挡不悬空） */
+  position: fixed; right: 16px;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 55;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--brand); color: var(--text-on-brand);
+  border: none; cursor: pointer;
+  box-shadow: var(--shadow-md);
+  display: flex; align-items: center; justify-content: center;
+}
+.fab:active { background: var(--brand-pressed); }
+/* 11-02 23:33: 「今」透明圆——VLM 读图规格: 半透明底+红今字,垂直叠于 FAB 上方（136=FAB顶+12）;年模式 solo 落 FAB 原位。 */
+/* 11-03 08:31 报障②③: 真·描边透明圆（bg 0.24+1.5px 边,弃 blur 与 0.72 实底）;间距 12→20（144=FAB 顶 124+20,离加号更远。 */
+.fab-today {
+  /* C-07: 与 .fab 同步 safe-area 补偿（垂直叠 FAB 上方,144=72+52+20） */
+  position: fixed; right: 16px;
+  bottom: calc(144px + env(safe-area-inset-bottom, 0px)); z-index: 55;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--fab-glass-bg);
+  border: 1.5px solid var(--fab-glass-border);
+  color: var(--cal-accent); cursor: pointer;
+  font-size: 17px; font-weight: 700; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  animation: fab-today-in var(--motion-normal) ease;
+}
+.fab-today:active { background: var(--fab-glass-active); }
+.fab-today-solo { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+[data-theme='dark'] .fab-today { background: var(--fab-glass-bg-dark); border-color: var(--fab-glass-border-dark); color: var(--cal-accent); }
+@keyframes fab-today-in { from { opacity: 0; transform: scale(0.7); } }
+
+/* ============================================================
+   卡片 — V19 §4.1: 8px 圆角 · 极轻阴影 · 4px 栅格
+   ============================================================ */
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.card-title { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.card-row { display: flex; align-items: center; gap: 8px; }
+
+/* ============================================================
+   按钮 — V19 §4.2: 主/次要/文字
+   ============================================================ */
+
+.btn {
+  min-height: 40px; padding: 0 16px;
+  border-radius: 8px; font-size: 14px;
+  cursor: pointer; border: 1px solid transparent;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-primary { background: var(--brand); color: var(--text-on-brand); }
+.btn-primary:active { background: var(--brand-pressed); }
+.btn-secondary { background: transparent; border-color: var(--border); color: var(--text-primary); }
+.btn-secondary:active { background: var(--bg-secondary); }
+.btn-text { background: transparent; color: var(--brand); min-height: 36px; }
+.btn-danger-text { background: transparent; color: var(--danger); min-height: 36px; }
+.btn-block { width: 100%; }
+
+/* ============================================================
+   输入框 — V19 §4.3: 8px 圆角 · 聚焦主色
+   ============================================================ */
+
+.input, .search-input, .sync-input {
+  width: 100%; min-height: 40px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg-primary); color: var(--text-primary);
+  font-size: 15px; outline: none;
+}
+.input:focus, .search-input:focus, .sync-input:focus { border-color: var(--brand); }
+.input::placeholder, .search-input::placeholder { color: var(--text-tertiary); font-size: 13px; }
+
+textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height: 1.5; }

@@ -1,0 +1,130 @@
+.ProseMirror a { color: var(--brand); }
+/* ===== E23 斜杠菜单（思源 UX） ===== */
+.slash-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.slash-cell {
+  display: flex; align-items: center; gap: 10px;
+  border: none; background: var(--bg-secondary); border-radius: 10px;
+  padding: 8px 10px; cursor: pointer; text-align: left;
+}
+.slash-cell:active { border-color: var(--brand); transform: scale(0.98); }
+.slash-glyph {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 7px; flex: 0 0 auto;
+  background: var(--brand-soft); color: var(--brand); font-size: 15px; font-weight: 700;
+}
+.slash-label { font-size: 13px; color: var(--text-primary); }
+
+/* ===== E28c（TA 15:44）: 按压反馈统一——pressing 类（JS 代理保证释放） =====
+ * :active 在 preventDefault mousedown 的面板钮上不释放（E26④ 清 transparent）→无反馈
+ * 「混乱」观感;pressing=pointerdown 加/pointerup+cancel 移除——统一瞬态且必释放。
+ * 语义态（.active 格式高亮/.hl-prev 块高亮）不受影响（specificity 同级后置胜出）。 */
+button.pressing { background: var(--brand-soft) !important; }
+button.pressing.ctx-item, button.pressing.ctx-cancel { background: var(--bg-secondary) !important; }
+button.pressing.danger { background: var(--danger-soft-bg) !important; }
+button:focus, button:focus-visible { outline: none; } /* E28c: focus 残影清（触屏残影诉求——coarse 段保持） */
+/* U-04 ①: 键盘可达性——:focus-visible 只在键盘导航命中（pointer 点击不显示,残影诉求保持）;
+ * 触屏(coarse)设备清零保 E28c,外接键盘走 fine/无匹配段仍可见焦点环。 */
+@media (pointer: fine) {
+  button:focus-visible, a:focus-visible, [role='button']:focus-visible,
+  input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+/* U-13 段①: 动效三档——全（默认 tokens 注入）/减（data-motion=reduced 降档）
+ * /无（下 prefers-reduced-motion 既有 0.01ms 关断——a11y 裁决面零改）。
+ * 减动效档=转场保留但时长压缩（设置面开关另卡——属性档先行可测）。 */
+[data-motion="reduced"] {
+  /* !important: 压过 main.tsx 内联注入（inline style 非 important——
+   * important 声明 cascade 胜;减档=显式降档语义） */
+  --motion-fast: 80ms !important;
+  --motion-normal: 120ms !important;
+  --motion-slow: 160ms !important;
+}
+/* U-04 ②: 减弱动效偏好——全转场/脉冲/呼吸动画关断（WCAG 2.3.3） */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ===== E27 树拖动可视 ===== */
+.nt-row.dragging { opacity: .45; }
+.nt-row.drag-over { background: var(--brand-soft); border-radius: 8px; box-shadow: inset 0 0 0 2px var(--brand); }
+.tree-drag-tip { position: sticky; top: 0; z-index: 5; background: var(--brand); color: var(--text-on-brand); font-size: 12px; padding: 6px 12px; border-radius: 8px; margin-bottom: 6px; }
+
+/* ===== E28b: 重命名输入 ===== */
+.rename-input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-secondary); color: var(--text-primary); font-size: 14px; }
+
+/* ===== E27（TA 23:16）: 长按上下文菜单/删除确认 sheet ===== */
+.ctx-sheet-backdrop { position: fixed; inset: 0; z-index: 90; background: var(--overlay-sheet); display: flex; align-items: flex-end; animation: fadeIn var(--motion-fast); }
+.ctx-sheet { width: 100%; background: var(--bg-primary); border-radius: 16px 16px 0 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; animation: sheetUp var(--motion-normal) cubic-bezier(.2, .9, .3, 1); }
+@keyframes sheetUp { from { transform: translateY(40px); opacity: .4; } to { transform: translateY(0); opacity: 1; } }
+.ctx-sheet-title { font-size: 14px; font-weight: 600; color: var(--text-primary); padding: 4px 8px 8px; }
+.ctx-item { display: flex; align-items: center; gap: 8px; padding: 13px 14px; border: none; background: var(--bg-secondary); border-radius: 12px; font-size: 14px; color: var(--text-primary); cursor: pointer; text-align: left; }
+.ctx-item:active { background: var(--brand-soft); }
+.ctx-item.danger { color: var(--red-text); }
+.ctx-cancel { color: var(--text-secondary); }
+
+/* ===== E25（TA 17:32）: 导出保存位置 ===== */
+.export-dir-row { display: flex; align-items: center; gap: 8px; padding: 10px 16px; }
+.export-dir-label { flex: 1; font-size: 12px; color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.export-dir-btn { border: 1px solid var(--border); background: var(--bg-secondary); border-radius: 8px; padding: 4px 10px; font-size: 12px; color: var(--brand); cursor: pointer; }
+.export-dir-btn:active { background: var(--brand-soft); }
+
+/* ===== E24（TA 22:13）: 容器块三系 ===== */
+.callout-block { border-left: 3px solid var(--brand); background: var(--brand-soft); border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 6px 0; }
+.callout-block[data-callout='tip'] { border-color: var(--tip-border); background: var(--callout-tip-bg); }
+.callout-block[data-callout='important'] { border-color: var(--important-border); background: var(--callout-important-bg); }
+.callout-block[data-callout='warning'] { border-color: var(--warning); background: var(--callout-warning-bg); }
+.callout-block[data-callout='caution'] { border-color: var(--danger); background: var(--callout-caution-bg); }
+.super-block { border: 1px dashed var(--border); border-radius: 10px; padding: 8px; margin: 6px 0; }
+.super-block.super-h { display: flex; flex-direction: row; gap: 8px; overflow-x: auto; }
+.super-block.super-h > * { flex: 0 0 auto; min-width: 160px; }
+.super-block.super-v { display: flex; flex-direction: column; gap: 6px; }
+.tabs-block { border: 1px solid var(--border); border-radius: 10px; margin: 6px 0; overflow: hidden; }
+.tabs-block-nav { display: flex; gap: 2px; background: var(--bg-secondary); padding: 4px 6px 0; }
+.tabs-block-tab { border: none; background: transparent; padding: 6px 12px; border-radius: 8px 8px 0 0; font-size: 13px; cursor: pointer; color: var(--text-tertiary); }
+.tabs-block-tab.on { background: var(--bg-primary); color: var(--brand); font-weight: 700; }
+.tabs-block-body { padding: 10px 12px; }
+
+/* ===== E24（TA 22:13）: 附件/媒体/表情 ===== */
+.embed-media { max-width: 100%; border-radius: 8px; display: block; }
+.embed-file-tag { font-size: 18px; margin-right: 6px; }
+.embed-file-name { font-size: 13px; color: var(--brand); text-decoration: underline; }
+.tb-emoji-tabs { display: flex; gap: 6px; margin: 6px 0 8px; }
+.tb-emoji-tab { border: 1px solid var(--border); background: var(--bg-secondary); border-radius: 8px; padding: 4px 10px; font-size: 16px; cursor: pointer; }
+.tb-emoji-tab.on { border-color: var(--brand); background: var(--brand-soft); }
+.tb-emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; max-height: 132px; overflow-y: auto; }
+.tb-emoji { border: none; background: transparent; font-size: 20px; padding: 5px 0; cursor: pointer; border-radius: 8px; }
+.tb-emoji:active { background: var(--brand-soft); }
+
+/* E10a 光标避让尾垫: 面板期 PM 底垫 120→300——贴底段拉出滚动余量可滚入面板上方安全带 */
+.ProseMirror.e10-cursor-pad { padding-bottom: 300px; }
+.ProseMirror .task-block-row { display: flex; gap: 8px; align-items: flex-start; }
+.ProseMirror p.is-empty::before, .ProseMirror p:only-child:empty::before {
+  content: '开始写作…'; color: var(--text-tertiary); pointer-events: none;
+}
+
+.editor-loading-tip {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 32px; color: var(--text-tertiary); font-size: 13px;
+}
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--border); border-top-color: var(--brand);
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 同步面板（编辑页菜单内） */
+.sync-panel { padding: 4px 0; }
+.sync-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.sync-addr {
+  flex: 1; font-size: 11px; color: var(--text-tertiary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sync-status { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }

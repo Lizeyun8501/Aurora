@@ -1,0 +1,97 @@
+/* ADR-006（B-03）: 令牌变量基线——tokens.ts 真源投影（暗色默认+青主色）。
+   C-09 实化: main.tsx 启动 setProperty 12 键注入（tokens 单源直引）——
+   本块=CSS 回退层（注入前帧/JS 失效兜底）;一致性由 c09TokenBaseline
+   .test.ts 三面对拍锁定（漂移即红）。语义专属色（日历/黄历/语义域）
+   走扩展变量;V19 命名系（--brand/--bg-primary——200+ 消费面）为
+   移动 UI 主题层,与 ADR-006 基线分层并存（收敛=V20 主题卡裁决）。 */
+:root {
+  /* tokens.ts color 12 键投影（ADR §3.1） */
+  --bg-base: #10151C; --bg-surface: #162235; --bg-elevated: #1D2633;
+  --primary: #1B6B7A; --primary-bright: #37DCF2;
+  --text-primary: #E8EDF2; --text-secondary: #9AA7B4; --text-disabled: #5A6672;
+  --success: #3DDB8E; --warning: #E8B33D; --danger: #E85D5D; --focus: #37DCF2;
+  /* 语义域扩展（ADR-006 扩展面——日历/黄历/accent 兼容） */
+  --cal-yi: #059669; --cal-ji: #dc2626; --cal-fest-dark: #F08A8A;
+  --cal-workday-dark: #EAC36A; --cal-note-dark: #34D399; --cal-diary-dark: #FBBF24;
+  --cal-note: #059669; --cal-diary: #B45309;
+  --accent: #2563eb; --link-blue: #3B82F6;
+  /* 编辑器/标注语义（ADR-006 扩展——callout/prev 预览语义色） */
+  --hl-bg: #fef08a; --red-text: #dc2626; --tip-border: #10b981;
+  --important-border: #6366f1; --toast-ink: #111827;
+  /* C-07: shared MobileEditorDock 主题注入（亮默认——接 V19 index.html
+   * data-theme 变量组;暗态由 [data-theme='dark'] 覆写,避免 Dock 白条闪帧） */
+  --m-dock-bg: #ffffff; --m-dock-fg: #1F2937; --m-sheet-bg: #ffffff;
+  /* U-02 语义补充令牌（使用面硬编码等价收编——值=原散点值,视觉零变化） */
+  --text-on-brand: #ffffff;
+  --overlay-sheet: rgba(0,0,0,0.35); --overlay-modal: rgba(17,24,39,0.45);
+  --overlay-sync: rgba(0,0,0,0.4);
+  --shadow-sm: 0 1px 2px rgba(31,41,55,0.04); --shadow-xs: 0 1px 3px rgba(31,41,55,0.04);
+  --shadow-md: 0 2px 8px rgba(31,41,55,0.18); --shadow-lg: 0 4px 16px rgba(31,41,55,0.12);
+  --shadow-drag: 0 4px 14px rgba(0,0,0,0.16); --shadow-pop: 0 4px 16px rgba(0,0,0,0.12);
+  --shadow-sheet: 0 -2px 32px rgba(31,41,55,0.2); --shadow-modal: 0 4px 16px rgba(31,41,55,0.12);
+  --fab-glass-bg: rgba(255,255,255,0.24); --fab-glass-border: rgba(31,41,55,0.32);
+  --fab-glass-active: rgba(255,255,255,0.42);
+  --toast-bg: rgba(31,41,55,0.92);
+  --callout-tip-bg: rgba(16,185,129,0.09); --callout-important-bg: rgba(99,102,241,0.09);
+  --callout-warning-bg: rgba(245,158,11,0.1); --callout-caution-bg: rgba(239,68,68,0.09);
+  --day-axis-task-bg: rgba(59,130,246,0.12); --day-axis-note-bg: rgba(5,150,105,0.10);
+  --day-axis-diary-bg: rgba(217,119,6,0.10);
+  --accent-soft-bg: rgba(59,130,246,0.13); --accent-faint-bg: rgba(59,130,246,0.10);
+  --danger-soft-bg: rgba(220,38,38,0.12); --badge-warn-bg: rgba(224,159,62,0.14);
+  --toast-bg-dark: rgba(229,231,235,0.95); --sync-mask: rgba(0,0,0,0.4);
+  --day-axis-note-bg-dark: rgba(16,185,129,0.15); --day-axis-diary-bg-dark: rgba(245,158,11,0.15);
+  --insert-shadow: inset 0 -1px 0 rgba(0,0,0,0.12);
+  --badge-outline: rgba(255,255,255,0.8);
+  --shadow-toast: 0 1px 3px rgba(31,41,55,0.2); --shadow-quick: 0 1px 4px rgba(0,0,0,0.2);
+  --shadow-soft: 0 2px 10px rgba(0,0,0,0.05); --shadow-soft-dark: 0 2px 10px rgba(0,0,0,0.28);
+  --shadow-fab-cal: 0 4px 12px rgba(255,77,79,0.3), 0 2px 4px rgba(0,0,0,0.12);
+  --divider-bg: rgba(255,255,255,0.10); --divider-active-bg: rgba(55,220,242,0.35);
+  --fab-glass-bg-dark: rgba(15,23,42,0.30); --fab-glass-border-dark: rgba(255,255,255,0.38);
+  --ev-c0: #dc2626; --ev-c1: #2563eb; --ev-c2: #059669; --ev-c3: #d97706; --ev-c4: #7c3aed; --ev-c5: #6b7280;
+  --border-soft: rgba(255,255,255,0.2); --preview-paper: #ffffff;
+  --export-border: rgba(128,128,128,0.3); --export-bg: rgba(128,128,128,0.08);
+  --search-icon: #6366f1;
+}
+
+/* C-07: MobileEditorDock 暗色跟随（V19 变量同组翻转——switch 无白条一帧） */
+[data-theme='dark'] {
+  --m-dock-bg: #111827; --m-dock-fg: #e8eaed; --m-sheet-bg: #1F2937;
+  --toast-bg: var(--toast-bg-dark);
+  --day-axis-note-bg: var(--day-axis-note-bg-dark);
+  --day-axis-diary-bg: var(--day-axis-diary-bg-dark);
+}
+
+/* ============================================================
+   Aurora Mobile v13 — V19 官方界面设计落地
+   原则: 极简克制 · 层级清晰 · 低视觉疲劳 · 功能不隐藏
+   规范: 8px 圆角 / 4px 栅格 / 20px 线性图标 / 无渐变无毛玻璃
+   ============================================================ */
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  /* DK-05M：可视视口高（visualViewport 驱动 --vvh，回退 100%）；键盘态高度由此变量驱动 */
+  height: var(--vvh, 100%);
+  background: var(--bg-primary);
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+
+.view { padding: 12px 16px 88px; }
+
+/* 11-03 18:30 ②: 日历全页签横向满屏+外围框线取消——view 左右 padding 清零,card 去边框/圆角/投影（背景融页面）。 */
+.view.cal-fullview { padding-left: 0; padding-right: 0; }
+.card.cal-card { border: none; border-radius: 0; box-shadow: none; padding: 8px 8px 12px; margin-bottom: 0; }
+
+/* ============================================================
+   V19 §1.4 动效 — 仅基础过渡，无装饰动画
+   ============================================================ */
+
+button, .note-card, .drawer-item, .tab-item { transition: background var(--motion-fast), color var(--motion-fast), opacity var(--motion-fast); }

@@ -1,0 +1,458 @@
+
+/* ============================================================
+   DK-50: 同步体验三组件（badge 常驻 app-bar + 全屏 sheet）
+   逻辑层移植自桌面 DK-48 三组件；样式为 mobile 体系改写
+   （CSS 变量取 --success/--warning/--danger/--brand；sync-dot 族复用）
+   ============================================================ */
+
+/* app-bar 内常驻徽标（状态点 + 队列数 + 冲突红点，颜色不作唯一载体） */
+.sync-gate-badge {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 8px; border: none; border-radius: 8px;
+  background: transparent; font-size: 12px; color: var(--text-secondary);
+}
+.sync-gate-badge:active { background: var(--bg-secondary); }
+.sync-gate-num {
+  min-width: 16px; padding: 0 5px; border-radius: 8px;
+  background: var(--brand); color: var(--bg-primary);
+  font-size: 11px; font-weight: 600; text-align: center; line-height: 16px;
+}
+.sync-red-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--danger); flex: 0 0 auto;
+}
+
+/* 全屏 sheet（L1482 overlay 惯例的底部抽屉形态） */
+.sync-sheet-mask { position: fixed; inset: 0; background: var(--sync-mask); z-index: 70; }
+.sync-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 71;
+  background: var(--bg-primary);
+  border-radius: 16px 16px 0 0;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  max-height: 78vh; overflow-y: auto;
+}
+.sync-sheet-grip {
+  width: 36px; height: 4px; border-radius: 2px;
+  background: var(--border); margin: 4px auto 10px;
+}
+.sync-sheet-title {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 16px; font-weight: 600; color: var(--text-primary);
+  margin-bottom: 10px;
+}
+.sync-sheet-close {
+  border: none; background: transparent; color: var(--text-secondary);
+  font-size: 13px; padding: 4px 8px; border-radius: 6px;
+}
+.sync-sheet-close:active { background: var(--bg-secondary); }
+
+/* 明细行（key-value）与操作按钮 */
+.sync-row-line {
+  display: flex; justify-content: space-between; gap: 12px;
+  font-size: 13px; line-height: 1.7; color: var(--text-secondary);
+}
+.sync-row-line b { color: var(--text-primary); font-weight: 500; }
+.sync-btn {
+  flex: 1; min-height: 40px;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg-secondary); color: var(--text-primary);
+  font-size: 14px; padding: 8px 12px;
+}
+.sync-btn:active { background: var(--bg-card); }
+.sync-btn[disabled] { opacity: 0.4; }
+.sync-btn-row { display: flex; gap: 8px; margin-top: 10px; }
+.sync-btn.danger { color: var(--danger); border-color: var(--danger); }
+.sync-empty { font-size: 13px; color: var(--text-tertiary); text-align: center; padding: 24px 0; }
+
+/* 队列/冲突行 */
+.sync-item {
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 8px;
+  font-size: 13px; color: var(--text-primary);
+}
+.sync-item-kind {
+  font-size: 11px; padding: 1px 6px; border-radius: 6px;
+  background: var(--bg-secondary); color: var(--text-secondary);
+  margin-right: 6px;
+}
+.sync-item-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+.sync-item-err { font-size: 12px; color: var(--danger); margin-top: 4px; }
+.sync-mono { font-family: ui-monospace, monospace; font-size: 12px; }
+.sync-fail { color: var(--danger); font-size: 12px; line-height: 1.6; margin-top: 6px; }
+
+/* ============================================================
+   CALENDAR-VIVO 视觉对齐（10-31 用户五图裁决——Leo UI 快修）
+   原则: 日历域局部 OriginOS 风（红 accent/白卡大圆角/胶囊分段/
+   农历节日红/时间线）;app 主体品牌蓝不动。
+   覆盖层策略: 追加不改旧段——回退=删本段。
+   ============================================================ */
+
+/* --- 1 顶栏大标题: 年小灰+月大红（vivo「2026/10」层级） --- */
+.cal-title { font-size: 21px; font-weight: 300; letter-spacing: 0.5px; }
+.cal-title-y { font-size: 21px; color: var(--text-primary); font-weight: 600; margin-right: 1px; }
+/* 11-03 19:52 ③: 月页标题全主色（黑/白随主题）,仅当前月数字红（cur,翻走月恢复主色）。 */
+.cal-title-m { font-weight: 600; color: var(--text-primary); font-size: 21px; margin: 0 1px; }
+.cal-title-m.cur { color: var(--cal-accent); }
+
+/* --- 2 分段控制器: 胶囊化+白底选中浮起（vivo 胶囊分段） --- */
+.cal-mode-seg {
+  gap: 0; background: var(--cal-accent-soft); border-radius: 999px; padding: 3px;
+  display: flex; align-items: stretch;
+}
+/* 21:21 修订③: 五段平铺均分通栏（原内容宽不均——年/日程差远） */
+.cal-mode-seg .nt-seg { flex: 1 1 0; min-width: 0; padding: 5px 0; text-align: center; }
+.cal-mode-seg .nt-seg {
+  border-radius: 999px; min-width: 0; padding: 5px 10px; font-size: 12px;
+  color: var(--text-secondary); background: transparent; border: none; box-shadow: none;
+  transition: background var(--motion-normal), box-shadow var(--motion-normal);
+}
+.cal-mode-seg .nt-seg.on {
+  background: var(--bg-primary); color: var(--cal-accent); font-weight: 600;
+  box-shadow: var(--shadow-md);
+}
+
+/* --- 3 月格: 今日红数字大号+事件点贴底+农历灰小字 --- */
+.cal-day-btn { min-height: 52px; padding-top: 5px; }
+.cal-day-btn .cal-num { font-size: 16px; line-height: 1.15; transition: color var(--motion-fast); }
+.cal-day-btn.today .cal-num {
+  color: var(--cal-accent); font-weight: 700; font-size: 18px;
+}
+.cal-day-btn.today::after {
+  content: ''; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+  width: 4px; height: 4px; border-radius: 50%; background: var(--cal-accent);
+}
+.cal-lunar { font-size: 9px; letter-spacing: -0.1px; }
+/* 11-04 21:45 ①: 自定义提醒「添加」钮——小胶囊。 */
+.ev-rem-add { border: 1px solid var(--bg-secondary); background: transparent; color: var(--cal-accent); font-size: 11px; padding: 3px 10px; border-radius: 99px; cursor: pointer; margin-left: 4px; }
+.cal-lunar.fest { color: var(--cal-accent); }
+.cal-ev-dots { margin-top: 1px; }
+.cal-ev-dot { width: 5px; height: 5px; }
+
+/* --- 4 日视图: 定行高容器+红当前时间线（vivo 时间轴红线） --- */
+/* 11-04 19:20 ①: 24h 轴可上下滑（原 08-22 一屏）——max-height 限高+overflow-y。 */
+.day-axis-hours { position: relative; max-height: 52vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.day-axis-row { min-height: 48px; }
+/* 11-05 00:09: left 46→56 对齐时刻列（52 列宽+4 行 padding——横线与左侧标注对齐）。 */
+/* 11-08 08:41 ①: ::before border 三角退役（同周页）——SVG .now-tri 接管,--tri-dy DPR 反算。 */
+.day-now-line {
+  position: absolute; left: 20px; right: 4px; height: 0; /* 11-08 16:59: time 列 26→20 同步左移;11-06 18:47 ② 原 46→26 */
+  border-top: 2px solid var(--cal-accent); z-index: 3; pointer-events: none;
+}
+/* 11-04 22:14: 红线挂实时时间标签——精确到分（22:13 可读,不靠猜刻度）。
+   11-09 19:39 用户令: 15:39 的 right:100% 左伸方案在轴容器 overflow-y auto(x 合成 auto)下
+   被左缘裁断=「红色部分被遮挡」——改线内左端骑线(left 7 避起点三角 0~5px,top -6 半骑线上),
+   容器内零溢出,Google Calendar 经典样式。 */
+.day-now-time, .week-now-time {
+  position: absolute; left: 7px; top: -6px;
+  background: var(--cal-accent); color: var(--text-on-brand);
+  font-size: 9px; font-weight: 600; line-height: 1;
+  padding: 2px 4px; border-radius: 4px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.day-axis-time {
+  /* 11-05 09:09 ① 用户修正: 灰框框任务区不框时间——时间回纯文字（参照图1）。 */
+  color: var(--text-tertiary); /* 11-05 23:37: padding-top 3 残致字心偏 3.5——新段 flex 布局接管 */
+}
+/* 11-05 08:40 ②: 点时段→蓝框+中央加号（半透明 accent 长条,同参考图）。 */
+.day-axis-row { position: relative; }
+/* 11-05 09:18: 行高定死 48（items 灰框令实际 51 → nowline H×48 公式漂 -9px「前上」）。 */
+.day-axis-hours .day-axis-row:not(.all-day) {
+  height: 48px; box-sizing: border-box;
+  /* 11-05 09:33 用户令: 灰线重合——去行 padding/行线,行贴行,items 边自画+相邻折叠。
+     11-05 19:06 用户令: 与周页对齐——gap 0,time 列右缘贴 items 左竖线。 */
+  padding: 0 4px 0 0; gap: 0; border-bottom: none;
+}
+.day-axis-hours .day-axis-row:not(.all-day) .day-axis-time {
+  /* 11-05 23:37 用户令: 0 点对齐首线——字心=行顶（同周页）;行 padding-top 6 容 i 上移。
+     11-06 18:47 ②: 压缩 46→26（去 :00）;width 锁 26——flex-basis 单独被 min-width auto 抬 36。
+     11-08 16:59 用户令: 再次左移 26→20（同周页,日程区 +6px）。 */
+  flex: 0 0 20px; width: 20px; height: 48px; box-sizing: border-box;
+  display: flex; align-items: flex-start; justify-content: flex-end;
+  padding-right: 3px;
+}
+.day-axis-hours .day-axis-row:not(.all-day) .day-axis-time i {
+  font-style: normal; font-size: 10px; color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums; line-height: 1.3;
+  transform: translateY(-6px);
+}
+.day-axis-hours .day-axis-row:not(.all-day) { padding-top: 0; }
+/* 11-06 12:19 ①: 顶空格行（0 之上留一格线）+24 点尾刻度行。 */
+.day-axis-hours .day-axis-row.day-pad { height: 48px; min-height: 48px; }
+.day-axis-hours .day-axis-row.day-24 {
+  height: 48px; min-height: 48px;
+  display: flex; align-items: flex-start;
+}
+.day-axis-hours .day-axis-row.day-24 .day-axis-time {
+  flex: 0 0 20px; width: 20px; height: 48px; box-sizing: border-box; /* 11-06 18:47: 46→26;11-08 16:59: 26→20 */
+  display: flex; align-items: flex-start; justify-content: flex-end; padding-right: 3px;
+}
+.day-axis-hours .day-axis-row.day-24 .day-axis-time i {
+  font-style: normal; font-size: 10px; color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums; line-height: 1.3;
+  transform: translateY(-6px);
+}
+.day-axis-hours .day-axis-row:not(.all-day) .day-axis-items {
+  /* 11-05 09:33 用户令: 时刻线共享——每整点一条灰线（8~9 结束=9~10 开始）。 */
+  flex: 1; background: var(--bg-secondary);
+  border: 1px solid var(--border); border-radius: 0;
+  min-height: 32px; height: auto; align-self: stretch;
+  padding: 3px 6px; margin-left: 0;
+}
+/* 相邻行边折叠: 次行起去 top——9 点处只剩一条线。11-06: :not(.day-pad)——顶空行不入折叠链,0 行保 top 线。 */
+.day-axis-hours .day-axis-row:not(.all-day):not(.day-pad) + .day-axis-row:not(.all-day) .day-axis-items { border-top: none; }
+/* 11-05 08:40: 时段交互专用蓝（用户参考图蓝框——不动全局 cal-accent 红主题）。 */
+.day-axis-row.slot-sel { cursor: pointer; background: transparent; border: none; border-radius: 0; }
+/* 11-09 15:39 用户令: 选中框美化——原整行 1.5px 蓝框含时间列(超出灰框)+下边被相邻行盖。
+   改 ::after inset 覆盖层: 只圈 items 区(left 20=灰框左, right 4=行 padding 右),
+   上下 1px 缩进四边全显;不占布局零溢出;z 提升不被相邻行盖。 */
+.day-axis-row.slot-sel::after {
+  content: ''; position: absolute; z-index: 2;
+  inset: 0 4px 1px 20px;
+  border: 1.5px solid var(--link-blue); border-radius: 10px;
+  background: var(--accent-faint-bg);
+  pointer-events: none;
+}
+.day-axis-row:not(.slot-sel) { cursor: pointer; }
+.slot-plus {
+  /* 11-05 09:09 ② 用户令: 加号出现在任务区正中央。 */
+  position: absolute; /* 11-05 09:15: 50% 相对整行含时间列——移 52 列+10 gap 后取任务区中心。 */
+  left: calc(20px + (100% - 20px) / 2); top: 50%; transform: translate(-50%, -50%); /* 11-08 16:59: 任务区左=20;11-06 18:47: 原 26;11-05 19:06 原 46 */
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--link-blue); color: var(--text-on-brand);
+  font-size: 16px; line-height: 1; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-quick); z-index: 3; /* 11-09 15:39: 2→3 压过 slot-sel::after(同层后置渲染) */
+}
+/* 11-05 08:40 ③: 简要版快建 sheet。 */
+.quick-sheet .sheet-body { padding: 12px 16px 20px; }
+.quick-time-row { display: flex; align-items: center; justify-content: space-between; margin: 12px 2px; }
+.quick-time { font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.quick-more { background: none; border: none; color: var(--link-blue); font-size: 13px; font-weight: 600; padding: 4px 2px; }
+.quick-done {
+  display: block; width: 100%; margin-top: 4px;
+  border: 1.5px solid var(--link-blue); border-radius: 20px;
+  background: none; color: var(--link-blue);
+  font-size: 15px; font-weight: 600; padding: 9px 0;
+}
+.quick-done:not(:disabled):active { background: var(--day-axis-task-bg); }
+.quick-done:disabled { opacity: 0.4; }
+
+/* --- 5 周视图: 今日列红描边+红周数字 --- */
+/* 11-04 08:51 ②: today outline 废（红字语义接管,见 517 段） */
+.week-col.today .week-num { color: var(--cal-accent); font-weight: 700; }
+/* 11-03 13:47: 周页选中列轻描（灰蓝,与今日红框区分）——列头点击只选中不跳日,下方聚合区显示该日任务/日程。 */
+/* 11-04 08:51 ②: sel 灰 outline 废（类月历 accent 描框+V 三角接管,见 517 段） */
+.week-col.sel .week-num { font-weight: 700; }
+.week-col-head { border-radius: 8px 8px 0 0; }
+
+/* --- 6 年视图: 月格呼吸+今日月红 --- */
+.year-month { border-radius: 10px; transition: background var(--motion-fast); }
+.year-month:active { background: var(--cal-accent-soft); }
+.year-month.cur .ym-name { color: var(--cal-accent); font-weight: 700; }
+
+/* --- 7 日程列表: 白卡大圆角+阴影+左彩条粗+分组头层级 --- */
+.ev-list-group { margin-top: 14px; }
+.ev-list-head {
+  font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  padding: 0 4px 6px;
+}
+.ev-list-item {
+  background: var(--bg-primary); border-radius: 14px; margin-bottom: 8px;
+  box-shadow: var(--shadow-soft); border: none;
+  padding: 12px 14px; position: relative; overflow: hidden;
+  align-items: center;
+}
+.ev-list-item::before {
+  content: ''; position: absolute; left: 0; top: 14px; bottom: 14px;
+  width: 4px; border-radius: 0 4px 4px 0; background: var(--cal-accent);
+}
+.ev-list-item .ev-list-time { font-variant-numeric: tabular-nums; color: var(--cal-accent); font-weight: 500; }
+[data-theme='dark'] .ev-list-item { background: var(--bg-secondary); box-shadow: var(--shadow-soft-dark); }
+
+/* --- 8 日历页 FAB 红（域限定: view 内含 cal-head 时兄弟 fab——由 tsx 挂类） --- */
+.fab.fab-cal { background: var(--cal-accent); }
+.fab.fab-cal:active { background: var(--cal-accent-pressed); }
+
+/* --- 9 日历卡底色: 浅灰白底衬托白卡（vivo 层次） --- */
+.view:has(.cal-head) { background: var(--cal-bg); }
+
+/* --- 10 VLM 复评 8.5→微调三件（今日蓝底清除/农历呼吸/FAB 红投影+域内主钮白底红字） --- */
+.cal-day.today {
+  background: transparent; color: inherit; width: auto; margin: 0;
+  border-radius: 0; font-weight: 400;
+}
+.cal-day.today.has::after { background: var(--cal-accent); }
+.cal-lunar { font-size: 10px; letter-spacing: 0.3px; }
+.fab.fab-cal { box-shadow: var(--shadow-fab-cal); }
+.view:has(.cal-head) .btn-primary {
+  background: var(--bg-primary); color: var(--cal-accent);
+  border: 1.5px solid var(--cal-accent); font-weight: 500;
+}
+.view:has(.cal-head) .btn-primary:active { background: var(--cal-accent-soft); }
+
+/* ============================================================
+   CALENDAR-VIVO 年视图复刻（11:33 用户单图再报——规格书级）
+   12 真迷你月历: 白卡 16px 圆角+周日开头星期行+日期数字网格
+   +事件红下划线+节日红数字+当月标题红+顶部农历红带+年大字。
+   ============================================================ */
+/* 年大字（20 黑+26 红 34px） */
+.cal-title-year { font-weight: 600; }
+/* 11-03 17:05 ②: 年页年数字大小一致（34px）+粗细一致（600,比 cur 红体 800 略细）;cur 仅红色不变粗。 */
+.cal-title-year .cal-title-y { font-size: 21px; color: var(--text-primary); font-weight: 600; letter-spacing: 0.5px; margin: 0; }
+/* 11-03 20:25: 年页 2026 四字三隙相等——y/m 的 1px margin 只在跨元素边界生效（0|2）→实测隙 [0,2,0]。年页拼接场景清零;月页 m margin 保留（年/月汉字旁呼吸）。 */
+.cal-title-year .cal-title-m { margin: 0; }
+/* 11-03 18:30 ③: 年数字 21px（与月页标题年数字同大,跨页签零跳动）;后两位仅当前年红。 */
+.cal-title-year .cal-title-m { font-size: 21px; font-weight: 600; letter-spacing: 0.5px; color: var(--text-primary); }
+.cal-title-year .cal-title-m.cur { color: var(--cal-accent); }
+.cal-head-spacer { flex: 0 0 36px; }
+
+/* 农历红带（— 丙午马年 — 农历初一 —） */
+.year-lunar-band {
+  text-align: center; color: var(--cal-accent); font-size: 12.5px;
+  letter-spacing: 1px; padding: 4px 0 2px; font-weight: 500;
+}
+/* 22:23 深修①: 年页触摸归手势（touch-action none——pan 不交给滚动容器→pointerup 保证触发）
+   前提: 年页压缩至零溢出（下方密度段——913→≤792 实测迭代） */
+.year-vivo { touch-action: none; }
+
+.year-vivo .year-grid { gap: 8px; margin-top: 4px; }
+.year-vivo .year-month {
+  background: var(--bg-primary); border: none; outline: none;
+  border-radius: 12px; padding: 7px 8px 6px;
+  gap: 2px; box-shadow: none;
+}
+[data-theme='dark'] .year-vivo .year-month { background: var(--bg-secondary); box-shadow: none; }
+.year-vivo .ym-name {
+  font-size: 13px; font-weight: 700; color: var(--text-primary);
+  font-variant-numeric: tabular-nums; letter-spacing: 0.5px;
+}
+.year-vivo .year-month.cur .ym-name { color: var(--cal-accent); }
+
+/* 迷你星期行+日期网格（7 列） */
+.ym-week, .ym-dates { display: grid; grid-template-columns: repeat(7, 1fr); width: 100%; }
+.ym-week i {
+  font-style: normal; font-size: 8.5px; color: var(--text-tertiary);
+  text-align: center; padding: 0; font-weight: 500; line-height: 1.2;
+}
+.ym-dates { margin-top: 2px; }
+.ym-dates i {
+  font-style: normal; font-size: 10.5px; color: var(--text-secondary);
+  text-align: center; line-height: 1.4; min-height: 14.5px;
+  font-variant-numeric: tabular-nums;
+}
+/* 事件日: vivo 红下划线（贴数字底） */
+.ym-dates i.ev {
+  color: var(--text-primary); font-weight: 600;
+  text-decoration: underline; text-decoration-color: var(--cal-accent);
+  text-decoration-thickness: 1.5px; text-underline-offset: 2px;
+}
+/* 节日红数字 */
+.ym-dates i.fest { color: var(--cal-accent); }
+/* 今日（vivo: 隐晦红提示） */
+.ym-dates i.today { color: var(--cal-accent); font-weight: 800; }
+/* 事件红下划线补强（VLM 对拍: 纯红字→红下划线——thick+offset 已设,补非事件日不可红字防混淆） */
+.ym-dates i.ev:not(.fest) { color: var(--text-primary); }
+
+/* ============================================================
+   CALENDAR-VIVO 11-01 19:48: 日历域 FAB 双入口（日程/任务）
+   用户指令: 右下加号不吃笔记捕获流——展开「日程」「任务」双菜单
+   （选中日预填）;原底部 btn-block 散入口已移除整合于此。
+   ============================================================ */
+/* 20:39 用户指令: FAB 与其他页同位（right 16/bottom 72）+仅日程（任务菜单已拆） */
+.fab.fab-cal { position: fixed; right: 16px; bottom: 72px; z-index: 55; }
+
+/* ============================================================
+   CALENDAR-VIVO 11-01 20:22 三连改 → 20:39 用户复勘修订:
+   ① 选中日=透明底+红边框圆角方框（清 1254 红圈白数字——v27.1
+      「选中红圈」叠新方框=红圈+方框并存根因;数字恢复黑粗可见。
+   ② 胶囊条独立行（保留）③ 编辑页全屏（保留）。
+   ============================================================ */
+.cal-day-btn.sel {
+  background: transparent; color: var(--text-primary);
+  border: none; width: 100%; min-width: 0; margin: 0;
+  box-shadow: none; min-height: 52px;
+}
+/* 22:57 深修终版: 伪元素描框改**定尺寸居中**——与格浮点几何彻底解耦。
+   真源: 用户真机 360dp×DPR3,格宽 (360-32)/7=46.857 非整数,物理像素 140/141
+   逐格取整漂移;inset 相对格=框随格浮点。定宽 42×48+left 50% 平移居中
+   → 42×3=126 物理px 整数,每格绝对同大,任何 DPR/viewport 零漂移。 */
+.cal-day-btn.sel::before {
+  content: ''; position: absolute; left: 50%; top: 2px; transform: translateX(-50%);
+  width: 42px; height: 48px;
+  border: 1px solid var(--cal-accent); border-radius: 12px;
+  pointer-events: none;
+}
+.cal-day-btn.sel .cal-num {
+  background: transparent; color: var(--text-primary); font-weight: 700;
+  width: auto; height: auto; border-radius: 0; display: revert;
+}
+/* 21:21 修订②: 选中日恢复农历/节日显示（v27.1 红圈时代藏字——方框全格后正常展示） */
+.cal-day-btn.sel .cal-lunar { display: block; }
+/* 21:21 补: 今日被选中时数字仍红（sel 黑字覆盖 today 红的特异性补丁） */
+.cal-day-btn.today.sel .cal-num { color: var(--cal-accent); }
+.cal-day-btn.sel::after { background: var(--cal-accent); }
+.cal-day.today {
+  background: transparent; color: inherit; font-weight: 600;
+  border-radius: 0; width: auto; margin: 0;
+}
+/* ② 胶囊条: 独立行（年月下通栏;21:21 ③ 平铺均分） */
+.cal-mode-seg { margin: 0 0 6px; padding: 3px; }
+/* ③ 全屏 sheet */
+.sheet.sheet-full {
+  top: 0; bottom: 0; left: 0; right: 0; width: 100%;
+  max-height: 100vh; height: 100vh; border-radius: 0;
+  transform: none; animation: sheetFullIn var(--motion-normal) ease both;
+}
+@keyframes sheetFullIn { from { transform: translateY(24px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+
+
+/* A-10: 平板双栏（shared SplitPane 基础样式——双栏列/分隔条;拖拽语义=组件 pointer 面） */
+.aurora-split-pane { display: flex; height: 100%; min-height: 0; overflow: hidden; }
+.aurora-split-pane-left, .aurora-split-pane-right { height: 100%; min-width: 0; overflow-y: auto; }
+.aurora-split-pane-divider { flex: 0 0 6px; cursor: col-resize; background: var(--divider-bg); touch-action: none; }
+.aurora-split-pane-divider:active { background: var(--divider-active-bg); }
+
+/* ===== F-11: 插件市场（列表/详情——语义令牌,零硬编码 hex） ===== */
+.mk-list { display: flex; flex-direction: column; gap: 8px; }
+.mk-item { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left;
+  padding: 12px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--bg-primary); }
+.mk-item:active { background: var(--bg-secondary); }
+.mk-icon { display: inline-flex; width: 36px; height: 36px; border-radius: 10px;
+  background: var(--brand-soft); color: var(--brand); align-items: center; justify-content: center; flex-shrink: 0; }
+.mk-item-body { flex: 1; min-width: 0; }
+.mk-name { font-weight: 600; color: var(--text-primary); }
+.mk-desc { font-size: 13px; color: var(--text-secondary); margin-top: 2px;
+  overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.mk-meta { font-size: 12px; color: var(--text-tertiary); margin-top: 4px; }
+.mk-verified { color: var(--brand); }
+.mk-detail-head { display: flex; gap: 12px; align-items: center; }
+.mk-src { font-size: 12px; padding: 2px 8px; border-radius: 999px;
+  background: var(--bg-secondary); color: var(--text-secondary); }
+.mk-src.official { background: var(--brand-soft); color: var(--brand); }
+.mk-version { font-size: 13px; color: var(--text-tertiary); margin-top: 8px; }
+.mk-note { margin-top: 12px; padding: 10px; border-radius: 8px;
+  background: var(--bg-secondary); color: var(--text-tertiary); font-size: 12px; }
+.page-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.page-title { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+
+/* ===== F-01: 发布防护四重（红条/确认弹窗/错误条——语义令牌） ===== */
+.pub-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px; margin-bottom: 8px; border-radius: 8px;
+  background: var(--danger); color: var(--text-on-brand); font-size: 13px; font-weight: 600;
+}
+.pub-banner button { border: none; background: rgba(255,255,255,0.2); color: var(--text-on-brand); /* u02-allow: 品牌底上半透明白钮——CSS 变量不支持 alpha 组合 */
+  padding: 4px 10px; border-radius: 6px; font-size: 12px; }
+.pub-confirm {
+  position: fixed; inset: 0; margin: auto; width: min(320px, 86vw); height: fit-content;
+  background: var(--bg-elevated); border: 1px solid var(--danger); border-radius: 12px;
+  padding: 20px; z-index: 60; box-shadow: 0 8px 32px rgba(0,0,0,0.4); /* u02-allow: 弹窗阴影半透明——无语义令牌面 */
+}
+.pub-confirm-yes { background: var(--danger); color: var(--text-on-brand); border: none;
+  padding: 8px 16px; border-radius: 8px; font-weight: 700; }
+.pub-error {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px;
+  background: var(--danger); color: var(--text-on-brand); padding: 8px 14px; border-radius: 8px;
+  font-size: 12px; z-index: 61; max-width: 86vw;
+}

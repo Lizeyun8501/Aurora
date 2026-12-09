@@ -1,0 +1,359 @@
+
+/* ============================================================
+   Toast — V19 §1.4 轻量提示
+   ============================================================ */
+
+.toast {
+  position: fixed; left: 50%; bottom: 96px; z-index: 99;
+  transform: translateX(-50%);
+  background: var(--toast-bg); color: var(--text-on-brand);
+  font-size: 13px; padding: 8px 16px; border-radius: 8px;
+  animation: fadeIn var(--motion-fast);
+  max-width: 80%;
+  display: flex; align-items: center; gap: 10px; /* E18: action 版行内 */
+}
+.toast-action { padding: 6px 8px 6px 14px; }
+.toast-action-btn {
+  border: none; background: var(--brand); color: var(--text-on-brand);
+  font-size: 12px; font-weight: 600; padding: 5px 14px; border-radius: 6px;
+  cursor: pointer; flex: 0 0 auto;
+}
+.toast-action-text { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.export-preview-sheet { max-height: 76vh; display: flex; flex-direction: column; }
+.export-preview-body { flex: 1; min-height: 40vh; overflow-y: auto; background: var(--bg-secondary); border-radius: 8px; padding: 12px; }
+
+/* E18 toast flex 版接管尾段（11-04 07:39 Leo: E18 遗留孤立闭括修——CSS 大括号配平铁律） */
+[data-theme='dark'] .toast { background: var(--toast-bg-dark); color: var(--toast-ink); }
+
+/* 骨架屏 — V19 §1.4 加载优先骨架 */
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--border) 50%, var(--bg-secondary) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+  border-radius: 8px;
+}
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Splash */
+.splash {
+  height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 16px;
+  background: var(--bg-primary);
+}
+.splash-logo { font-size: 32px; font-weight: 700; color: var(--brand); letter-spacing: 1px; }
+.splash-tip { font-size: 13px; color: var(--text-tertiary); }
+
+/* 兼容旧类（AIView 等复用） */
+.view-header { display: flex; align-items: center; gap: 12px; padding: 4px 0 12px; }
+.view-title { font-size: 20px; font-weight: 600; margin: 0; }
+
+/* ============================================================
+   v14 — Drawer2（参考图3: 标题+关闭 · 统计卡 · 分组 · 角标）
+   ============================================================ */
+
+.drawer-mask {
+  position: fixed; inset: 0; z-index: 90;
+  background: var(--overlay-sync);
+  animation: fadeIn var(--motion-fast);
+}
+.drawer2 {
+  position: fixed; left: 0; top: 0; bottom: 0; z-index: 91;
+  width: min(84vw, 320px);
+  background: var(--bg-primary);
+  display: flex; flex-direction: column;
+  animation: drawerIn var(--motion-normal) ease-out;
+  box-shadow: var(--shadow-lg);
+}
+@keyframes drawerIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+
+.d-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px 10px;
+}
+.d-head-title { font-size: 17px; font-weight: 600; }
+
+/* 统计卡（参考图1 个人中心） */
+.d-profile {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 16px 8px; padding: 12px;
+  background: linear-gradient(135deg, var(--brand-soft), var(--bg-secondary) 70%);
+  border: 1px solid color-mix(in srgb, var(--brand) 12%, transparent);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.d-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--brand);
+  color: var(--text-on-brand); font-size: 18px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex: 0 0 auto;
+}
+.d-profile-name { font-size: 15px; font-weight: 600; }
+.d-profile-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+
+.d-stats {
+  display: flex; margin: 0 16px 8px;
+  background: var(--bg-secondary);
+  border-radius: 8px; padding: 10px 0;
+}
+.d-stat {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: none; border: none; cursor: pointer;
+  padding: 0;
+}
+.d-stat + .d-stat { border-left: 1px solid var(--border); }
+.d-stat-num { font-size: 18px; font-weight: 600; color: var(--brand); }
+.d-stat-num.ok { color: var(--success); }
+.d-stat-num.warn { color: var(--warning); }
+.d-stat-label { font-size: 12px; color: var(--text-tertiary); }
+
+.d-scroll { flex: 1; overflow-y: auto; padding: 4px 8px 16px; }
+.d-group-title {
+  font-size: 12px; color: var(--text-tertiary);
+  padding: 14px 12px 6px; font-weight: 500;
+}
+.d-item {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; padding: 11px 12px;
+  background: none; border: none; border-radius: 8px;
+  font-size: 15px; color: var(--text-primary);
+  cursor: pointer; text-align: left;
+}
+.d-item:active { background: var(--brand-soft); }
+.d-item.active { background: var(--brand-soft); color: var(--brand); font-weight: 500; }
+.d-item-icon { display: flex; color: var(--text-secondary); }
+.d-item.active .d-item-icon { color: var(--brand); }
+.d-item-label { flex: 1; }
+.d-badge {
+  min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 10px;
+  background: var(--brand-soft); color: var(--brand);
+  font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+.d-badge.warn { background: var(--badge-warn-bg); color: var(--warning); }
+.d-footer {
+  font-size: 12px; color: var(--text-tertiary);
+  text-align: center; padding: 20px 0 4px;
+}
+
+/* AppBar 警示 */
+.app-bar-warn {
+  font-size: 12px; color: var(--warning);
+  border: 1px solid var(--warning); border-radius: 4px;
+  padding: 1px 6px; margin-right: 4px;
+}
+
+/* 收藏星标 */
+.fav-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-tertiary); padding: 6px;
+  display: flex; align-items: center;
+}
+.fav-btn.on { color: var(--warning); }
+.fav-btn.on svg { fill: var(--warning); }
+
+/* chip 过滤 */
+.chip-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.chip {
+  padding: 6px 14px; border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-primary); color: var(--text-secondary);
+  font-size: 13px; cursor: pointer;
+}
+.chip.active {
+  background: var(--brand); border-color: var(--brand);
+  color: var(--text-on-brand); font-weight: 500;
+}
+
+/* 任务中心 */
+.view .card .task-item { border-bottom: 1px solid var(--border); }
+.view .card .task-item:last-child { border-bottom: none; }
+.task-status-tag {
+  font-size: 12px; color: var(--brand);
+  background: var(--brand-soft); border-radius: 4px;
+  padding: 1px 6px;
+}
+.task-meta-time { font-size: 12px; color: var(--text-tertiary); }
+.btn-sm { min-height: 32px; font-size: 13px; padding: 0 10px; }
+.btn-sm svg { width: 15px; height: 15px; }
+.danger-text { color: var(--danger); }
+.trash-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+
+/* 日历（日记本） */
+.cal-head {
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 8px;
+  /* 11-03 19:52 ②: 定高锁——年 24px/月 28px 标题行高差致胶囊条跳 2px,锁 36px 恒定。 */
+  height: 36px;
+}
+.cal-title { font-size: 15px; font-weight: 600; }
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px; text-align: center;
+  /* 11-03 17:36 真机滑不动修: 月页触摸归手势（同年页 22:23 深修①——pan 不交滚动
+     容器→pointerup 保证触发;playwright 合成事件测不出浏览器滚动抢占,此为真机专属坑）。
+     grid 区外的列表区滚动不受影响。 */
+  touch-action: none;
+}
+/* 11-04 12:16 图1报障: 头行同 52px 格高=字 12px 居中上下空 40px,视觉像表头与日期隔空行——行1显式 22px+字贴行高,参图 2 紧贴观感。 */
+.cal-week { font-size: 12px; color: var(--text-tertiary); padding: 0; line-height: 22px; }
+.cal-day {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 40px; font-size: 14px; color: var(--text-primary);
+  border-radius: 8px;
+  /* 11-03 17:05 ③: minmax(0,1fr) 轨道锁+min-width 0——长节日名（万圣节前夜 5 字）不再撑轨
+     道挤整历;轨道恒 (360-32)/7,月历任何选择状态几何恒定。 */
+  min-width: 0; overflow: hidden;
+}
+/* 农历/节假日副标 — V23-I5（lunar-typescript 数据随库更新） */
+.cal-num { line-height: 1.1; }
+.cal-lunar {
+  font-size: 9px; line-height: 1.1; margin-top: 1px;
+  color: var(--text-tertiary); max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cal-lunar.fest { color: var(--danger); }
+.cal-day.workday .cal-lunar {
+  color: var(--warning); font-weight: 600;
+  border: 1px solid var(--warning); border-radius: 4px;
+  padding: 0 2px; line-height: 1.2;
+}
+/* 笔记本文档树 — V23-I5（思源式无限级目录） */
+.nt-seg {
+  padding: 4px 12px; border-radius: 99px; font-size: 12px;
+  background: var(--bg-secondary); color: var(--text-tertiary);
+  border: 1px solid var(--border);
+}
+.nt-seg.on { background: var(--brand-soft); color: var(--brand); border-color: var(--brand); }
+.nt-row { display: flex; align-items: center; gap: 6px; height: 44px; border-radius: 8px; }
+.nt-row:active { background: var(--bg-secondary); }
+.nt-arrow {
+  width: 26px; height: 26px; flex: 0 0 26px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-tertiary); background: none; border: none; font-size: 12px;
+}
+.nt-arrow-ph { visibility: hidden; }
+/* ===== E21（TA 21:57）: VIVO 图标块 — 彩色圆角方+字形 ===== */
+.nt-icon-btn { border: none; background: transparent; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+.vivo-icon { display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: var(--text-on-brand); line-height: 1; box-shadow: var(--insert-shadow); }
+.vivo-icon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.vivo-icon-cell { border: 1px solid var(--border); border-radius: 12px; background: var(--bg-secondary); cursor: pointer; padding: 8px; display: flex; align-items: center; justify-content: center; }
+.vivo-icon-cell:active { transform: scale(0.94); border-color: var(--brand); }
+.nt-icon { display: flex; font-size: 15px; }
+.nt-title {
+  flex: 1; min-width: 0; text-align: left;
+  background: none; border: none; padding: 0;
+  color: var(--text-primary); font-size: 15px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nt-count { margin-left: 6px; font-size: 11px; color: var(--text-tertiary); }
+.nt-add {
+  width: 34px; height: 34px; flex: 0 0 34px;
+  display: flex; align-items: center; justify-content: center;
+  background: none; border: none; color: var(--text-tertiary); font-size: 17px;
+}
+.nt-book .nt-title { font-weight: 600; font-size: 16px; }
+.nt-orphan-title { font-size: 12px; color: var(--text-tertiary); margin: 16px 0 4px; }
+
+.cal-day.today {
+  background: var(--brand); color: var(--text-on-brand); font-weight: 600;
+  border-radius: 50%; width: 36px; margin: 0 auto;
+}
+/* 11-08 23:10 用户令: has::after 红点退役——单点 .cal-day-dot 接管（JSX 内联色: 事件取其色,纯任务/笔记=accent）。
+   位置沿用旧 ::after（bottom 3 居中）;today 白点。 */
+.cal-day.has::after { content: none; }
+.cal-day-dot {
+  position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+  width: 4px; height: 4px; border-radius: 50%; background: var(--cal-accent);
+}
+.cal-day.today .cal-day-dot { background: var(--text-on-brand); }
+
+.btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* 日历 Tab — 可点选日期
+ * 2026-10-28 sel 定宽对齐 today（36px 圆+水平居中）——修复用户实测
+ * 「两个蓝框大小不同」：today=36px 定圆、sel 无宽 stretch 填满格
+ * （~51×40 胶囊观感）。统一后两种高亮视觉完全一致。 */
+.cal-day-btn {
+  background: none; border: none; cursor: pointer;
+  position: relative; font-family: inherit;
+  /* 11-03 17:05 ③: 恒格宽——按钮任何状态（含选中）都占满格宽,节日副标恒全显,月历整体固定不挤压。 */
+  width: 100%; box-sizing: border-box;
+}
+/* 旧蓝圆 36 收缩+::after 已删（v27.14 框体系接管选中视觉: ::before 42×48 定尺寸描边框）。 */
+
+/* ============================================================
+   v16 — 编辑器参考图布局 + 顶栏/Tab 优化
+   ============================================================ */
+
+/* 编辑页大标题区 — 参考图: 独立行 + 24px 粗体 + 分割线 */
+.editor-head { padding: 16px 24px 12px; border-bottom: 1px solid var(--border); }
+.editor-title-input {
+  width: 100%; border: none; background: transparent;
+  font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em;
+  color: var(--text-primary); font-family: inherit;
+  padding: 0; outline: none;
+}
+.editor-title-input::placeholder { color: var(--text-tertiary); }
+
+/* 编辑器 bar 紧凑化（标题已独立成区，bar 仅承载返回/状态/菜单） */
+.editor-bar { min-height: 44px; padding: 4px 6px; gap: 2px; }
+
+/* 正文内边距 — 参考图 20px 呼吸感 */
+.editor-page .rich-editor-host .ProseMirror,
+.rich-editor-host .ProseMirror { padding: 4px 20px 40px !important; }
+/* E10a 光标避让尾垫: 垫底 !important 覆盖链——面板期底垫 40→300（贴底段拉出滚动余量滚入面板上方安全带） */
+.rich-editor-host .ProseMirror.e10-cursor-pad { padding: 4px 20px 300px !important; }
+
+/* 工具栏底部化 — 贴键盘、上边框分隔 */
+.rich-editor-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.rich-editor-wrap .rich-editor-host { flex: 1; overflow-y: auto; }
+.rich-editor-wrap .editor-toolbar {
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+  background: var(--bg-primary);
+}
+
+/* 顶栏高度紧凑化（44→52 视觉高度，去多余 padding） */
+.app-bar { min-height: 50px; padding: 6px 8px; }
+.app-bar-title { font-size: 17px; font-weight: 600; }
+
+/* 底部 Tab 图标优化 — 图标 22px 统一、active 主色、间距节奏 */
+.tab-bar { height: 56px; padding: 0 4px; }
+.tab-item { gap: 3px; flex-direction: row; justify-content: center; }
+.tab-item svg { width: 22px; height: 22px; }
+.tab-item span { font-size: 11px; font-weight: 400; }
+.tab-item.active span { font-weight: 600; }
+.tab-item.active svg { stroke-width: 2; }
+
+/* ============================================================
+   选中浮动菜单 — DK-05M: 选区非空时显示于选区上方, 不被键盘遮挡
+   （工具条已在键盘上方, 浮动菜单仅做快捷格式, 贴选区定位）
+   ============================================================ */
+.floating-menu {
+  /* DK-05M：fixed 视口系（与 FloatingMenu 视口坐标语义一致；键盘态钳制贴工具条） */
+  position: fixed; z-index: 75;
+  display: flex; align-items: center; gap: 2px;
+  padding: 2px 4px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: var(--shadow-pop);
+  animation: fadeIn var(--motion-fast);
+}
+.floating-menu button {
+  min-width: 38px; min-height: 38px;
+  border: none; background: transparent; border-radius: 6px;
+  font-size: 14px; color: var(--text-primary); cursor: pointer;
+}
+.floating-menu button:active { background: transparent; } /* E26-④: 同病面瞬态清 */
+.floating-menu button.active { color: var(--brand); font-weight: 600; }
+
+/* V26 M2/DK-06: 预计 vs 实际徽标（周回顾） */
+.focus-badge {
+  font-size: 12px; white-space: nowrap;
+  padding: 1px 6px; border-radius: 8px;
+  background: var(--bg-soft);
+}
