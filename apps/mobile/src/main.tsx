@@ -26,6 +26,13 @@ if (typeof document !== 'undefined') {
   root.style.setProperty('--warning', tokens.color.semanticWarning);
   root.style.setProperty('--danger', tokens.color.semanticDanger);
   root.style.setProperty('--focus', tokens.color.accentFocus);
+  /* U-13 段①: motion 三档令牌注入（tokens.motion 单一真源——全动效档默认;
+   * 减动效档=[data-motion="reduced"] CSS 规则降档变量;无动画档=
+   * prefers-reduced-motion 既有 0.01ms 规则——a11y 面零改）。 */
+  root.style.setProperty('--motion-fast', `${tokens.motion.fast}ms`);
+  root.style.setProperty('--motion-normal', `${tokens.motion.normal}ms`);
+  root.style.setProperty('--motion-slow', `${tokens.motion.slow}ms`);
+  root.style.setProperty('--motion-easing', tokens.motion.easing);
 }
 /* A-11: 启动应用持久化主题（白名单覆盖——存储态直应用;校验过的数据
  * 重入校验防篡改,失败静默清——恢复默认不阻断启动）。 */

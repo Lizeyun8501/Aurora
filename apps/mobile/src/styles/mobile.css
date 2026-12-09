@@ -94,7 +94,7 @@
    V19 §1.4 动效 — 仅基础过渡，无装饰动画
    ============================================================ */
 
-button, .note-card, .drawer-item, .tab-item { transition: background .14s, color .14s, opacity .14s; }
+button, .note-card, .drawer-item, .tab-item { transition: background var(--motion-fast), color var(--motion-fast), opacity var(--motion-fast); }
 
 /* ============================================================
    AppBar — 实色 + 细分割线（去毛玻璃）
@@ -196,7 +196,7 @@ button, .note-card, .drawer-item, .tab-item { transition: background .14s, color
   color: var(--cal-accent); cursor: pointer;
   font-size: 17px; font-weight: 700; line-height: 1;
   display: flex; align-items: center; justify-content: center;
-  animation: fab-today-in 0.18s ease;
+  animation: fab-today-in var(--motion-normal) ease;
 }
 .fab-today:active { background: var(--fab-glass-active); }
 .fab-today-solo { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
@@ -273,7 +273,7 @@ textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height
 .task-section-head .count {
   flex: 1; text-align: left; color: var(--text-tertiary); font-weight: 400;
 }
-.task-section-head .chev { transition: transform .18s; color: var(--text-tertiary); }
+.task-section-head .chev { transition: transform var(--motion-normal); color: var(--text-tertiary); }
 .task-section.open .chev { transform: rotate(90deg); }
 .task-section-body { overflow: hidden; }
 .task-section.collapsed .task-section-body { display: none; }
@@ -366,7 +366,7 @@ textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height
   position: absolute; right: 0; top: 8px; bottom: 8px; width: 0;
   overflow: hidden; border: none; border-radius: 8px;
   background: var(--danger); color: var(--text-on-brand); font-size: 13px;
-  transition: width .18s;
+  transition: width var(--motion-normal);
   display: flex; align-items: center; justify-content: center;
 }
 .task-swipe-del.show { width: 64px; }
@@ -413,7 +413,7 @@ textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height
   cursor: pointer;
   position: relative;
   box-shadow: var(--shadow-xs);
-  transition: background .14s, border-color .14s, box-shadow .18s, transform .12s;
+  transition: background var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-normal), transform var(--motion-fast);
   box-shadow: var(--shadow-sm);
 }
 .note-card:active {
@@ -502,7 +502,7 @@ textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height
 .day-axis-row {
   display: flex; gap: 10px; align-items: flex-start;
   padding: 6px 4px; border-bottom: 1px solid var(--bg-secondary);
-  animation: calAxisIn 0.2s ease both;
+  animation: calAxisIn var(--motion-normal) ease both;
 }
 .day-axis-row.all-day { background: var(--bg-secondary); border-radius: 8px; margin-bottom: 4px; }
 /* 11-06 18:47 ②: all-day 行 time 列同 26——「全天」与时段刻度同列右对齐,items 左界一顺。 */
@@ -516,7 +516,7 @@ textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height
   font-size: 12px; padding: 3px 10px; border-radius: 99px;
   cursor: pointer; max-width: 100%;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  transition: transform 0.18s ease;
+  transition: transform var(--motion-normal) ease;
 }
 .day-axis-item:active { transform: scale(0.96); }
 .day-axis-item.task { background: var(--day-axis-task-bg); color: var(--brand); }
@@ -524,9 +524,9 @@ textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height
 .day-axis-item.diary { background: var(--day-axis-diary-bg); color: var(--cal-diary); }
 @keyframes calAxisIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 /* 任务 3：月历按压+翻月动效（无 FLIP——key 重挂触发） */
-.cal-day-btn { transition: transform 0.18s ease; }
+.cal-day-btn { transition: transform var(--motion-normal) ease; }
 .cal-day-btn:active { transform: scale(0.96); }
-.cal-grid { animation: calAxisIn 0.2s ease both; grid-auto-rows: 52px; grid-template-rows: 22px; }
+.cal-grid { animation: calAxisIn var(--motion-normal) ease both; grid-auto-rows: 52px; grid-template-rows: 22px; }
 /* 任务 3：节假日红/调休金暗色模式可读性（亮度抬升） */
 [data-theme='dark'] .cal-lunar.fest { color: var(--cal-fest-dark); }
 [data-theme='dark'] .cal-day.workday .cal-lunar { color: var(--cal-workday-dark); border-color: var(--cal-workday-dark); }
@@ -558,7 +558,7 @@ textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height
 .ev-color {
   width: 26px; height: 26px; border-radius: 50%;
   border: 2px solid transparent; cursor: pointer;
-  transition: transform 0.18s ease;
+  transition: transform var(--motion-normal) ease;
 }
 .ev-color:active { transform: scale(0.92); }
 .ev-color.sel { border-color: var(--text-primary); box-shadow: 0 0 0 2px var(--bg-primary); }
@@ -792,7 +792,7 @@ textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height
 .year-month {
   border-radius: 10px; background: var(--bg-secondary); padding: 10px 8px;
   display: flex; flex-direction: column; align-items: center; gap: 6px;
-  cursor: pointer; transition: transform 0.18s ease;
+  cursor: pointer; transition: transform var(--motion-normal) ease;
 }
 .year-month:active { transform: scale(0.96); }
 .ym-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
@@ -885,14 +885,14 @@ textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height
   width: 44px; height: 26px; border-radius: 999px;
   border: none; background: var(--border);
   position: relative; cursor: pointer;
-  transition: background .18s; flex: 0 0 auto; padding: 0;
+  transition: background var(--motion-normal); flex: 0 0 auto; padding: 0;
 }
 .switch.on { background: var(--brand); }
 .switch-knob {
   position: absolute; top: 3px; left: 3px;
   width: 20px; height: 20px; border-radius: 50%;
   background: var(--m-sheet-bg); box-shadow: var(--shadow-toast);
-  transition: transform .18s;
+  transition: transform var(--motion-normal);
 }
 .switch.on .switch-knob { transform: translateX(18px); }
 
@@ -903,7 +903,7 @@ textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height
 .sheet-mask {
   position: fixed; inset: 0; z-index: 90;
   background: var(--overlay-modal);
-  animation: fadeIn .18s;
+  animation: fadeIn var(--motion-normal);
 }
 .sheet {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 91;
@@ -911,7 +911,7 @@ textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height
   background: var(--bg-primary);
   border-radius: 8px 8px 0 0;
   display: flex; flex-direction: column;
-  animation: sheetUp .22s cubic-bezier(0.3, 0.8, 0.4, 1);
+  animation: sheetUp var(--motion-normal) cubic-bezier(0.3, 0.8, 0.4, 1);
 }
 .sheet-head {
   display: flex; align-items: center; gap: 8px;
@@ -957,7 +957,7 @@ textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height
   position: fixed; inset: 0; z-index: 60;
   display: flex; flex-direction: column;
   background: var(--bg-primary);
-  animation: fadeIn .15s;
+  animation: fadeIn var(--motion-fast);
 }
 .editor-bar {
   display: flex; align-items: center; gap: 4px;
@@ -980,7 +980,7 @@ textarea.input { padding: 10px 12px; min-height: 88px; resize: none; line-height
   min-width: 168px; background: var(--bg-primary);
   border: 1px solid var(--border); border-radius: 8px;
   box-shadow: var(--shadow-lg);
-  padding: 4px; animation: fadeIn .12s;
+  padding: 4px; animation: fadeIn var(--motion-fast);
 }
 .menu-group-title {
   font-size: 11px; color: var(--text-tertiary);
@@ -1103,7 +1103,7 @@ span.quote-mark::after { content: '”'; margin-left: 1px; }
   max-height: 46vh;
   z-index: 70; /* 70: >editor-page 60（body 直挂后需压编辑页才可点）<栏 80（栏恒在上可点） */
   overflow-y: auto;
-  animation: tbPopDown .2s cubic-bezier(.2, .9, .3, 1);
+  animation: tbPopDown var(--motion-normal) cubic-bezier(.2, .9, .3, 1);
   transform-origin: top center; /* E11: 面板在栏下方——自栏位向下生长 */
   display: flex; flex-direction: column; gap: 10px; /* 分区间呼吸（图1: 分区堆叠+均匀小距） */
   padding: 12px; border-radius: 16px; /* 大圆角 sheet 体感（图1 目标形） */
@@ -1265,6 +1265,16 @@ button:focus, button:focus-visible { outline: none; } /* E28c: focus 残影清�
     outline-offset: 2px;
   }
 }
+/* U-13 段①: 动效三档——全（默认 tokens 注入）/减（data-motion=reduced 降档）
+ * /无（下 prefers-reduced-motion 既有 0.01ms 关断——a11y 裁决面零改）。
+ * 减动效档=转场保留但时长压缩（设置面开关另卡——属性档先行可测）。 */
+[data-motion="reduced"] {
+  /* !important: 压过 main.tsx 内联注入（inline style 非 important——
+   * important 声明 cascade 胜;减档=显式降档语义） */
+  --motion-fast: 80ms !important;
+  --motion-normal: 120ms !important;
+  --motion-slow: 160ms !important;
+}
 /* U-04 ②: 减弱动效偏好——全转场/脉冲/呼吸动画关断（WCAG 2.3.3） */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -1284,8 +1294,8 @@ button:focus, button:focus-visible { outline: none; } /* E28c: focus 残影清�
 .rename-input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-secondary); color: var(--text-primary); font-size: 14px; }
 
 /* ===== E27（TA 23:16）: 长按上下文菜单/删除确认 sheet ===== */
-.ctx-sheet-backdrop { position: fixed; inset: 0; z-index: 90; background: var(--overlay-sheet); display: flex; align-items: flex-end; animation: fadeIn .12s; }
-.ctx-sheet { width: 100%; background: var(--bg-primary); border-radius: 16px 16px 0 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; animation: sheetUp .2s cubic-bezier(.2, .9, .3, 1); }
+.ctx-sheet-backdrop { position: fixed; inset: 0; z-index: 90; background: var(--overlay-sheet); display: flex; align-items: flex-end; animation: fadeIn var(--motion-fast); }
+.ctx-sheet { width: 100%; background: var(--bg-primary); border-radius: 16px 16px 0 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; animation: sheetUp var(--motion-normal) cubic-bezier(.2, .9, .3, 1); }
 @keyframes sheetUp { from { transform: translateY(40px); opacity: .4; } to { transform: translateY(0); opacity: 1; } }
 .ctx-sheet-title { font-size: 14px; font-weight: 600; color: var(--text-primary); padding: 4px 8px 8px; }
 .ctx-item { display: flex; align-items: center; gap: 8px; padding: 13px 14px; border: none; background: var(--bg-secondary); border-radius: 12px; font-size: 14px; color: var(--text-primary); cursor: pointer; text-align: left; }
@@ -1362,7 +1372,7 @@ button:focus, button:focus-visible { outline: none; } /* E28c: focus 残影清�
   transform: translateX(-50%);
   background: var(--toast-bg); color: var(--text-on-brand);
   font-size: 13px; padding: 8px 16px; border-radius: 8px;
-  animation: fadeIn .15s;
+  animation: fadeIn var(--motion-fast);
   max-width: 80%;
   display: flex; align-items: center; gap: 10px; /* E18: action 版行内 */
 }
@@ -1408,14 +1418,14 @@ button:focus, button:focus-visible { outline: none; } /* E28c: focus 残影清�
 .drawer-mask {
   position: fixed; inset: 0; z-index: 90;
   background: var(--overlay-sync);
-  animation: fadeIn .15s;
+  animation: fadeIn var(--motion-fast);
 }
 .drawer2 {
   position: fixed; left: 0; top: 0; bottom: 0; z-index: 91;
   width: min(84vw, 320px);
   background: var(--bg-primary);
   display: flex; flex-direction: column;
-  animation: drawerIn .2s ease-out;
+  animation: drawerIn var(--motion-normal) ease-out;
   box-shadow: var(--shadow-lg);
 }
 @keyframes drawerIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
@@ -1695,7 +1705,7 @@ button:focus, button:focus-visible { outline: none; } /* E28c: focus 残影清�
   background: var(--bg-primary);
   border: 1px solid var(--border); border-radius: 8px;
   box-shadow: var(--shadow-pop);
-  animation: fadeIn .12s;
+  animation: fadeIn var(--motion-fast);
 }
 .floating-menu button {
   min-width: 38px; min-height: 38px;
@@ -1817,7 +1827,7 @@ button:focus, button:focus-visible { outline: none; } /* E28c: focus 残影清�
 .cal-mode-seg .nt-seg {
   border-radius: 999px; min-width: 0; padding: 5px 10px; font-size: 12px;
   color: var(--text-secondary); background: transparent; border: none; box-shadow: none;
-  transition: background 0.18s, box-shadow 0.18s;
+  transition: background var(--motion-normal), box-shadow var(--motion-normal);
 }
 .cal-mode-seg .nt-seg.on {
   background: var(--bg-primary); color: var(--cal-accent); font-weight: 600;
@@ -1826,7 +1836,7 @@ button:focus, button:focus-visible { outline: none; } /* E28c: focus 残影清�
 
 /* --- 3 月格: 今日红数字大号+事件点贴底+农历灰小字 --- */
 .cal-day-btn { min-height: 52px; padding-top: 5px; }
-.cal-day-btn .cal-num { font-size: 16px; line-height: 1.15; transition: color 0.15s; }
+.cal-day-btn .cal-num { font-size: 16px; line-height: 1.15; transition: color var(--motion-fast); }
 .cal-day-btn.today .cal-num {
   color: var(--cal-accent); font-weight: 700; font-size: 18px;
 }
@@ -1959,7 +1969,7 @@ button:focus, button:focus-visible { outline: none; } /* E28c: focus 残影清�
 .week-col-head { border-radius: 8px 8px 0 0; }
 
 /* --- 6 年视图: 月格呼吸+今日月红 --- */
-.year-month { border-radius: 10px; transition: background 0.15s; }
+.year-month { border-radius: 10px; transition: background var(--motion-fast); }
 .year-month:active { background: var(--cal-accent-soft); }
 .year-month.cur .ym-name { color: var(--cal-accent); font-weight: 700; }
 
@@ -2114,7 +2124,7 @@ button:focus, button:focus-visible { outline: none; } /* E28c: focus 残影清�
 .sheet.sheet-full {
   top: 0; bottom: 0; left: 0; right: 0; width: 100%;
   max-height: 100vh; height: 100vh; border-radius: 0;
-  transform: none; animation: sheetFullIn 0.22s ease both;
+  transform: none; animation: sheetFullIn var(--motion-normal) ease both;
 }
 @keyframes sheetFullIn { from { transform: translateY(24px); opacity: 0.4; } to { transform: none; opacity: 1; } }
 
