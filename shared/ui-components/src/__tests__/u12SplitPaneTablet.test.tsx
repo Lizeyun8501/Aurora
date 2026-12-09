@@ -7,7 +7,7 @@ import { SplitPane } from '../layouts/SplitPane';
 
 /** jsdom 指针模拟: 真 PointerEvent（jsdom 22+ 有）优先,否则 defineProperty 兜底。 */
 function firePointer(el: Element, type: string, clientX: number): void {
-  const PE = (globalThis as { PointerEvent?: typeof Event }).PointerEvent;
+  const PE = (globalThis as unknown as { PointerEvent?: typeof Event }).PointerEvent;
   const ev = PE ? new PE(type, { bubbles: true, clientX } as EventInit) : new Event(type, { bubbles: true });
   if (!PE) {
     Object.defineProperty(ev, 'clientX', { value: clientX });
