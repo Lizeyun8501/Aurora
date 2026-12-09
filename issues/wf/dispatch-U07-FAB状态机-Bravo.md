@@ -1,6 +1,7 @@
 # 派单任务书 · U-07——FAB 状态机（Bravo）
 
 **派单**: Leo · 2026-12-07 · **卡号**: U-07（41 卡 L65;P2/2 人日;依赖 U-02 ✅ CLOSED）
+**状态更新（12-09）**: **本卡已由 Leo 直执行收口**（8e18c5b——shared/ui-components layouts/fabState.ts 纯函数双件+组合表 6 测+MobileApp 单点接线;三约束口径冻结零视觉变化）——**U-08+U-13 串行前置已解,可开工**。
 **域**: apps/mobile/src/styles/mobile.css + MobileApp.tsx ⚠（共用文件——单卡独占,无并行卡）
 
 ---
