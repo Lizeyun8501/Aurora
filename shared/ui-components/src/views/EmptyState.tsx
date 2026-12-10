@@ -1,7 +1,8 @@
 // C-05（TA 2026-11-17）: 空状态统一组件——全库唯一实现（MobileApp/CalendarView/
 // PluginsView/DesktopShell 四处本地版退役）。组件零业务文案——title/hint/action
 // 全场景传入（工单铁律）;插画位=内置线性 SVG 六场景 + custom 覆盖槽。
-// 三态家族: EmptyState（本文件）/ Skeleton / ErrorState——样式同源自注入。
+// 四态家族（U-09 段①扩）: EmptyState/Skeleton/ErrorState/SuccessState——样式同源自注入;
+// 矩阵规范见 shared/views/states.md。
 import type { ReactElement } from 'react';
 
 export type EmptyIllustration = 'inbox' | 'search' | 'trash' | 'notes' | 'calendar' | 'generic';
@@ -31,6 +32,10 @@ const STYLES = `
 .aurora-err-hint { font-size: 13px; color: var(--text-secondary, #9aa4b2); margin: 0 0 8px; } /* u02-allow: CSS 变量 fallback 降级保险值（var 缺失兜底——合法设计形态,ADR-006 §5） */
 .aurora-err-btn { min-height: 36px; padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,.16); background: transparent; color: inherit; font-size: 14px; cursor: pointer; } /* u02-allow: 白色系装饰 alpha */
 .aurora-err-btn:hover { background: rgba(255,255,255,.07); } /* u02-allow: 白色系装饰 alpha */
+.aurora-ok { display: flex; flex-direction: column; align-items: center; padding: 32px 20px; gap: 4px; text-align: center; }
+.aurora-ok-art { width: 48px; height: 48px; color: var(--success, #34d399); margin-bottom: 8px; } /* u02-allow: CSS 变量 fallback 降级保险值（var 缺失兜底——合法设计形态,ADR-006 §5） */
+.aurora-ok-title { font-size: 15px; font-weight: 600; color: var(--text-primary, #e7eaf0); margin: 0; } /* u02-allow: CSS 变量 fallback 降级保险值（var 缺失兜底——合法设计形态,ADR-006 §5） */
+.aurora-ok-hint { font-size: 13px; line-height: 1.6; color: var(--text-secondary, #9aa4b2); margin: 0; white-space: pre-line; } /* u02-allow: CSS 变量 fallback 降级保险值（var 缺失兜底——合法设计形态,ADR-006 §5） */
 `;
 
 let injected = false;
@@ -99,6 +104,37 @@ export function ErrorState({ title = '加载失败', hint, onRetry }: { title?: 
       <h3 className="aurora-err-title">{title}</h3>
       {hint && <p className="aurora-err-hint">{hint}</p>}
       {onRetry && <button type="button" className="aurora-err-btn" onClick={onRetry}>重试</button>}
+    </div>
+  );
+}
+
+/** 成功态（U-09 段①）——操作完成/同步成功等确认场景;role=status+aria-live=polite
+ * （结果通知不抢焦点——与 ErrorState role=alert 强语义分级）。 */
+export function SuccessState({
+  title,
+  hint,
+  actionLabel,
+  onAction,
+}: {
+  title: string;
+  hint?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}): ReactElement {
+  ensureStyles();
+  return (
+    <div className="aurora-ok" role="status" aria-live="polite">
+      <div className="aurora-ok-art" aria-hidden="true">
+        <svg width="48" height="48" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="32" cy="32" r="24" />
+          <path d="M20 33l8 8 16-18" />
+        </svg>
+      </div>
+      <h3 className="aurora-ok-title">{title}</h3>
+      {hint && <p className="aurora-ok-hint">{hint}</p>}
+      {actionLabel && onAction && (
+        <button type="button" className="aurora-empty-btn" onClick={onAction}>{actionLabel}</button>
+      )}
     </div>
   );
 }

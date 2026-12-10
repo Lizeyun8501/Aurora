@@ -18,7 +18,7 @@ export {
   groupRows, previewConversion, DEFAULT_VIEW_CONFIG,
 } from './collectionVm';
 export type { PropDefVm, RowVm, FilterCond, ViewConfig } from './collectionVm';
-export { EmptyState, Skeleton, ErrorState } from './EmptyState';
+export { EmptyState, Skeleton, ErrorState, SuccessState } from './EmptyState';
 export type { EmptyStateProps, EmptyIllustration } from './EmptyState';
 export { VivoIcon, getIconDef, setIconDef, BOOK_ICONS, DOC_ICONS, ALL_ICONS } from './NoteIcon';
 export type { IconDef } from './NoteIcon';
