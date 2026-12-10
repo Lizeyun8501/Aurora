@@ -6,7 +6,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import tokens from '../design/tokens';
-import { dialog } from '@aurora/ui-components';
+import { dialog, EmptyState, ErrorState } from '@aurora/ui-components';
 import type { NoteSummary, MainView } from './DesktopShell';
 import { useDataBridge, SIDEBAR_W, ON_PRIMARY_INK, buildTree, type TreeNodeFlat, type NoteTreeNode } from './DesktopShell';
 
@@ -329,7 +329,7 @@ export function BookmarkSection(props: {
       })}
       {list.length === 0 && (
         <div style={{ fontSize: tokens.typography.caption.size, color: tokens.color.fgDisabled, padding: `0 ${tokens.spacing.sm}px` }}>
-          暂无书签——选中笔记 ⋮ 或保存搜索创建
+          <EmptyState illustration="generic" title="暂无书签" hint="选中笔记 ⋮ 或保存搜索创建" />
         </div>
       )}
     </section>
@@ -661,7 +661,7 @@ export function TreeSection(props: {
       </div>
       {err && (
         <p style={{ color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size, padding: tokens.spacing.sm }}>
-          目录树加载失败：{err}
+          <ErrorState title="目录树加载失败" hint={String(err)} />
         </p>
       )}
       {tree.length === 0 && !err && (

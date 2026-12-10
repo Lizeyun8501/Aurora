@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import tokens from '../design/tokens';
-import { dialog } from '@aurora/ui-components';
+import { dialog, EmptyState, Skeleton, ErrorState } from '@aurora/ui-components';
 
 interface TrashItem {
   note_id: string;
@@ -137,22 +137,15 @@ export default function TrashView({ invoke }: { invoke: InvokeFn | null }): Reac
           </span>
         </div>
       )}
+      {/* U-09 段②: 四态矩阵接入（散拼 <p> 态→统一组件——纯呈现替换） */}
       {!invoke ? (
-        <p style={{ color: tokens.color.fgSecondary }} role="status">
-          回收站需要桌面端模式（tauri）。
-        </p>
+        <EmptyState illustration="generic" title="回收站需要桌面端模式" hint="当前环境不支持 tauri 原生面" />
       ) : error !== null ? (
-        <p style={{ color: tokens.color.semanticWarning }} role="alert">
-          回收站加载失败：{error}
-        </p>
+        <ErrorState title="回收站加载失败" hint={String(error)} />
       ) : items !== null && items.length === 0 ? (
-        <p style={{ color: tokens.color.fgSecondary }} role="status">
-          回收站为空。
-        </p>
+        <EmptyState illustration="trash" title="回收站为空" hint="删除的笔记会在这里保留 30 天" />
       ) : items === null ? (
-        <p style={{ color: tokens.color.fgSecondary }} role="status">
-          加载中…
-        </p>
+        <Skeleton rows={4} />
       ) : (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: tokens.spacing.sm, marginBottom: tokens.spacing.sm }}>

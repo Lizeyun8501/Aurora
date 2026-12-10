@@ -1,3 +1,4 @@
+import { EmptyState } from '@aurora/ui-components';
 /**
  * U-01 拆分①: Agent/评审/专注域——从 DesktopShell 抽离（原 351-958 行）。
  *
@@ -155,7 +156,7 @@ export function AgentPanel({ invoke }: { invoke: InvokeFn | null }): React.React
             </span>
           </h2>
           {audit && audit.entries.length === 0 && (
-            <p style={{ color: tokens.color.fgSecondary }}>暂无审计记录</p>
+            <EmptyState illustration="generic" title="暂无审计记录" hint="插件调用宿主能力时在此留痕" />
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacing.xs }}>
             {audit?.entries.map((e, i) => (

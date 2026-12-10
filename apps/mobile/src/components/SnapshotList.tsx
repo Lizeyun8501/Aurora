@@ -1,3 +1,4 @@
+import { EmptyState } from '@aurora/ui-components';
 /**
  * SnapshotList — B-02 切片三: 从 MobileApp 拆出（纯搬移零逻辑改动）。
  */
@@ -20,7 +21,7 @@ export function SnapshotList({ noteId, refreshKey }: { noteId: string; refreshKe
   }, [noteId, refreshKey]);
 
   if (!metas.length) {
-    return <div style={{ fontSize: 12, opacity: 0.6, marginTop: 6 }}>暂无快照（保存后自动生成）</div>;
+    return <EmptyState illustration="notes" title="暂无快照" hint="保存后自动生成" />;
   }
   return (
     <div style={{ marginTop: 8 }}>

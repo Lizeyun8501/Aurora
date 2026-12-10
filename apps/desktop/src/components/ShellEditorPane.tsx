@@ -5,7 +5,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import tokens from '../design/tokens';
-import { dialog } from '@aurora/ui-components';
+import { dialog, Skeleton } from '@aurora/ui-components';
 import type { InvokeFn } from './ShellAgentReview';
 import { Breadcrumb } from './ShellAttachments';
 import { type NoteContent } from './DesktopShell';
@@ -75,7 +75,7 @@ export function EditorPane(props: {
   if (loading) {
     return (
       <main style={{ flex: 1, padding: tokens.spacing.lg, color: tokens.color.fgSecondary }}>
-        加载中…
+        <Skeleton rows={6} />
       </main>
     );
   }

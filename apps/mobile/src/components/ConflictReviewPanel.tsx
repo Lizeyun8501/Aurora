@@ -11,6 +11,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { platform, type SyncConflictItem } from '../adapters/androidPlatform';
+import { EmptyState } from '@aurora/ui-components';
 
 interface Props {
   onClose: () => void;
@@ -98,8 +99,9 @@ export default function ConflictReviewPanel({ onClose, onChanged }: Props) {
           </button>
         </div>
 
+        {/* U-09 段②: 空冲突外框归一四态矩阵（DK-49 kind 分派径冻结——仅呈现） */}
         {items.length === 0 ? (
-          <div className="sync-empty">无待处理冲突</div>
+          <EmptyState illustration="generic" title="无待处理冲突" hint="同步冲突出现时在此逐条决策" />
         ) : (
           <>
             {items.map((it) => (
