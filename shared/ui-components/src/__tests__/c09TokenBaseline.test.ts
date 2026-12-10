@@ -85,7 +85,8 @@ describe('C-09: 令牌基线三面对拍（tokens.ts 单源）', () => {
   });
 
   it('mobile.css ADR-006 孤儿投影块与真源一致（孤儿实化锚点）', () => {
-    const css = readRepo('apps/mobile/src/styles/mobile.css');
+    // U-08 拆分后 :root 变量段迁 domains/01-base.css（纯搬家——锚点随迁）
+    const css = readRepo('apps/mobile/src/styles/domains/01-base.css');
     const head = css.slice(0, css.indexOf('}', css.indexOf(':root')) + 1);
     // 12 键逐一: --kebab: #hex 形态在 :root 块内
     const map: Record<string, string> = {
@@ -105,7 +106,7 @@ describe('C-09: 令牌基线三面对拍（tokens.ts 单源）', () => {
   for (const [k, v] of Object.entries(map)) {
       const want = v?.toLowerCase();
       const got = (head.match(new RegExp(`--${k}:\\s*(#[0-9a-fA-F]{6})`)) ?? [])[1]?.toLowerCase();
-      expect(got, `mobile.css --${k} 块漂移`).toBe(want);
+      expect(got, `01-base.css --${k} 块漂移`).toBe(want);
     }
   });
 });
