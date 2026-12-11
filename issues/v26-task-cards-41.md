@@ -65,7 +65,7 @@ shared/ui-components（84 文件，被 27 个文件真实 import）。
 | U-07 | FAB 状态机 | 三 | P2 | 2 | U-02 | mobile.css/MobileApp ⚠ | ✅ Leo 直执行（fabVisibility/fabPresentation 纯函数单点+组合表 6 测;三约束口径冻结: 日历域>键盘>常显;呈现 props 同源映射） |
 | U-08 | CSS 拆分 | 三 | P2 | 4 | U-02 同派 U-13 | mobile.css ⚠ ✅ Bravo（a0202f5——8 域纯搬家逐字节实证） |
 | U-13 | 动效令牌三档 | 三 | P3 | 1 | U-02 同派 U-08 | tokens/a11y.css ✅ Bravo（9b3b8f7/cf4ce80——三档全链+28 散点令牌化） |
-| U-09 | 四态变体矩阵+冲突屏 | 三 | P2 | 6 | U-02 | shared/views/states.md |
+| U-09 | 四态变体矩阵+冲突屏 | 三 | P2 | 6 | U-02 | shared/views/states.md ✅ Bravo（024d5d6/db9f368/3b0183c——四态族+states.md+8 处接入） |
 | U-10 | 复用率度量 | 三 | P2 | 2 | U-01 | measure-ui-reuse.mjs | ✅ Leo 直执行（脚本+基线 0.417 入档+嫌疑 0;npm run ui:reuse——度量先行不设阈值,阈值化另卡） |
 | U-12 | 平板/折叠屏回归 | 三 | P2 | 2 | U-05 | MobileApp ⚠/E2E ✅ Bravo（0a50dd1——vitest 6+E2E 9;reload 语义定谳） |
 | U-14 | 桌面三栏栅格 | 三 | P3 | 2 | U-01 | DesktopShell ⚠ |
