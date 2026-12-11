@@ -1,7 +1,7 @@
 // C-05（TA 2026-11-17）: 三态组件+对话框服务行为级测试。
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { EmptyState, Skeleton, ErrorState } from '../views/EmptyState';
+import { EmptyState, Skeleton, ErrorState, SuccessState } from '../views/EmptyState';
 import { dialog, DialogHost } from '../layouts/dialogs';
 
 describe('C-05 三态统一', () => {
@@ -74,5 +74,40 @@ describe('C-05 对话框服务（prompt/alert/confirm 退役基座）', () => {
   it('未挂载 DialogHost 时安全降级: ask→false / input→null', async () => {
     await expect(dialog.ask({ title: 'x', message: 'y' })).resolves.toBe(false);
     await expect(dialog.input({ title: 'x' })).resolves.toBeNull();
+  });
+});
+
+// U-09 段③（Bravo 2026-12-10）: 四态矩阵渲染测——SuccessState 新面+四态 aria 语义级对照
+describe('U-09 四态矩阵（states.md 规范锚定）', () => {
+  it('SuccessState: title/hint 渲染+action 回调', () => {
+    const onDone = vi.fn();
+    render(<SuccessState title="同步完成" hint="3 条变更已推送" actionLabel="完成" onAction={onDone} />);
+    expect(screen.getByText('同步完成')).toBeTruthy();
+    expect(screen.getByText('3 条变更已推送')).toBeTruthy();
+    fireEvent.click(screen.getByText('完成'));
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('四态 aria 语义分级: error=alert / success=status+polite / loading·empty=status', () => {
+    render(<ErrorState title="x" />);
+    render(<SuccessState title="y" />);
+    render(<Skeleton rows={2} />);
+    render(<EmptyState title="z" />);
+    // error=alert（assertive——失败即时感知）
+    expect(screen.getByRole('alert')).toBeTruthy();
+    // success=status+aria-live=polite（结果通知不抢焦点）
+    const statuses = screen.getAllByRole('status');
+    const ok = statuses.find((el) => el.textContent?.includes('y'));
+    expect(ok).toBeTruthy();
+    expect(ok!.getAttribute('aria-live')).toBe('polite');
+    // loading 有 aria-label 加载中（语义自述）
+    const loading = statuses.find((el) => el.getAttribute('aria-label') === '加载中');
+    expect(loading).toBeTruthy();
+  });
+
+  it('SuccessState 无 action 时不渲染按钮（纯确认形态）', () => {
+    render(<SuccessState title="已保存" />);
+    expect(screen.getByText('已保存')).toBeTruthy();
+    expect(document.querySelector('.aurora-empty-btn')).toBeNull();
   });
 });
