@@ -20,8 +20,7 @@ import {
   THEME_WHITELIST, THEME_DEFAULTS, THEME_PRESETS,
   validateTheme, applyTheme, clearTheme, exportThemeJSON, importThemeJSON,
   type ThemeTokenKey,
-  DialogHost,
-} from '@aurora/ui-components';
+  DialogHost, shellGridColumns, contentGridColumns } from '@aurora/ui-components';
 import { dialog } from '@aurora/ui-components'; // A-11: 主题 VM（白名单+对比度——双端同源）+C-05 DialogHost
 
 import CommandPalette, { type PaletteItem } from './CommandPalette';
@@ -1432,7 +1431,7 @@ export default function DesktopShell() {
           />
         )}
       </header>
-      <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
+      <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: shellGridColumns() }}>
         {/* R4-2 v2.1：专注模式联动——包裹层 width→0（0.18s 过渡）视觉收起，
             Sidebar 不卸载保滚动位与渲染态 */}
         <div
@@ -1703,7 +1702,7 @@ export default function DesktopShell() {
         ) : (
           /* DK-3.1：编辑器 + 右侧常驻信息面板（反链/图谱/待办——可关，
              selectedId 变化联动；面板开关状态 sessionStorage 记忆） */
-          <div style={{ flex: 1, display: 'flex', minWidth: 0 }}>
+          <div style={{ flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: contentGridColumns(sidePanelOpen) }}>
             <EditorPane
               note={content}
               loading={loading}
