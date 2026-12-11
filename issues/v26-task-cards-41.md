@@ -68,7 +68,7 @@ shared/ui-components（84 文件，被 27 个文件真实 import）。
 | U-09 | 四态变体矩阵+冲突屏 | 三 | P2 | 6 | U-02 | shared/views/states.md ✅ Bravo（024d5d6/db9f368/3b0183c——四态族+states.md+8 处接入） |
 | U-10 | 复用率度量 | 三 | P2 | 2 | U-01 | measure-ui-reuse.mjs | ✅ Leo 直执行（脚本+基线 0.417 入档+嫌疑 0;npm run ui:reuse——度量先行不设阈值,阈值化另卡） |
 | U-12 | 平板/折叠屏回归 | 三 | P2 | 2 | U-05 | MobileApp ⚠/E2E ✅ Bravo（0a50dd1——vitest 6+E2E 9;reload 语义定谳） |
-| U-14 | 桌面三栏栅格 | 三 | P3 | 2 | U-01 | DesktopShell ⚠ |
+| U-14 | 桌面三栏栅格 | 三 | P3 | 2 | U-01 | DesktopShell ⚠ ✅ Bravo（5d6af39/c22fe4e——纯函数双件+消费+6 断言） |
 
 单卡完整正文（现状证据/任务/验收 DoD/停手边界）以用户 2026-11-24 20:49 重发原文
 为准——会话级传递不落盘;如需单卡派发请用户重发对应卡段。
