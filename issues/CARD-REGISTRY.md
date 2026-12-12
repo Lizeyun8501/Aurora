@@ -12,8 +12,8 @@
 | R系（R1~R19） | 编辑器与写作流批次（Alpha-Bravo 双签复核惯例） | 历史收口 |
 | A/B/C 系 | 多 agent 协作卡（bravo-A01~A12/B05/B07/C01~C12） | C 池 2026-11-19 全交付 |
 | O-XX | V26 批次一：可信度收口（9 卡;O-07/10/11/13 属批次三） | ✅ 9/9 闭环 |
-| C-XX（V26） | V26 批次二：契约与一致性 | 待开 |
-| F-XX | V26 批次三：功能面（F-01~F-12+） | 待开 |
+| C-XX（V26） | V26 批次二：契约与一致性 | ✅ C 池 11-19 全交付 |
+| F-XX | V26 批次三：功能面（F-01~F-09+） | ✅ 全闭环 12-09（F-09 终章 d77a55e） |
 
 ## V26 批次一（O 系行级——9/9 ✅ 2026-11-24）
 
@@ -60,7 +60,21 @@
 | O-07 | 测试覆盖补强（migration/mobile-ffi/desktop 边界） | 10 | ✅ CLOSED 16bdd70（Bravo 七帧四段——CI 14/14;**装点测真相发现+CI desktop Test 步激活**+三挂账登记）+Leo 快修线 6330767/f10c5c5（三挂账全收口: migration record_version/backlink 裁决/HTML 三根因）;CI 终证 24aed7c 14/14（五帧 OOM 战役——真错双 #[test] 被注记切片藏,Leo 收口） |
 | F-08 | 混合检索 RRF+语义徽章 | 10 | ✅ CLOSED f485c30/3205735/e1db911（Bravo 三段——search.ts 契约+SearchView 徽章三态+mobile mode 四层降级语义;tsc 双面 0/vitest 148/FFI 38/38;CI ac2c538 14/14 全绿含 desktop-check;Leo 代修 u02 卫生 0256d8f） |
 
-## V26 批次二（10 卡待开——CI 连续绿确认后）
+## V26 批次三 U/F 系尾段收官（12-08~12-12——全池清）
+
+| 卡号 | 名称 | 人日 | 状态 |
+|---|---|---|---|
+| F-09 | N 跳图遍历 | 6 | ✅ CLOSED 64c44fd/75db371/d6e6691（Bravo 三段——BFS 双向邻域+七测/GraphPanel 接线/hover 路径;trash 语义与 12-04 裁决一致）+Leo 代修 d77a55e（环回目标误入悬挂分支——rustc 直编 harness 复现,外科互修②）;CI 14/14 |
+| U-07 | FAB 状态机 | 2 | ✅ CLOSED 8e18c5b（Leo 直执行——fabVisibility/fabPresentation 纯函数双件+组合表 6 测+MobileApp 单点接线;三约束口径冻结零视觉变化） |
+| U-12 | 平板/折叠屏回归 | 2 | ✅ CLOSED 0a50dd1（Bravo——SplitPane 语义 6 测+E2E 三档视口 9 断言;reload 恢复语义定谳）+Leo 代修 28f52a6（TS2352 两段转,外科互修③）;CI 15/15 |
+| U-08 | CSS 拆分 | 4 | ✅ CLOSED a0202f5（Bravo——mobile.css 2171 行→8 域文件纯搬家,逐字节实证） |
+| U-13 | 动效令牌三档 | 1 | ✅ CLOSED 9b3b8f7/cf4ce80（Bravo——motion 变量注入+28 散点令牌化+三档全链实证;循环动画保留字面值如实披露） |
+| U-09 | 四态变体矩阵+冲突屏 | 6 | ✅ CLOSED 024d5d6/db9f368/3b0183c（Bravo 三段——四态族+states.md 规范+8 处接入+冲突屏外框归一;保留披露: 行内态/Suspense/spinner 语义判定,余量登记） |
+| U-14 | 桌面三栏栅格 | 2 | ✅ CLOSED 5d6af39/c22fe4e（Bravo 两段——grid-template 语义三元+组合表 6 断言;等价证明 minWidth/minHeight 保留） |
+
+**V26 41 卡全池收口（2026-12-12,终帧 30c5b0f CI 14/14 全绿）**——Leo 整合验收终章。
+
+## V26 批次二（10 卡——✅ 全闭环 2026-12-03）
 
 F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a500/5368386 全链 ✅ CLOSED）· F-02 移动附件预览接线（P1,8-12）· F-03 任务依赖 UI（P1,5 ✅）
 · F-04+U-06 右滑完成/手势工具同派（P1,5）· U-02 硬编码 hex 清零（**P0**,6-8）
