@@ -1,0 +1,10 @@
+{
+  "$schema": "gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "D-01①: 最小授权——仅剪贴板插件前端桥 fallback 路径（navigator.clipboard 缺席时）;自有 command 不受 capabilities 管,core 权限不顺手放宽",
+  "windows": ["main"],
+  "permissions": [
+    "clipboard-manager:allow-read-text",
+    "clipboard-manager:allow-write-text"
+  ]
+}

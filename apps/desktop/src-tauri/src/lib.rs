@@ -25,7 +25,7 @@ use aurora_core::app_core::AppCore;
 use aurora_core::l2_engines::hybrid_search::HybridSearcher;
 use aurora_core::l2_engines::vector_search::{EmbedProvider, VectorIndex};
 use aurora_security::LocalDekVault;
-use tracing::{info, warn};
+use tracing::{error, info, warn};
 
 // ── 启动期常量与全局状态 ─────────────────────────────
 
@@ -168,6 +168,8 @@ pub fn run() {
         // DK-3.3：全局快捷键插件（register_shortcut 真实现底座——
         // Rust 侧注册+emit 事件，前端权限面不经）
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        // D-01①: 剪贴板插件装配（Rust 侧 ClipboardExt 直调+前端桥 fallback 路径）
+        .plugin(tauri_plugin_clipboard_manager::init())
         .invoke_handler(tauri::generate_handler![
             cmd_create_note,
             cmd_get_note_snapshot,
@@ -497,22 +499,16 @@ pub fn run() {
             // 快捷键表 v2 扩展——系统级键与应用内表域不同，v1 不打通）。
             #[cfg(desktop)]
             {
-                use tauri_plugin_global_shortcut::GlobalShortcutExt;
-                let ok = app
-                    .global_shortcut()
-                    .on_shortcut("Alt+Shift+N", |app, _shortcut, event| {
-                        if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed {
-                            let _ = tauri::Emitter::emit(app, "quick-capture", ());
-                        }
-                    })
-                    .is_ok();
-                if ok {
-                    info!("global quick-capture shortcut registered (Alt+Shift+N)");
-                } else {
-                    // 注册失败不阻断启动（无桌面环境/键被占——前端 palette
-                    // 内快速捕获仍可用）
-                    info!("global quick-capture shortcut register failed (degrade)");
-                }
+                // D-01①: 注册径归一走 DesktopPlatform trait（能力 seam 激活+
+                // 既有消费方接既有键位——不新造键位表;失败 error! 在 trait 内
+                // ——启动不阻断语义保持: palette 内快速捕获仍可用）
+                use crate::DesktopPlatform;
+                let platform = app.state::<crate::TauriDesktopPlatform>();
+                let handle = app.handle().clone();
+                platform.register_shortcut("Alt+Shift+N", Box::new(move || {
+                    let _ = tauri::Emitter::emit(&handle, "quick-capture", ());
+                }));
+                info!("global quick-capture shortcut registered (Alt+Shift+N)");
             }
 
             info!("Aurora Desktop initialized and ready");
@@ -2452,9 +2448,27 @@ impl DesktopPlatform for TauriDesktopPlatform {
         info!(icon_path, ?menu_items, "set_tray requested");
     }
 
-    fn register_shortcut(&self, accelerator: &str, _callback: Box<dyn Fn() + Send>) {
-        // TODO: 接入 tauri-plugin-global-shortcut
-        info!(accelerator, "register_shortcut requested");
+    fn register_shortcut(&self, accelerator: &str, callback: Box<dyn Fn() + Send>) {
+        // D-01①: global-shortcut 真接——trait 形不变（签名返回 ()——失败走
+        // error! 显式日志不吞）;on_shortcut 直收 &str（TryInto<Accelerator>
+        // ——解析失败与键被占/环境不支持同 Err 面,一并显式日志）
+        use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+        // trait 形冻结 Box<dyn Fn()+Send>（无 Sync）——Mutex 包装满足 handler
+        // Send+Sync+'static 约束（Mutex<T: Send> 即 Send+Sync）
+        let cb = std::sync::Mutex::new(callback);
+        if let Err(e) =
+            self.app
+                .global_shortcut()
+                .on_shortcut(accelerator, move |_app, _sc, event| {
+                    if event.state == ShortcutState::Pressed {
+                        if let Ok(f) = cb.lock() {
+                            f();
+                        }
+                    }
+                })
+        {
+            error!(accelerator, err = %e.to_string(), "register_shortcut 失败（解析/键被占/环境不支持）");
+        }
     }
 
     fn set_menu(&self, menu_spec: &str) {
@@ -2463,14 +2477,18 @@ impl DesktopPlatform for TauriDesktopPlatform {
     }
 
     fn clipboard_read(&self) -> Result<String, String> {
-        // TODO: 接入 tauri-plugin-clipboard-manager
-        Ok(String::new())
+        // D-01①: clipboard-manager 真接（失败显式 Err——不吞）
+        use tauri_plugin_clipboard_manager::ClipboardExt;
+        self.app.clipboard().read_text().map_err(|e| e.to_string())
     }
 
     fn clipboard_write(&self, text: &str) -> Result<(), String> {
-        // TODO: 接入 tauri-plugin-clipboard-manager
-        info!(len = text.len(), "clipboard_write requested");
-        Ok(())
+        // D-01①: clipboard-manager 真接（失败显式 Err——不吞）
+        use tauri_plugin_clipboard_manager::ClipboardExt;
+        self.app
+            .clipboard()
+            .write_text(text.to_string())
+            .map_err(|e| e.to_string())
     }
 
     fn notify(&self, title: &str, body: &str) {
