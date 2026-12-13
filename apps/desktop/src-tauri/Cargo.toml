@@ -42,6 +42,8 @@ tauri-plugin-global-shortcut = "2"
 # D-01①（Bravo 2026-12-12）: clipboard_read/write 真接（前端 tauriPlatform
 # writeClipboard/readClipboard 桥 plugin:clipboard|* 路径就绪——装配即通）
 tauri-plugin-clipboard-manager = "2"
+# D-02②: notify 真接（消费方=备份完成 cmd_backup_now——低频不打扰）
+tauri-plugin-notification = "2"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

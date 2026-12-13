@@ -170,6 +170,13 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         // D-01①: 剪贴板插件装配（Rust 侧 ClipboardExt 直调+前端桥 fallback 路径）
         .plugin(tauri_plugin_clipboard_manager::init())
+        // D-01②: 通知插件装配（Rust 侧 NotificationExt 直调）
+        .plugin(tauri_plugin_notification::init())
+        // D-01②: 菜单事件通用桥——item id→同名前端事件（幂等;predefined
+        // 项系统自处理,前端无监听=无害;不新造事件命名——对齐 DK-3.3 面）
+        .on_menu_event(|app, event| {
+            let _ = tauri::Emitter::emit(app, event.id().as_ref(), ());
+        })
         .invoke_handler(tauri::generate_handler![
             cmd_create_note,
             cmd_get_note_snapshot,
@@ -509,6 +516,9 @@ pub fn run() {
                     let _ = tauri::Emitter::emit(&handle, "quick-capture", ());
                 }));
                 info!("global quick-capture shortcut registered (Alt+Shift+N)");
+                // D-01②消费方: 默认应用菜单启动挂载（set_menu 真调用方——
+                // 失败 error! 在 trait 内,启动不阻断）
+                platform.set_menu(DEFAULT_MENU_SPEC);
             }
 
             info!("Aurora Desktop initialized and ready");
@@ -2401,6 +2411,63 @@ fn cmd_app_status() -> Result<serde_json::Value, String> {
     }))
 }
 
+// ── D-01② menu_spec 解析（纯函数面——全分支测） ─────────────────
+
+/// menu_spec 项（set_menu 入参形状——JSON 数组元素）。
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum MenuSpecItem {
+    /// 分隔线——{"separator":true}
+    Separator { separator: bool },
+    /// 普通项——id 即前端事件名（on_menu_event 通用桥 emit 同名;不新造命名）
+    Item {
+        id: String,
+        label: String,
+        #[serde(default)]
+        accelerator: Option<String>,
+    },
+}
+
+impl MenuSpecItem {
+    /// 事件 id（Separator 无 id——返回空串,不参与 emit）。
+    pub fn id(&self) -> String {
+        match self {
+            MenuSpecItem::Separator { .. } => String::new(),
+            MenuSpecItem::Item { id, .. } => id.clone(),
+        }
+    }
+}
+
+/// menu_spec JSON→项列表（纯函数——解析/形状错全显式 Err 不吞）。
+/// 形状: {"items":[...]};空 items=Err（空菜单=无意义调用,显式拒）。
+pub fn parse_menu_spec(menu_spec: &str) -> Result<Vec<MenuSpecItem>, String> {
+    #[derive(serde::Deserialize)]
+    struct Spec {
+        items: Vec<MenuSpecItem>,
+    }
+    let v: Spec =
+        serde_json::from_str(menu_spec).map_err(|e| format!("menu_spec JSON 解析失败: {e}"))?;
+    if v.items.is_empty() {
+        return Err("menu_spec items 为空——空菜单无意义（显式拒）".into());
+    }
+    for it in &v.items {
+        if let MenuSpecItem::Item { id, label, .. } = it {
+            if id.trim().is_empty() {
+                return Err(format!("menu_spec item id 为空——label={label:?}"));
+            }
+        }
+    }
+    Ok(v.items)
+}
+
+/// 默认应用菜单（D-01② 消费方——启动挂载;item id=前端事件名对齐
+/// DK-3.3 quick-capture——不新造事件;predefined 项（关于/退出）系统自处理）。
+pub const DEFAULT_MENU_SPEC: &str = r#"{"items":[
+  {"id":"quick-capture","label":"快速捕获","accelerator":"Alt+Shift+N"},
+  {"separator":true},
+  {"id":"open-search","label":"搜索","accelerator":"CmdOrCtrl+K"}
+]}"#;
+
 // ── DesktopPlatform Trait（§30） ───────────────────────
 
 /// 桌面端平台能力 Trait。
@@ -2472,8 +2539,81 @@ impl DesktopPlatform for TauriDesktopPlatform {
     }
 
     fn set_menu(&self, menu_spec: &str) {
-        // TODO: 接入 tauri::menu::Menu
-        info!(menu_spec, "set_menu requested");
+        // D-01②: menu_spec JSON→tauri::menu 真菜单。macOS 骨架差异: 应用
+        // 菜单必须含 app submenu——解析项挂「Aurora」子菜单下（跨平台同构:
+        // Win/Linux 顶栏同形可运行;平台矩阵入回执）。失败显式 error! 不吞。
+        use tauri::menu::{
+            AboutMetadata, MenuBuilder, MenuItem, PredefinedMenuItem, SubmenuBuilder,
+        };
+        let items = match parse_menu_spec(menu_spec) {
+            Ok(v) => v,
+            Err(e) => {
+                error!(err = %e, "set_menu: menu_spec 解析失败");
+                return;
+            }
+        };
+        let about = match PredefinedMenuItem::about(
+            &self.app,
+            Some("关于 Aurora"),
+            Some(AboutMetadata {
+                name: Some("Aurora".into()),
+                ..Default::default()
+            }),
+        ) {
+            Ok(m) => m,
+            Err(e) => {
+                error!(err = %e.to_string(), "set_menu: about 项构建失败");
+                return;
+            }
+        };
+        let quit = match PredefinedMenuItem::quit(&self.app, Some("退出")) {
+            Ok(m) => m,
+            Err(e) => {
+                error!(err = %e.to_string(), "set_menu: quit 项构建失败");
+                return;
+            }
+        };
+        let app_submenu = match SubmenuBuilder::new(&self.app, "Aurora")
+            .item(&about)
+            .separator()
+            .item(&quit)
+            .build()
+        {
+            Ok(m) => m,
+            Err(e) => {
+                error!(err = %e.to_string(), "set_menu: app submenu 构建失败");
+                return;
+            }
+        };
+        let mut builder = MenuBuilder::new(&self.app).item(&app_submenu);
+        for it in &items {
+            match it {
+                MenuSpecItem::Separator { .. } => {
+                    builder = builder.separator();
+                }
+                MenuSpecItem::Item {
+                    label, accelerator, ..
+                } => {
+                    let mi = if let Some(acc) = accelerator {
+                        MenuItem::with_id(&self.app, it.id(), label, true, Some(acc))
+                    } else {
+                        MenuItem::with_id(&self.app, it.id(), label, true, None::<&str>)
+                    };
+                    match mi {
+                        Ok(m) => builder = builder.item(&m),
+                        Err(e) => error!(label, err = %e.to_string(), "set_menu: 菜单项构建失败"),
+                    }
+                }
+            }
+        }
+        match builder.build() {
+            Ok(menu) => {
+                if let Err(e) = self.app.set_menu(menu) {
+                    error!(err = %e.to_string(), "set_menu: 挂载失败（macOS 骨架/环境）");
+                }
+            }
+            Err(e) => error!(err = %e.to_string(), "set_menu: menu 构建失败"),
+        }
     }
 
     fn clipboard_read(&self) -> Result<String, String> {
@@ -2492,8 +2632,18 @@ impl DesktopPlatform for TauriDesktopPlatform {
     }
 
     fn notify(&self, title: &str, body: &str) {
-        // TODO: 接入 tauri-plugin-notification
-        info!(title, body, "notify requested");
+        // D-01②: notification 真接（失败显式 error!——trait 形返回 () 不吞）
+        use tauri_plugin_notification::NotificationExt;
+        if let Err(e) = self
+            .app
+            .notification()
+            .builder()
+            .title(title)
+            .body(body)
+            .show()
+        {
+            error!(title, err = %e.to_string(), "notify 失败（环境不支持/权限拒）");
+        }
     }
 }
 
@@ -2501,3 +2651,72 @@ impl DesktopPlatform for TauriDesktopPlatform {
 // （2026-10-26 desktop-check 存量债清偿：R14 已将 extract_block_cards 收敛进
 // extract_distill_cards 单一事实源——本 mod 引用已删函数成孤儿，heading/首段
 // 语义由 R14 测试面与 core sync_block_cards 测试覆盖，整段退役。）
+
+// ── D-01② menu_spec 解析纯函数测（全分支） ─────────────────────
+#[cfg(test)]
+mod d01_menu_spec_tests {
+    use super::*;
+
+    #[test]
+    fn 合法全形_item_separator_accelerator_可选() {
+        let spec = r#"{"items":[
+            {"id":"quick-capture","label":"快速捕获","accelerator":"Alt+Shift+N"},
+            {"separator":true},
+            {"id":"open-search","label":"搜索"}
+        ]}"#;
+        let items = parse_menu_spec(spec).unwrap();
+        assert_eq!(items.len(), 3);
+        assert_eq!(items[0].id(), "quick-capture");
+        assert_eq!(items[1].id(), ""); // Separator 无 id
+        assert_eq!(items[2].id(), "open-search");
+        match &items[2] {
+            MenuSpecItem::Item { accelerator, .. } => assert!(accelerator.is_none()), // 缺省 None
+            _ => panic!("形状错"),
+        }
+    }
+
+    #[test]
+    fn 默认菜单_spec_自洽_事件命名对齐_dk33() {
+        let items = parse_menu_spec(DEFAULT_MENU_SPEC).unwrap();
+        // 快速捕获 id=quick-capture（DK-3.3 既有前端监听事件——不新造命名）
+        assert!(items.iter().any(|i| i.id() == "quick-capture"));
+        // open-search 与 palette 快捷键面同语义（前端有监听则通,无=无害）
+        assert!(items.iter().any(|i| i.id() == "open-search"));
+    }
+
+    #[test]
+    fn 空_items_显式拒() {
+        assert!(parse_menu_spec(r#"{"items":[]}"#)
+            .unwrap_err()
+            .contains("为空"));
+    }
+
+    #[test]
+    fn id_空白_显式拒() {
+        assert!(parse_menu_spec(r#"{"items":[{"id":"  ","label":"x"}]}"#)
+            .unwrap_err()
+            .contains("id 为空"));
+    }
+
+    #[test]
+    fn 非法_json_显式_err() {
+        assert!(parse_menu_spec("{bad")
+            .unwrap_err()
+            .contains("JSON 解析失败"));
+    }
+
+    #[test]
+    fn 形状错_缺_label_显式_err() {
+        // untagged: 既非 Separator{separator} 也非 Item{id,label}——serde 拒
+        assert!(parse_menu_spec(r#"{"items":[{"id":"x"}]}"#).is_err());
+    }
+
+    #[test]
+    fn untagged_互斥_separator_字段优先级() {
+        // {"separator":false} 是合法 Separator 形（解析成功——语义上调用方
+        // 自律;纯函数不做业务校验只做形状校验）
+        let items = parse_menu_spec(r#"{"items":[{"separator":false}]}"#).unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].id(), "");
+    }
+}
