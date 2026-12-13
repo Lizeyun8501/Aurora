@@ -66,7 +66,7 @@ tempfile = "3"
 tracing-subscriber = "0.3"
 iroh = { workspace = true, features = ["test-utils", "unstable-custom-transports"] }
 # DK-46: 本地 relay server 测试基建（Server::spawn 零外部依赖会合 e2e——预探 17418e7 范式）
-iroh-relay = { version = "1.0.3", default-features = false, features = ["server", "test-utils"] }
+iroh-relay = { version = "1.7.0", default-features = false, features = ["server", "test-utils"] }
 # DK-46: 测试内命名 CertificateDer（LocalRelay.certs 字段——自签证书传节点构造器）
 rustls-pki-types = "1"
 
