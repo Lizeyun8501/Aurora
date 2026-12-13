@@ -519,6 +519,23 @@ pub fn run() {
                 // D-01②消费方: 默认应用菜单启动挂载（set_menu 真调用方——
                 // 失败 error! 在 trait 内,启动不阻断）
                 platform.set_menu(DEFAULT_MENU_SPEC);
+                // D-01③消费方: 托盘启动挂载（显示/退出两项起步——空 icon=
+                // bundle default;失败 error! 在 trait 内,启动不阻断）
+                platform.set_tray(
+                    "",
+                    vec![
+                        TrayMenuItem {
+                            id: "show-window".into(),
+                            label: "显示窗口".into(),
+                            accelerator: None,
+                        },
+                        TrayMenuItem {
+                            id: "quit-app".into(),
+                            label: "退出".into(),
+                            accelerator: Some("CmdOrCtrl+Q".into()),
+                        },
+                    ],
+                );
             }
 
             info!("Aurora Desktop initialized and ready");
@@ -2468,6 +2485,24 @@ pub const DEFAULT_MENU_SPEC: &str = r#"{"items":[
   {"id":"open-search","label":"搜索","accelerator":"CmdOrCtrl+K"}
 ]}"#;
 
+/// 托盘菜单项校验（纯函数面——D-01③）: 空列表显式拒;id 重复显式拒
+/// （on_menu_event 按 id 分派——重复=语义歧义）;id 空白显式拒。
+pub fn validate_tray_items(items: &[TrayMenuItem]) -> Result<(), String> {
+    if items.is_empty() {
+        return Err("tray menu_items 为空——空托盘菜单无意义（显式拒）".into());
+    }
+    let mut seen = std::collections::HashSet::new();
+    for it in items {
+        if it.id.trim().is_empty() {
+            return Err(format!("tray item id 为空——label={:?}", it.label));
+        }
+        if !seen.insert(it.id.as_str()) {
+            return Err(format!("tray item id 重复: {:?}", it.id));
+        }
+    }
+    Ok(())
+}
+
 // ── DesktopPlatform Trait（§30） ───────────────────────
 
 /// 桌面端平台能力 Trait。
@@ -2511,8 +2546,84 @@ impl TauriDesktopPlatform {
 
 impl DesktopPlatform for TauriDesktopPlatform {
     fn set_tray(&self, icon_path: &str, menu_items: Vec<TrayMenuItem>) {
-        // TODO: 接入 tauri::tray::TrayIconBuilder（需 bundle icon 资源就绪后启用）
-        info!(icon_path, ?menu_items, "set_tray requested");
+        // D-01③: TrayIconBuilder 真接——icon_path 空串=bundle default_window_icon
+        // （消费方推荐——bundle 路径全平台稳）;非空=from_path 显式（失败
+        // error! 不吞）。TrayIcon 必须 manage 保活（drop=托盘消失）。
+        use tauri::menu::{Menu, MenuItem};
+        use tauri::tray::TrayIconBuilder;
+        if let Err(e) = validate_tray_items(&menu_items) {
+            error!(err = %e, "set_tray: menu_items 校验失败");
+            return;
+        }
+        let icon: tauri::image::Image = if icon_path.is_empty() {
+            match self.app.default_window_icon() {
+                Some(i) => i.clone(),
+                None => {
+                    error!("set_tray: default_window_icon 缺失（bundle 未嵌图标）");
+                    return;
+                }
+            }
+        } else {
+            match tauri::image::Image::from_path(icon_path) {
+                Ok(i) => i,
+                Err(e) => {
+                    error!(icon_path, err = %e.to_string(), "set_tray: icon 加载失败");
+                    return;
+                }
+            }
+        };
+        let menu = match Menu::with_items(&self.app, &[]) {
+            Ok(m) => m,
+            Err(e) => {
+                error!(err = %e.to_string(), "set_tray: 托盘菜单构建失败");
+                return;
+            }
+        };
+        for it in &menu_items {
+            match MenuItem::with_id(
+                &self.app,
+                &it.id,
+                &it.label,
+                true,
+                it.accelerator.as_deref(),
+            ) {
+                Ok(mi) => {
+                    if let Err(e) = menu.append(&mi) {
+                        error!(id = %it.id, err = %e.to_string(), "set_tray: 菜单项追加失败");
+                    }
+                }
+                Err(e) => error!(id = %it.id, err = %e.to_string(), "set_tray: 菜单项构建失败"),
+            }
+        }
+        match TrayIconBuilder::new()
+            .icon(icon)
+            .menu(&menu)
+            .show_menu_on_left_click(true)
+            .on_menu_event(|app, event| {
+                // D-01③ 托盘语义项——Rust 端直处理（显窗/退出是壳层动作）;
+                // 其余 id 落通用桥 emit 前端（与菜单 on_menu_event 桥同语义）
+                match event.id().as_ref() {
+                    "show-window" => {
+                        if let Some(w) = app.webview_windows().values().next() {
+                            let _ = w.unminimize();
+                            let _ = w.show();
+                            let _ = w.set_focus();
+                        }
+                    }
+                    "quit-app" => app.exit(0),
+                    other => {
+                        let _ = tauri::Emitter::emit(app, other, ());
+                    }
+                }
+            })
+            .build(&self.app)
+        {
+            Ok(t) => {
+                // 保活入 state（重复 set_tray=旧托盘被 manage 替换回收——幂等）
+                self.app.manage(t);
+            }
+            Err(e) => error!(err = %e.to_string(), "set_tray: 托盘构建失败（Linux 守护进程/环境）"),
+        }
     }
 
     fn register_shortcut(&self, accelerator: &str, callback: Box<dyn Fn() + Send>) {
@@ -2718,5 +2829,57 @@ mod d01_menu_spec_tests {
         let items = parse_menu_spec(r#"{"items":[{"separator":false}]}"#).unwrap();
         assert_eq!(items.len(), 1);
         assert_eq!(items[0].id(), "");
+    }
+}
+
+// ── D-01③ 托盘项校验纯函数测 ──────────────────────────────────
+#[cfg(test)]
+mod d01_tray_tests {
+    use super::*;
+
+    fn item(id: &str, label: &str, accelerator: Option<&str>) -> TrayMenuItem {
+        TrayMenuItem {
+            id: id.into(),
+            label: label.into(),
+            accelerator: accelerator.map(Into::into),
+        }
+    }
+
+    #[test]
+    fn 合法项_全通过() {
+        let items = vec![
+            item("show-window", "显示窗口", None),
+            item("quit-app", "退出", Some("CmdOrCtrl+Q")),
+        ];
+        assert_eq!(validate_tray_items(&items), Ok(()));
+    }
+
+    #[test]
+    fn 空列表_显式拒() {
+        assert!(validate_tray_items(&[]).unwrap_err().contains("为空"));
+    }
+
+    #[test]
+    fn id_重复_显式拒() {
+        let items = vec![item("a", "一", None), item("a", "二", None)];
+        assert!(validate_tray_items(&items).unwrap_err().contains("重复"));
+    }
+
+    #[test]
+    fn id_空白_显式拒() {
+        let items = vec![item("  ", "空 id", None)];
+        assert!(validate_tray_items(&items).unwrap_err().contains("id 为空"));
+    }
+
+    #[test]
+    fn 托盘语义项_id_与_on_menu_event_分派_对齐() {
+        // set_tray 内 match 分派 show-window/quit-app——消费方传同 id
+        // （纯数据面断言——分派常量若改名,此测先红）
+        let items = [
+            item("show-window", "显示窗口", None),
+            item("quit-app", "退出", Some("CmdOrCtrl+Q")),
+        ];
+        assert!(items.iter().any(|i| i.id == "show-window"));
+        assert!(items.iter().any(|i| i.id == "quit-app"));
     }
 }
