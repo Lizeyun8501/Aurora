@@ -322,6 +322,8 @@ jobs:
         run: npm run typecheck -ws --if-present
       - name: Vitest (shared/ui-components 全量)
         run: npx vitest run --root shared/ui-components
+      - name: UI reuse threshold（U-16 warn-only——跌破 0.40 告警可见,非阻断）
+        run: npm run ui:reuse:check
 
   docs-index:
     name: Docs index (零断链)

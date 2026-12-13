@@ -128,3 +128,19 @@ const jsonArg = process.argv.indexOf('--json');
 if (jsonArg > 0) writeFileSync(process.argv[jsonArg + 1], JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
 console.log(`\n[ui:reuse] overall reuse=${report.overall.reuseRate} shared=${totalShared} local=${totalLocal} suspects=${suspects.length}（复用率=shared 用点/全部组件用点;嫌疑为启发式非裁决）`);
+
+// ── U-16 阈值门禁（warn-only 起步——度量先行→CI 观测→再议阻断） ──
+// 基线 0.417（U-10 a1ed4ea 入档,2026-12-08）;阈值=下浮容忍 0.40。
+// 跌破=告警可见（CI 日志+本地）;--strict 时 exit 1（本期不启用——阈值化成熟另裁决）。
+const THRESHOLD = 0.40;
+const checkIdx = process.argv.indexOf('--check');
+const strictIdx = process.argv.indexOf('--strict');
+if (checkIdx > 0 || strictIdx > 0) {
+  const r = report.overall.reuseRate;
+  if (r !== null && r < THRESHOLD) {
+    console.error(`⚠️ [ui:reuse] 复用率 ${r} 低于阈值 ${THRESHOLD}（基线 0.417——趋势下滑,人工复核 shared 化机会）`);
+    if (strictIdx > 0) process.exit(1);
+  } else {
+    console.log(`✅ [ui:reuse] 阈值检查过（${r} ≥ ${THRESHOLD}）`);
+  }
+}
