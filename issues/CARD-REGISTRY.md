@@ -87,7 +87,7 @@ F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a
 | 卡号 | 标题 | 状态 | 锚点 | 执行者 | 回执 |
 |---|---|---|---|---|---|
 | D-01 | 桌面系统能力五占位激活 | ✅ CLOSED | 5bead6d/05d3a0b/1b3bd92 | Bravo | bravo-D01-桌面五占位激活-回执.md（CI 终证见 wf） |
-| S-01 | KV seal 债 ×7 清偿 | 📋 任务书备派（d31d094） | — | — | 待 TA 开工令 |
+| S-01 | KV seal 债 ×7 清偿 | ✅ CLOSED | de56bed/d606642/42d1fcb | Bravo | bravo-S01-KVseal债清偿-回执.md（SealedKv 透明层/债快照 7→0/首屏 5.5ms/百条） |
 | S-02 | 桌面 content_cipher 接线 ×3 | ⬜ 待任务书（方案书先行） | — | — | — |
 | S-03 | cloud_api_key→secret store | ⬜ 待任务书 | — | — | — |
 | S-04 | wasm IPC session 鉴权挂点 | ✅ CLOSED | （本帧） | Leo 直执行 | fail-closed 三律+SessionValidator seam+五测矩阵 147/147;with_ctx 零调用方如实（IPC 接线时装配 validator） |
