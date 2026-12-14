@@ -11,7 +11,7 @@
 
 | 卡 | 名称 | 优先 | 人日 | 域与切法 |
 |---|---|---|---|---|
-| **S-01** | KV seal 债 ×7 清偿 | P1 | 4 | event/cal/task/dbview/bookmark/theme/liq 七命名空间用户内容明文→sealed（O-02 停手边界明确另卡——现兑现）;按命名空间逐个切换+债快照测试随行（kv_namespace_registry.rs debt 字段锁定面）;FFI 双端回归 |
+| **S-01** | KV seal 债 ×7 清偿 | P1 | 4 | event/cal/task/dbview/bookmark/theme/liq 七命名空间用户内容明文→sealed（O-02 停手边界明确另卡——现兑现）;按命名空间逐个切换+债快照测试随行（kv_namespace_registry.rs debt 字段锁定面）;FFI 双端回归 ✅ Bravo（de56bed/d606642——SealedKv 透明层七 store 零改/债快照 7→0/首屏 5.5ms/百条） |
 | **S-02** | 桌面 content_cipher 接线 ×3 | P1 | 5 | lib.rs:132/1727+ai_commands.rs:123 三占位→vault 加密语义（DK-07 双端对齐——移动已接口径）;**先出接线方案书再动手**（锁态/性能/迁移三面）;E2CB 既有测试面复验 |
 | S-03 | cloud_api_key→secret store | P2 | 2 | system_settings.rs:720/817 过渡态扁平存→系统钥匙串（tauri-plugin-keyring 或 keyring crate 选型一并定）;过渡文案清 |
 | S-04 | wasm IPC session 鉴权挂点 | P2 | 3 | wasm_runtime.rs:1082 ctx 未用→L2 权限模型实接（O-13 文档已对齐,代码面兑现）;CapabilityDenied 审计行随行 |
