@@ -27,6 +27,7 @@ pub mod kv_store;
 pub mod ocr_provider;
 pub mod plugin_policy;
 pub mod plugin_runtime;
+pub mod sealed_kv; // S-01: KV value 级密封透明层（七 store 债清偿）
 pub mod search_backend;
 pub mod storage;
 pub mod sync_target;

@@ -614,6 +614,19 @@ fn build_app_core(
     let crypto: Arc<dyn aurora_core::traits::crypto_provider::CryptoProvider> =
         Arc::new(aurora_security::crypto_provider_impl::SecurityCryptoProvider::new());
 
+    // S-01（O-02 债 ×7 清偿）: KV value 级密封透明层——白名单前缀（event:/
+    // cal-task:/cal:/bm:/dbview:/liq:/theme:user:——按实际落库键形）内 value
+    // seal（vault DEK——DK-37 ai: 位同款注入）+legacy 明文读回退迁移;白名单外
+    // 全透传（sync 域零影响——前缀边界即停手边界）。七 store/调用方零改。
+    let kv_store: Arc<dyn aurora_core::traits::kv_store::KVStore> =
+        Arc::new(aurora_core::traits::sealed_kv::SealedKv::new(
+            kv_store,
+            Arc::new(aurora_security::VaultSecretSealer::new(
+                vault.clone(),
+                crypto.clone(),
+            )),
+        ));
+
     // SyncTarget：iroh P2P 同步
     let sync_target: Arc<dyn aurora_core::traits::sync_target::SyncTarget> =
         Arc::new(aurora_core::l1_infrastructure::p2p::IrohSyncTarget::new());

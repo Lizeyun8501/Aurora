@@ -60,23 +60,23 @@ pub static REGISTRY: &[Namespace] = &[
     Namespace { prefix: "attachment", class: KvClass::A, purpose: "附件 blob/元数据（write_path/attach）", user_content: true, sync: true, sealed: true, debt: None },
     // ── B 类（配置/UI/缓存）────────────────────────────────────
     Namespace { prefix: "notevec", class: KvClass::B, purpose: "笔记向量索引（投影派生缓存,可全量重建;源 note: 已 A 类加密——缓存非权威用户数据副本）", user_content: false, sync: false, sealed: false, debt: None },
-    Namespace { prefix: "event", class: KvClass::B, purpose: "事件存储（持久化事件流）", user_content: true, sync: false, sealed: false, debt: Some("O-02 登记: event_store 用户内容（日历事件标题等）明文落库——seal 改造另卡（O-02 停手边界: 不改实现）") },
-    Namespace { prefix: "cal", class: KvClass::B, purpose: "日历事件（calendar_vm 数据面）", user_content: true, sync: false, sealed: false, debt: Some("O-02 登记: 日历事件标题明文——同 event: 债面,seal 改造另卡") },
-    Namespace { prefix: "task", class: KvClass::B, purpose: "任务存储（task_store）", user_content: true, sync: false, sealed: false, debt: Some("O-02 登记: 任务标题明文——同 event: 债面,seal 改造另卡") },
-    Namespace { prefix: "dbview", class: KvClass::B, purpose: "智能文件夹视图配置（collection_commands）", user_content: true, sync: false, sealed: false, debt: Some("O-02 登记: 查询条件含用户内容明文——seal 改造另卡") },
+    Namespace { prefix: "event", class: KvClass::B, purpose: "事件存储（持久化事件流）", user_content: true, sync: false, sealed: true, debt: None },
+    Namespace { prefix: "cal", class: KvClass::B, purpose: "日历事件（calendar_vm 数据面）", user_content: true, sync: false, sealed: true, debt: None },
+    Namespace { prefix: "task", class: KvClass::B, purpose: "任务存储（task_store）", user_content: true, sync: false, sealed: true, debt: None },
+    Namespace { prefix: "dbview", class: KvClass::B, purpose: "智能文件夹视图配置（collection_commands）", user_content: true, sync: false, sealed: true, debt: None },
     Namespace { prefix: "palette", class: KvClass::B, purpose: "命令面板最近命令（palette_recents,C-12 上移 core——命令 ID 为产品词表非用户创作）", user_content: false, sync: false, sealed: false, debt: None },
     Namespace { prefix: "settings", class: KvClass::B, purpose: "用户设置（密钥位独立成 ai. 前缀且已 sealed——settings: 本体仅 UI 开关/偏好,产品侧配置非用户创作内容）", user_content: false, sync: true, sealed: false, debt: None },
     Namespace { prefix: "ai", class: KvClass::B, purpose: "AI 云密钥（sealed 形态存,legacy 明文位已迁移）", user_content: true, sync: false, sealed: true, debt: None },
     Namespace { prefix: "shortcut", class: KvClass::B, purpose: "快捷指令（settings:shortcuts——{action:combo} 键位绑定,产品动作映射非用户创作内容）", user_content: false, sync: false, sealed: false, debt: None },
-    Namespace { prefix: "bookmark", class: KvClass::B, purpose: "书签/收藏（bookmark_store）", user_content: true, sync: false, sealed: false, debt: Some("O-02 登记: 用户收藏明文——seal 改造另卡") },
+    Namespace { prefix: "bookmark", class: KvClass::B, purpose: "书签/收藏（bookmark_store）", user_content: true, sync: false, sealed: true, debt: None },
     Namespace { prefix: "fsrs", class: KvClass::B, purpose: "FSRS 复习队列", user_content: false, sync: false, sealed: false, debt: None },
     Namespace { prefix: "seed", class: KvClass::B, purpose: "启动种子（bootstrap 框架层）", user_content: false, sync: false, sealed: false, debt: None },
     Namespace { prefix: "share", class: KvClass::B, purpose: "分享追踪（share:trace:）", user_content: false, sync: false, sealed: false, debt: None },
     Namespace { prefix: "pubstate", class: KvClass::B, purpose: "发布态持久化（pubstate:{user}:{note}——F-01 尾段: 仅 note_id+bool 态无正文,发布先本地跨端同步另裁决）", user_content: false, sync: false, sealed: false, debt: None },
     Namespace { prefix: "plugin", class: KvClass::B, purpose: "插件 KV（强制 {id}: 前缀隔离,DK-16 L1）", user_content: false, sync: false, sealed: false, debt: None },
     Namespace { prefix: "daily", class: KvClass::B, purpose: "每日笔记索引投影（projection.rs 事件驱动,可重建）", user_content: false, sync: false, sealed: false, debt: None },
-    Namespace { prefix: "theme", class: KvClass::B, purpose: "用户自定义主题（theme:user:None=默认,A-11）", user_content: true, sync: false, sealed: false, debt: Some("O-02 登记: 自定义主题 JSON 明文——seal 改造另卡") },
-    Namespace { prefix: "liq", class: KvClass::B, purpose: "AI 提案存档（liq:proposal:{id},aurora_ai）", user_content: true, sync: false, sealed: false, debt: Some("O-02 登记: AI 提案含笔记派生内容明文——seal 改造另卡") },
+    Namespace { prefix: "theme", class: KvClass::B, purpose: "用户自定义主题（theme:user:None=默认,A-11）", user_content: true, sync: false, sealed: true, debt: None },
+    Namespace { prefix: "liq", class: KvClass::B, purpose: "AI 提案存档（liq:proposal:{id},aurora_ai）", user_content: true, sync: false, sealed: true, debt: None },
     Namespace { prefix: "plugins", class: KvClass::B, purpose: "插件 WASM 模块缓存（plugins:modcache:,fail-open 缓存可丢弃）", user_content: false, sync: false, sealed: false, debt: None },
     Namespace { prefix: "sync", class: KvClass::B, purpose: "同步水位线/节点态（aurora-sync）", user_content: false, sync: false, sealed: false, debt: None },
 ];
@@ -164,8 +164,8 @@ mod tests {
             .collect();
         assert_eq!(
             debts,
-            vec!["event", "cal", "task", "dbview", "bookmark", "theme", "liq"],
-            "债面变化须显式更新本快照"
+            Vec::<&str>::new(),
+            "S-01（O-02 债 ×7 清偿）: 债面归零——新债登记须显式更新本快照"
         );
     }
 }
