@@ -453,11 +453,28 @@ impl UserOutputBuf {
 }
 
 /// A-1（DK-17）：调用方上下文——宿主特权面的调用来源标识。
-/// 当前全内控（session=None 直通）；桌面 IPC 接线时填 session 并在
-/// call_host_function 的校验位鉴权（本卡只留接口不给实现）。
+/// 内控调用（session=None）直通;外部调用方（桌面 IPC 等）必须携带 session，
+/// 在 call_host_function 校验位经 [`SessionValidator`] 鉴权（S-04）。
 #[derive(Debug, Clone, Default)]
 pub struct CallerCtx {
     pub session: Option<String>,
+}
+
+/// S-04（V26-04 清偿）：session 鉴权裁决。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SessionVerdict {
+    /// 放行。
+    Allowed,
+    /// 拒绝（原因入审计行）。
+    Denied(String),
+}
+
+/// S-04：session 验证器——由宿主装配注入（桌面 IPC 接线时提供）。
+///
+/// **fail-closed 纪律**: runtime 未注入 validator 时，任何携带 session 的
+/// 调用一律拒绝——宁可拒真不可假放。内控（session=None）不 经此面。
+pub trait SessionValidator: Send + Sync {
+    fn validate(&self, session: &str) -> SessionVerdict;
 }
 
 pub struct WasmRuntime {
@@ -488,6 +505,8 @@ pub struct WasmRuntime {
     /// A-1：调用方上下文（内控=None 直通；IPC 接线时 Some(session)——
     /// with_ctx 调用期间临时挂载）
     caller_ctx: RwLock<Option<CallerCtx>>,
+    /// S-04：session 验证器（None=fail-closed: 带 session 调用一律拒）。
+    session_validator: RwLock<Option<Arc<dyn SessionValidator>>>,
     /// DK-审计面：结构化审计环形缓冲（eprintln 双写——stderr 可观测 +
     /// audit_recent 可查询；定容 1024 满丢最旧防刷爆）。Arc 共享给
     /// WasmStoreCtx（宿主回调产生面直写，无需回指 runtime）。
@@ -605,8 +624,14 @@ impl WasmRuntime {
             user_outputs: Arc::new(RwLock::new(HashMap::new())),
             shares: Arc::new(RwLock::new(HashMap::new())),
             caller_ctx: RwLock::new(None),
+            session_validator: RwLock::new(None),
             audit: std::sync::Arc::new(crate::audit::AuditRing::default()),
         }
+    }
+
+    /// S-04：注入 session 验证器（桌面 IPC 接线时装配;None=恢复 fail-closed）。
+    pub fn set_session_validator(&self, v: Option<Arc<dyn SessionValidator>>) {
+        *self.session_validator.write() = v;
     }
 
     /// 结构化审计链查询（DK-审计面）：最近 `limit` 条，`plugin` 过滤可选。
@@ -1075,11 +1100,40 @@ impl WasmRuntime {
         function: HostFunction,
         args: &serde_json::Value,
     ) -> Result<serde_json::Value, crate::Error> {
-        // A-1（DK-17）：调用方上下文校验位——当前全内控直通（session=None
-        // 即内控调用）；桌面 IPC 接线时填 session 并在此鉴权（本卡只留
-        // 接口不给实现，见 DK-17 L2 设计稿 2.3）
+        // A-1（DK-17）→ S-04（V26-04 清偿）：调用方上下文校验位。
+        // 内控（session=None）直通;外部调用方（IPC）带 session 走鉴权：
+        // ① Share/Revoke=宿主特权面——仅内控，session 调用方一律拒
+        // （不可自授权）;② validator 未注入=fail-closed 拒;③ 裁决 Denied 拒。
         if let Some(ctx) = self.caller_ctx.read().as_ref() {
-            let _ = ctx; // TODO(L2+): IPC session 鉴权挂点
+            if let Some(session) = &ctx.session {
+                if matches!(function, HostFunction::Share | HostFunction::Revoke) {
+                    eprintln!(
+                        "[audit-host] event=session result=denied reason=privileged-requires-internal fn={} session={session}",
+                        function.name()
+                    );
+                    return Err(crate::Error::SessionDenied(format!(
+                        "{}: host-privileged function requires internal caller",
+                        function.name()
+                    )));
+                }
+                let verdict = match self.session_validator.read().as_ref() {
+                    None => SessionVerdict::Denied("no-validator (fail-closed)".into()),
+                    Some(v) => v.validate(session),
+                };
+                match verdict {
+                    SessionVerdict::Allowed => {}
+                    SessionVerdict::Denied(reason) => {
+                        eprintln!(
+                            "[audit-host] event=session result=denied reason={reason} fn={} session={session}",
+                            function.name()
+                        );
+                        return Err(crate::Error::SessionDenied(format!(
+                            "{}: session denied ({reason})",
+                            function.name()
+                        )));
+                    }
+                }
+            }
         }
         // DK-17 L2：share/revoke=宿主特权面（授权治理，无需 manifest 能力；
         // 授权图谱 guest 不可见）
@@ -2347,5 +2401,149 @@ mod reserved_prefix_gate_tests {
             Some("plugins:mine"),
         )
         .expect("v1 read 面不应被前缀闸拦");
+    }
+}
+
+// ── S-04 session 鉴权矩阵测 ──────────────────────────────────────
+#[cfg(test)]
+mod session_tests {
+    use super::*;
+    use std::sync::Arc;
+
+    struct AllowAll;
+    impl SessionValidator for AllowAll {
+        fn validate(&self, _session: &str) -> SessionVerdict {
+            SessionVerdict::Allowed
+        }
+    }
+    struct DenyKnown;
+    impl SessionValidator for DenyKnown {
+        fn validate(&self, session: &str) -> SessionVerdict {
+            if session == "revoked" {
+                SessionVerdict::Denied("revoked-session".into())
+            } else {
+                SessionVerdict::Allowed
+            }
+        }
+    }
+
+    fn rt() -> WasmRuntime {
+        WasmRuntime::new(Arc::new(DefaultHostFunctions::new()))
+    }
+    fn sess(s: &str) -> CallerCtx {
+        CallerCtx { session: Some(s.into()) }
+    }
+
+    /// ① 内控（session=None）直通——Share 宿主特权面照常可达
+    /// （share 参数不合法报 HostFunction 错——证明过了鉴权位非 SessionDenied）。
+    #[test]
+    fn internal_caller_passes_through() {
+        let r = rt();
+        let e = r
+            .call_host_function_with_ctx(
+                CallerCtx::default(),
+                "p1",
+                HostFunction::Share,
+                &serde_json::json!({}),
+            )
+            .unwrap_err();
+        assert!(matches!(e, crate::Error::HostFunction(_)), "got: {e:?}");
+    }
+
+    /// ② session 调用方打 Share/Revoke=特权面一律拒（validator 允许也不例外）。
+    #[test]
+    fn session_caller_denied_on_privileged() {
+        let r = rt();
+        r.set_session_validator(Some(Arc::new(AllowAll)));
+        let e = r
+            .call_host_function_with_ctx(
+                sess("live"),
+                "p1",
+                HostFunction::Share,
+                &serde_json::json!({ "doc_id": "p:x", "to_plugin": "q" }),
+            )
+            .unwrap_err();
+        assert!(
+            matches!(e, crate::Error::SessionDenied(ref m) if m.contains("host-privileged")),
+            "got: {e:?}"
+        );
+        let e2 = r
+            .call_host_function_with_ctx(
+                sess("live"),
+                "p1",
+                HostFunction::Revoke,
+                &serde_json::json!({ "doc_id": "p:x", "from_plugin": "q" }),
+            )
+            .unwrap_err();
+        assert!(matches!(e2, crate::Error::SessionDenied(_)), "got: {e2:?}");
+    }
+
+    /// ③ fail-closed：validator 未注入——带 session 一律拒。
+    #[test]
+    fn no_validator_fail_closed() {
+        let r = rt();
+        let e = r
+            .call_host_function_with_ctx(
+                sess("live"),
+                "p1",
+                HostFunction::Log,
+                &serde_json::json!({ "level": "info", "message": "hi" }),
+            )
+            .unwrap_err();
+        assert!(
+            matches!(e, crate::Error::SessionDenied(ref m) if m.contains("fail-closed")),
+            "got: {e:?}"
+        );
+    }
+
+    /// ④ validator 裁决：Allowed 放行（错因来自后续分派面非 SessionDenied）;
+    /// Denied 拒（原因透传）。
+    #[test]
+    fn validator_verdict_respected() {
+        let r = rt();
+        r.set_session_validator(Some(Arc::new(DenyKnown)));
+        // 放行面：Log 打到不存在的插件 p1——错因应为 NotFound 类而非 SessionDenied
+        let out = r.call_host_function_with_ctx(
+            sess("live"),
+            "p1",
+            HostFunction::Log,
+            &serde_json::json!({ "level": "info", "message": "hi" }),
+        );
+        if let Err(e) = out {
+            assert!(
+                !matches!(e, crate::Error::SessionDenied(_)),
+                "allowed session must not yield SessionDenied: {e:?}"
+            );
+        }
+        // 拒绝面：原因透传
+        let e = r
+            .call_host_function_with_ctx(
+                sess("revoked"),
+                "p1",
+                HostFunction::Log,
+                &serde_json::json!({ "level": "info", "message": "hi" }),
+            )
+            .unwrap_err();
+        assert!(
+            matches!(e, crate::Error::SessionDenied(ref m) if m.contains("revoked-session")),
+            "got: {e:?}"
+        );
+    }
+
+    /// ⑤ 撤销注入恢复 fail-closed。
+    #[test]
+    fn validator_removal_restores_fail_closed() {
+        let r = rt();
+        r.set_session_validator(Some(Arc::new(AllowAll)));
+        r.set_session_validator(None);
+        let e = r
+            .call_host_function_with_ctx(
+                sess("live"),
+                "p1",
+                HostFunction::Log,
+                &serde_json::json!({ "level": "info", "message": "hi" }),
+            )
+            .unwrap_err();
+        assert!(matches!(e, crate::Error::SessionDenied(_)), "got: {e:?}");
     }
 }

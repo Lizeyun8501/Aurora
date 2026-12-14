@@ -43,6 +43,8 @@ pub enum Error {
     PermissionDenied(String),
     #[error("Capability not granted: {0:?}")]
     CapabilityDenied(wasm_runtime::Capability),
+    #[error("Session denied: {0}")]
+    SessionDenied(String),
     #[error("Host function error: {0}")]
     HostFunction(String),
     #[error("WASM runtime error: {0}")]
