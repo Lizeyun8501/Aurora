@@ -90,7 +90,7 @@ F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a
 | S-01 | KV seal 债 ×7 清偿 | 📋 任务书备派（d31d094） | — | — | 待 TA 开工令 |
 | S-02 | 桌面 content_cipher 接线 ×3 | ⬜ 待任务书（方案书先行） | — | — | — |
 | S-03 | cloud_api_key→secret store | ⬜ 待任务书 | — | — | — |
-| S-04 | wasm IPC session 鉴权挂点 | ⬜ 待任务书 | — | — | — |
+| S-04 | wasm IPC session 鉴权挂点 | ✅ CLOSED | （本帧） | Leo 直执行 | fail-closed 三律+SessionValidator seam+五测矩阵 147/147;with_ctx 零调用方如实（IPC 接线时装配 validator） |
 | A-01 | pdfjs-dist 双端 WebView 验证 | ⬜ 待任务书 | — | — | — |
 | A-02 | iroh 1.0.3→1.7.0 升级（实况修正: 工作区原在 1.0.3） | ✅ CLOSED | 32045ae | Leo 直执行 | check 双面绿+传递更新;运行时 CI Test(iroh-transport) 终证 |
 | U-15 | 四态余量收尾 | ⬜ 待任务书 | — | — | — |
