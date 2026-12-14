@@ -135,8 +135,8 @@ mod tests {
 #[cfg(test)]
 mod s01_perf {
     use super::*;
-    use aurora_core::traits::sealed_kv::SealedKv;
     use aurora_core::traits::kv_store::KVStore;
+    use aurora_core::traits::sealed_kv::SealedKv;
     use std::sync::Arc;
     use std::time::Instant;
 
@@ -145,10 +145,8 @@ mod s01_perf {
     fn s01_百条_cal_unseal_首屏开销() {
         let sealer = VaultSecretSealer::new(
             std::sync::Arc::new(
-                LocalDekVault::load_or_create(
-                    &std::env::temp_dir().join("s01-perf-vault-keys"),
-                )
-                .unwrap(),
+                LocalDekVault::load_or_create(&std::env::temp_dir().join("s01-perf-vault-keys"))
+                    .unwrap(),
             ),
             std::sync::Arc::new(crate::crypto_provider_impl::SecurityCryptoProvider::new()),
         );
@@ -160,7 +158,9 @@ mod s01_perf {
         let kv = Arc::new(SealedKv::new(Arc::new(store), Arc::new(sealer)));
         tokio::runtime::Runtime::new().unwrap().block_on(async {
             // 典型日历任务 JSON（~120B/条）
-            let body: &[u8] = r#"{"id":"t","text":"周一例会准备材料与议程","done":false,"due":"2026-12-15"}"#.as_bytes();
+            let body: &[u8] =
+                r#"{"id":"t","text":"周一例会准备材料与议程","done":false,"due":"2026-12-15"}"#
+                    .as_bytes();
             let t0 = Instant::now();
             for i in 0..100 {
                 kv.set(&format!("cal-task:{i}"), body).await.unwrap();
