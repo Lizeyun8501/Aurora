@@ -127,3 +127,63 @@ mod tests {
         assert!(!loaded.cloud_configured());
     }
 }
+
+/// S-01 段③性能观察（observation 非 gate）: 日历列表「百条 unseal 首屏开销」
+/// 真数字——vault DEK AES-256-GCM 真 sealer+SqliteStorage 真库。
+/// 跑法: `cargo test -p aurora-security -- --ignored s01_`（dev profile=
+/// 保守上界——release 只快不慢;数字如实入回执）。
+#[cfg(test)]
+mod s01_perf {
+    use super::*;
+    use aurora_core::traits::sealed_kv::SealedKv;
+    use aurora_core::traits::kv_store::KVStore;
+    use std::sync::Arc;
+    use std::time::Instant;
+
+    #[test]
+    #[ignore = "性能观察测——数字入 S-01 回执（observation 非 gate）"]
+    fn s01_百条_cal_unseal_首屏开销() {
+        let sealer = VaultSecretSealer::new(
+            std::sync::Arc::new(
+                LocalDekVault::load_or_create(
+                    &std::env::temp_dir().join("s01-perf-vault-keys"),
+                )
+                .unwrap(),
+            ),
+            std::sync::Arc::new(crate::crypto_provider_impl::SecurityCryptoProvider::new()),
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let store = aurora_core::l1_infrastructure::storage::SqliteStorage::new(
+            dir.path().join("bench.db"),
+        )
+        .unwrap();
+        let kv = Arc::new(SealedKv::new(Arc::new(store), Arc::new(sealer)));
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            // 典型日历任务 JSON（~120B/条）
+            let body: &[u8] = r#"{"id":"t","text":"周一例会准备材料与议程","done":false,"due":"2026-12-15"}"#.as_bytes();
+            let t0 = Instant::now();
+            for i in 0..100 {
+                kv.set(&format!("cal-task:{i}"), body).await.unwrap();
+            }
+            let t_write = t0.elapsed();
+            // 二次扫描=纯密文路径（首扫已迁移/写入即 sealed——无 legacy 干扰）
+            let t1 = Instant::now();
+            let rows = kv.scan_prefix("cal-task:").await.unwrap();
+            let t_scan = t1.elapsed();
+            assert_eq!(rows.len(), 100);
+            assert_eq!(rows[0].1, body);
+            let per = t_scan.as_micros() as f64 / 100.0;
+            println!(
+                "S-01 性能: 100 条 seal 写 {:?} | scan+unseal {:?}（{:.0}us/条）",
+                t_write, t_scan, per
+            );
+            // 软阈 10×（卡面 16ms/百条停手线——dev profile 保守上界放宽;
+            // 真判断看打印数字 vs 16ms——如实入回执）
+            assert!(
+                t_scan.as_millis() < 160,
+                "scan+unseal 100 条 {}ms——超软阈,停手上报",
+                t_scan.as_millis()
+            );
+        });
+    }
+}

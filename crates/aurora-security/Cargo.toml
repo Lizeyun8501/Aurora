@@ -51,6 +51,7 @@ rusqlite_chain = { version = "0.32", features = ["bundled"], package = "rusqlite
 
 [dev-dependencies]
 tempfile = "3"
+tokio = { workspace = true, features = ["rt"] } # S-01 性能观察测（SqliteStorage async 面）
 
 [features]
 default = []

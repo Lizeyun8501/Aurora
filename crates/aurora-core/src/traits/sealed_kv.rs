@@ -340,6 +340,53 @@ mod tests {
         });
     }
 
+    /// 段②批A（日历域三件）: 每键形 legacy 明文 fixture→SealedKv 读→值等
+    /// +底层已写回 sealed 形（O-02 债清偿的逐命名空间验收——透明层路线下
+    /// 「切换」=白名单命中,回滚粒度=装配一行摘除,比逐 store 分批更原子）。
+    #[test]
+    fn 批A_日历域_legacy迁移矩阵_event_caltask_cal() {
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            let fixtures = [
+                ("event:e1", "{\"title\":\"会议\"}".as_bytes()),
+                ("cal-task:t1", "{\"text\":\"买牛奶\"}".as_bytes()),
+                ("cal:range:2026", "{\"days\":30}".as_bytes()),
+            ];
+            for (k, plain) in fixtures {
+                let (kv, mem) = sealed_kv();
+                mem.set(k, plain).await.unwrap(); // 历史明文直落
+                let got = kv.get(k).await.unwrap().unwrap();
+                assert_eq!(got, plain, "{k}: legacy 读值须等");
+                assert!(
+                    mem.raw(k).unwrap().starts_with(SEAL_MAGIC),
+                    "{k}: 须写回 sealed"
+                );
+            }
+        });
+    }
+
+    /// 段②批B（四小件）: dbview/bookmark(bm:)/liq/theme:user: 同矩阵。
+    #[test]
+    fn 批B_四小件_legacy迁移矩阵_dbview_bm_liq_theme() {
+        tokio::runtime::Runtime::new().unwrap().block_on(async {
+            let fixtures = [
+                ("dbview:v1", "{\"query\":\"tag:#x\"}".as_bytes()),
+                ("bm:b1", "{\"url\":\"https://a\"}".as_bytes()),
+                ("liq:proposal:p1", "{\"suggestion\":\"...\"}".as_bytes()),
+                ("theme:user:dark", "{\"bg\":\"#000\"}".as_bytes()),
+            ];
+            for (k, plain) in fixtures {
+                let (kv, mem) = sealed_kv();
+                mem.set(k, plain).await.unwrap();
+                let got = kv.get(k).await.unwrap().unwrap();
+                assert_eq!(got, plain, "{k}: legacy 读值须等");
+                assert!(
+                    mem.raw(k).unwrap().starts_with(SEAL_MAGIC),
+                    "{k}: 须写回 sealed"
+                );
+            }
+        });
+    }
+
     #[test]
     fn batch_set_白名单键_seal_其余透传() {
         tokio::runtime::Runtime::new().unwrap().block_on(async {

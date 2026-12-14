@@ -2431,7 +2431,9 @@ mod session_tests {
         WasmRuntime::new(Arc::new(DefaultHostFunctions::new()))
     }
     fn sess(s: &str) -> CallerCtx {
-        CallerCtx { session: Some(s.into()) }
+        CallerCtx {
+            session: Some(s.into()),
+        }
     }
 
     /// ① 内控（session=None）直通——Share 宿主特权面照常可达
