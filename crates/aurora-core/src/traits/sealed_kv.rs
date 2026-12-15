@@ -344,7 +344,7 @@ mod tests {
     /// +底层已写回 sealed 形（O-02 债清偿的逐命名空间验收——透明层路线下
     /// 「切换」=白名单命中,回滚粒度=装配一行摘除,比逐 store 分批更原子）。
     #[test]
-    fn 批A_日历域_legacy迁移矩阵_event_caltask_cal() {
+    fn 批a_日历域_legacy迁移矩阵_event_caltask_cal() {
         tokio::runtime::Runtime::new().unwrap().block_on(async {
             let fixtures = [
                 ("event:e1", "{\"title\":\"会议\"}".as_bytes()),
@@ -366,7 +366,7 @@ mod tests {
 
     /// 段②批B（四小件）: dbview/bookmark(bm:)/liq/theme:user: 同矩阵。
     #[test]
-    fn 批B_四小件_legacy迁移矩阵_dbview_bm_liq_theme() {
+    fn 批b_四小件_legacy迁移矩阵_dbview_bm_liq_theme() {
         tokio::runtime::Runtime::new().unwrap().block_on(async {
             let fixtures = [
                 ("dbview:v1", "{\"query\":\"tag:#x\"}".as_bytes()),
