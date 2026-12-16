@@ -182,7 +182,7 @@ pub(crate) async fn import_share_code(code: &str) -> Result<serde_json::Value, S
             seal: Box::new(seal),
             unseal: Box::new(unseal),
         }),
-        content_cipher: None,
+        content_cipher: Some(crate::content_cipher_pair()?), // S-02: 分享导入接 vault cipher（级别语义在 note.encryption 字段）
         attachments: crate::ATTACH_STATE
             .lock()
             .expect("ATTACH_STATE mutex poisoned")

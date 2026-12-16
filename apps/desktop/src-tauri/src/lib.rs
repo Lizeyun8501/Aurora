@@ -130,7 +130,7 @@ fn get_core() -> Result<Arc<AppCore>, String> {
 
 /// DK-20：笔记内容加密对（NoteContentCipher HKDF 每笔记密钥——复用 DK-07 S2
 /// aurora-security 实现，装配进 WriteContext.content_cipher）。桌面端 TODO(DK-07) 关闭。
-fn content_cipher_pair(
+pub(crate) fn content_cipher_pair(
 ) -> Result<std::sync::Arc<aurora_core::write_path::ContentCipherPair>, String> {
     let vault = get_vault()?;
     let dek =
@@ -1642,7 +1642,7 @@ async fn cmd_move_note(
             seal: Box::new(seal),
             unseal: Box::new(unseal),
         }),
-        content_cipher: None,
+        content_cipher: None, // rename/move/delete/purge/smartfolder 不触笔记正文——cipher 不需要（S-02 保留面,与主 save 路径分工明确）
         attachments: ATTACH_STATE
             .lock()
             .expect("ATTACH_STATE mutex poisoned")
@@ -1681,7 +1681,7 @@ async fn cmd_rename_folder(folder_id: String, new_title: String) -> Result<(), S
             seal: Box::new(seal),
             unseal: Box::new(unseal),
         }),
-        content_cipher: None,
+        content_cipher: None, // rename/move/delete/purge/smartfolder 不触笔记正文——cipher 不需要（S-02 保留面,与主 save 路径分工明确）
         attachments: ATTACH_STATE
             .lock()
             .expect("ATTACH_STATE mutex poisoned")
@@ -1753,7 +1753,7 @@ async fn cmd_restore_note(note_id: String) -> Result<(), String> {
             seal: Box::new(seal),
             unseal: Box::new(unseal),
         }),
-        content_cipher: None, // 与 cmd_delete_note 同口径（TODO(DK-07)）
+        content_cipher: None, // rename/move/delete 不触正文——cipher 不需要（S-02 保留面,与主 save 路径分工明确）
         attachments: ATTACH_STATE
             .lock()
             .expect("ATTACH_STATE mutex poisoned")
@@ -1796,7 +1796,7 @@ async fn cmd_purge_note(note_id: String) -> Result<(), String> {
             seal: Box::new(seal),
             unseal: Box::new(unseal),
         }),
-        content_cipher: None,
+        content_cipher: None, // rename/move/delete/purge/smartfolder 不触笔记正文——cipher 不需要（S-02 保留面,与主 save 路径分工明确）
         attachments: ATTACH_STATE
             .lock()
             .expect("ATTACH_STATE mutex poisoned")
@@ -1845,7 +1845,7 @@ async fn cmd_purge_expired_trash(days: i64) -> Result<Vec<String>, String> {
             seal: Box::new(seal),
             unseal: Box::new(unseal),
         }),
-        content_cipher: None,
+        content_cipher: None, // rename/move/delete/purge/smartfolder 不触笔记正文——cipher 不需要（S-02 保留面,与主 save 路径分工明确）
         attachments: ATTACH_STATE
             .lock()
             .expect("ATTACH_STATE mutex poisoned")
@@ -1900,7 +1900,7 @@ async fn cmd_daily_note_open(date: String) -> Result<serde_json::Value, String> 
             seal: Box::new(seal),
             unseal: Box::new(unseal),
         }),
-        content_cipher: None,
+        content_cipher: Some(content_cipher_pair()?), // S-02: 每日笔记新建写正文接 vault cipher（WriteContext 恒配原则）
         attachments: ATTACH_STATE
             .lock()
             .expect("ATTACH_STATE mutex poisoned")
@@ -1992,7 +1992,7 @@ async fn cmd_smartfolder_create(
             seal: Box::new(seal),
             unseal: Box::new(unseal),
         }),
-        content_cipher: None,
+        content_cipher: None, // rename/move/delete/purge/smartfolder 不触笔记正文——cipher 不需要（S-02 保留面,与主 save 路径分工明确）
         attachments: ATTACH_STATE
             .lock()
             .expect("ATTACH_STATE mutex poisoned")
@@ -2045,7 +2045,7 @@ async fn cmd_smartfolder_set_rule(
             seal: Box::new(seal),
             unseal: Box::new(unseal),
         }),
-        content_cipher: None,
+        content_cipher: None, // rename/move/delete/purge/smartfolder 不触笔记正文——cipher 不需要（S-02 保留面,与主 save 路径分工明确）
         attachments: ATTACH_STATE
             .lock()
             .expect("ATTACH_STATE mutex poisoned")

@@ -1021,6 +1021,95 @@ mod dk02_trash_tests {
             attachments: None,
         }
     }
+    #[allow(unused_imports)]
+    use super::note::{
+        create_note, load_note_meta, open_note_content, save_note_content, set_note_encryption,
+    };
+    use super::{ContentCipherPair, ENC_AES256GCM};
+
+    /// S-02: 恒配 cipher 的 ctx（rev 桩（对合恒成立——XOR 桩多字节 UTF-8 非对合实证）;真 HKDF+AES-GCM
+    /// 每笔记密钥在 aurora-security note_cipher 测覆盖）。
+    fn ctx_with_cipher(core: &Arc<AppCore>) -> WriteContext {
+        WriteContext {
+            core: core.clone(),
+            blocks: None,
+            seal: None,
+            content_cipher: Some(Arc::new(ContentCipherPair {
+                encrypt: Box::new(|_id: &str, plain: &str| Ok(plain.chars().rev().collect())),
+                decrypt: Box::new(|_id: &str, sealed: &str| Ok(sealed.chars().rev().collect())),
+            })),
+            attachments: None,
+        }
+    }
+
+    /// S-02 行为测①（验收点 2 前半）: 加密笔记 save/open 往返——toggle_task/
+    /// ai/template 等写路径的核心写面（desktop 6 处接线后走此径）。
+    #[tokio::test]
+    async fn s02_加密笔记_save_open_往返_cipher恒配() {
+        let kv = Arc::new(MemoryKVStore::default());
+        let core = Arc::new(core(kv.clone()));
+        let ctx = ctx_with_cipher(&core);
+        let id = create_note(&ctx, "S02 加密往返").await.unwrap();
+        // 升级加密级别（立即 seal——需 cipher）
+        set_note_encryption(&ctx, &id, ENC_AES256GCM).await.unwrap();
+        // 写路径: 加密笔记 save 成功（toggle_task 的写面）
+        save_note_content(&ctx, &id, "- [x] 勾选回写加密笔记")
+            .await
+            .unwrap();
+        // 落库非明文（XOR 桩可逆——断言密文 != 明文）
+        let record = load_note_meta(core.as_ref(), &id, None)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_ne!(
+            record.content, "- [x] 勾选回写加密笔记",
+            "加密笔记落库须非明文"
+        );
+        assert_eq!(record.encryption, ENC_AES256GCM);
+        // 读路径: open 解密回明文
+        let opened = open_note_content(&ctx, &id, &record).unwrap();
+        assert_eq!(opened, "- [x] 勾选回写加密笔记");
+    }
+
+    /// S-02 行为测②（验收点 1/2 后半）: cipher None 对加密笔记=显式 Err
+    /// （fail-closed——锁态同口径实证）;明文笔记 cipher None=零影响（早退）。
+    #[tokio::test]
+    async fn s02_加密笔记_cipher_none_err_明文笔记零影响() {
+        let kv = Arc::new(MemoryKVStore::default());
+        let core = Arc::new(core(kv.clone()));
+        let ctx_none = ctx(&core);
+        // 明文笔记: cipher None 照常 save（seal_content 早退——零影响）
+        let plain_id = create_note(&ctx_none, "S02 明文").await.unwrap();
+        save_note_content(&ctx_none, &plain_id, "明文正文")
+            .await
+            .unwrap();
+        let rec = load_note_meta(core.as_ref(), &plain_id, None)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(rec.content, "明文正文");
+        assert_eq!(
+            open_note_content(&ctx_none, &plain_id, &rec).unwrap(),
+            "明文正文"
+        );
+        // 加密笔记: 建于 cipher 恒配 ctx,切到 None ctx（模拟接线前/锁态）
+        let ctx_c = ctx_with_cipher(&core);
+        let enc_id = create_note(&ctx_c, "S02 锁态").await.unwrap();
+        set_note_encryption(&ctx_c, &enc_id, ENC_AES256GCM)
+            .await
+            .unwrap();
+        let err = save_note_content(&ctx_none, &enc_id, "写入尝试").await;
+        let msg = err
+            .expect_err("加密笔记+cipher None 须 Err（fail-closed）")
+            .to_string();
+        assert!(msg.contains("no content cipher"), "Err 须含锁态语义: {msg}");
+        // 值未被破坏（fail-closed=不写不破——记录仍是原密文形态）
+        let rec2 = load_note_meta(core.as_ref(), &enc_id, None)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_ne!(rec2.content, "写入尝试", "Err 路径不得落明文");
+    }
     async fn put_marker(kv: &dyn KVStore, note_id: &str, at_ms: i64, title: &str) {
         let m = TrashedNote {
             note_id: note_id.into(),

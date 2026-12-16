@@ -147,7 +147,7 @@ pub async fn cmd_create_from_template(
             seal: Box::new(seal),
             unseal: Box::new(unseal),
         }),
-        content_cipher: None,
+        content_cipher: Some(crate::content_cipher_pair()?), // S-02: 模板建笔记接 vault cipher
         attachments: ATTACH_STATE
             .lock()
             .expect("ATTACH_STATE mutex poisoned")

@@ -120,8 +120,8 @@ pub async fn cmd_ai_commit_liquify(
             seal: Box::new(seal),
             unseal: Box::new(unseal),
         }),
-        content_cipher: None, // TODO(DK-07): 桌面 UI 接 vault cipher
-        attachments: None,    // 提案落库不涉附件（首片收敛）
+        content_cipher: Some(crate::content_cipher_pair()?), // S-02: AI liquify 落加密笔记（DK-07 桌面接线）
+        attachments: None,                                   // 提案落库不涉附件（首片收敛）
     };
 
     let committed = ai_commit(&ctx, proposal.clone(), &selected)

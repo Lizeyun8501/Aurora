@@ -246,7 +246,7 @@ pub async fn cmd_toggle_task(note_id: String, block_id: String, done: bool) -> R
             seal: Box::new(seal),
             unseal: Box::new(unseal),
         }),
-        content_cipher: None,
+        content_cipher: Some(crate::content_cipher_pair()?), // S-02: 勾选回写加密笔记（最高频路径——移动加密→桌面 Err 现役修复）
         attachments: crate::ATTACH_STATE
             .lock()
             .expect("ATTACH_STATE mutex poisoned")

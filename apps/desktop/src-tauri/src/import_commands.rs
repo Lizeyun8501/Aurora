@@ -58,7 +58,7 @@ pub(crate) fn import_ctx() -> Result<WriteContext, String> {
         core: core.clone(),
         blocks: None, // 导入不派生块（与导入器测试语义一致；正文块由打开笔记时重建）
         seal,
-        content_cipher: None, // 导入为明文写入（ENC_NONE），加密级别由用户后续设置
+        content_cipher: Some(crate::content_cipher_pair()?), // 导入笔记级别=ENC_NONE 明文早退（语义在 note.encryption 字段）;cipher 恒配消 None 特例（S-02）
         attachments: ATTACH_STATE
             .lock()
             .expect("ATTACH_STATE mutex poisoned")
