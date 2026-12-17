@@ -177,9 +177,9 @@ export function InfoPanelTabs(props: {
       {tab === 'backlinks' ? (
         <BacklinksPanel noteId={noteId} invoke={invoke} onSelect={onSelect} />
       ) : tab === 'graph' ? (
-        <Suspense fallback={<div style={{ padding: 24, color: FALLBACK_GRAY }}>视图加载中…</div>}><GraphPanel invoke={invoke} onSelect={onSelect} noteId={noteId} /></Suspense>
+        <Suspense fallback={<div role="status" style={{ padding: 24, color: FALLBACK_GRAY }}>视图加载中…</div>}><GraphPanel invoke={invoke} onSelect={onSelect} noteId={noteId} /></Suspense>
       ) : tab === 'todos' ? (
-        <Suspense fallback={<div style={{ padding: 24, color: FALLBACK_GRAY }}>视图加载中…</div>}><TodoView invoke={invoke} onOpenNote={onSelect} compact /></Suspense>
+        <Suspense fallback={<div role="status" style={{ padding: 24, color: FALLBACK_GRAY }}>视图加载中…</div>}><TodoView invoke={invoke} onOpenNote={onSelect} compact /></Suspense>
       ) : tab === 'outline' ? (
         <OutlinePanel />
       ) : tab === 'stats' ? (

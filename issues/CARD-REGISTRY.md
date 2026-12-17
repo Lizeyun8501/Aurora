@@ -93,5 +93,5 @@ F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a
 | S-04 | wasm IPC session 鉴权挂点 | ✅ CLOSED | （本帧） | Leo 直执行 | fail-closed 三律+SessionValidator seam+五测矩阵 147/147;with_ctx 零调用方如实（IPC 接线时装配 validator） |
 | A-01 | pdfjs-dist 双端 WebView 验证 | ⬜ 待任务书 | — | — | — |
 | A-02 | iroh 1.0.3→1.7.0 升级（实况修正: 工作区原在 1.0.3） | ✅ CLOSED | 32045ae | Leo 直执行 | check 双面绿+传递更新;运行时 CI Test(iroh-transport) 终证 |
-| U-15 | 四态余量收尾 | ⬜ 待任务书 | — | — | — |
+| U-15 | 四态余量收尾 | ✅ CLOSED | （本帧） | Leo 直执行（照 Bravo 侦察 a25922b） | inline 变体行登记+Suspense 矩阵外准则落档+role=status ×3;spinner 已消核销;tsc 0 |
 | U-16 | 复用率阈值化 | ✅ CLOSED | （本帧） | Leo 直执行 | --check warn-only 门禁 0.40（基线 0.417 下浮容忍）+CI TS job 接线;本机 0.455 过 |

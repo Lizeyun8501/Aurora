@@ -202,7 +202,7 @@ export default function TodoView(props: {
           </span>
         </h1>
       )}
-      <p style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.fgSecondary, fontSize: 12 }}>
+      <p role="status" style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.fgSecondary, fontSize: 12 }}>
         {failed
           ? '加载失败（已降级）'
           : open
