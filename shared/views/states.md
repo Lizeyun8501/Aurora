@@ -11,7 +11,7 @@
 | **empty** | `EmptyState` | `role=status` | 线性 SVG 六景（inbox/search/trash/notes/calendar/generic）+ custom 槽 | title（必）+hint（选） | 单主行动（选——空态只留一个） | 稳态——直至用户行动产生数据 |
 | **error** | `ErrorState` | `role=alert` | 无插画（红字语义即位） | title（默认「加载失败」）+hint | 重试（选） | 瞬态——重试成功即卸载 |
 | **success** | `SuccessState` | `role=status` + `aria-live=polite` | check 圆环（success 令牌色） | title（必）+hint（选） | 后续行动（选——如「完成」） | 瞬态确认——完成反馈场景 |
-| **loading/error（降级）· inline 变体**（U-15 登记） | 面板内行内文本（常驻面板专用——如 TodoView compact 副标题位） | `role=status`（error 降级形仍=status——降级语义已显数据，非纯失败不路由 alert） | 无 | 文本（「加载中…」/「加载失败（已降级）」） | 无 | 同源态——常驻面板骨架重排闪烁=视觉噪音违「仅基础过渡」，行内更稳 |
+| **loading/empty-fail· inline 变体**（U-15 登记;R-β2 前提修正） | 面板内行内文本（常驻面板专用——如 TodoView compact 副标题位） | loading=`status`;失败=`alert`（**纯失败/清空=alert 归位**;仅「数据仍显」的真降级才=status） | 无 | 文本（「加载中…」/「加载失败」） | 无 | 同源态——常驻面板骨架重排闪烁=视觉噪音违「仅基础过渡」，行内更稳 |
 
 > inline 变体=矩阵登记变体（非替换项）：仅常驻面板适用；整页/首屏加载仍用 Skeleton 行。
 

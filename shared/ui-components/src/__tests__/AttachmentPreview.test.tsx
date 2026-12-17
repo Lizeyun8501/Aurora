@@ -11,6 +11,8 @@ import {
 // A-01①（V27）：pdfjs 动态 chunk 加载失败定死模拟——降级面确定性断言
 // （此前双形态宽松断言 err OR canvas 无降级专用例——侦察缺口闭合）。
 // 文件级 mock：本文件全部用例统一走 import('pdfjs-dist') reject 径。
+// 注记（R-β2 复核建议）: 未来加「pdf 成功渲染」用例时需局部 mock（vi.doMock /
+// vi.doUnmock）——文件级 throw 对全文件生效，勿直接加成功路径用例。
 vi.mock('pdfjs-dist', () => {
   throw new Error('chunk load failed (A-01 模拟)');
 });

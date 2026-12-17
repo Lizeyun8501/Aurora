@@ -202,9 +202,9 @@ export default function TodoView(props: {
           </span>
         </h1>
       )}
-      <p role="status" style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.fgSecondary, fontSize: 12 }}>
+      <p role={failed ? 'alert' : 'status'} style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.fgSecondary, fontSize: 12 }}>
         {failed
-          ? '加载失败（已降级）'
+          ? '加载失败'
           : open
             ? '加载中…'
             : `进行中 ${pending.length} · 已完成 ${done.length}（勾选直接回写源笔记）`}
