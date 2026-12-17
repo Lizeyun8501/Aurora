@@ -716,8 +716,9 @@ impl AISettings {
     //   ai.ollama_base_url : String              — 空串视作缺省
     //   ai.ollama_model    : String              — 空串视作缺省
     //   ai.cloud_base_url  : String              — 空串视作 None
-    //   ai.cloud_api_key   : String              — 空串视作 None
-    //     （TODO: 生产环境应存进 secret store，扁平只是过渡）
+    //   ai.cloud_api_key   : String              — 空串视作 None（历史明文槽位——
+    //     仅只读兼容: DK-37 起 sealed 键 `ai.cloud_api_key.sealed` 接管写入，
+    //     S-03 起 OS keychain 形可用——见下方 secret store 语义段）
     //   ai.cloud_model     : String              — 空串视作 None
     //   ai.strategy        : String serde 名     — InferenceStrategy 的
     //     snake_case 名（local_first / cloud_only / auto）
@@ -819,9 +820,14 @@ fn load_opt_string(store: &SettingsStore, workspace_id: Option<&str>, key: &str)
 //   `ai.cloud_api_key.sealed`    : String — sealer 加密后的 base64（当前实现 =
 //                                vault DEK AES-GCM 密文的 base64，见 aurora-security
 //                                的 `VaultSecretSealer`）
-//   `ai.cloud_api_key.seal_alg`  : String — 算法标记（"dek-v1"），为未来换算法留位
+//   `ai.cloud_api_key.seal_alg`  : String — 算法标记，双形并存按值路由:
+//                                "dek-v1"（vault DEK AES-GCM——降级锚点+迁移源）
+//                                / "keychain-v1"（S-03: OS keychain——数据目录
+//                                泄露不可解,见 aurora-security 的 `RoutedSecretSealer`）。
+//                                `load_secret_from` 惰性迁移: 存储 alg ≠ 当前写径
+//                                alg → 重 seal 就地改写（迁移幂等）。
 // 明文键 `ai.cloud_api_key` 仅作**只读兼容**（历史数据自迁移由 `save_secret_to`
-// 完成：写 sealed + 明文键覆盖为空串），新写入一律 sealed。
+// 与 S-03 `load_secret_from` 完成：写 sealed + 明文键覆盖为空串），新写入一律 sealed。
 
 /// secret 密封器 seam（core 不依赖具体密码学实现——bootstrap 注入 vault 实现）。
 pub trait SecretSealer: Send + Sync {
@@ -829,12 +835,20 @@ pub trait SecretSealer: Send + Sync {
     fn seal(&self, plaintext: &[u8]) -> Result<Vec<u8>, String>;
     /// 解密封文（认证失败/格式错误 → Err，调用方降级 warn）。
     fn unseal(&self, sealed: &[u8]) -> Result<Vec<u8>, String>;
+    /// 当前写径算法标记（S-03：bootstrap 装配决定——vault 形 `dek-v1`（默认，
+    /// 既有实现零改）/ keychain 形 `keychain-v1`）。`load_secret_from` 以
+    /// 「存储 alg ≠ 本值」为惰性迁移触发器（迁移幂等: 二次 load 不再写）。
+    fn seal_alg(&self) -> &str {
+        SEAL_ALG_DEK_V1
+    }
 }
 
 /// sealed 键名与算法标记常量（单测与 security 侧实现对齐用）。
 pub const CLOUD_API_KEY_SEALED: &str = "ai.cloud_api_key.sealed";
 pub const CLOUD_API_KEY_SEAL_ALG: &str = "ai.cloud_api_key.seal_alg";
 pub const SEAL_ALG_DEK_V1: &str = "dek-v1";
+/// S-03：OS keychain 密封形（数据目录泄露不可解——密钥不在目录内）。
+pub const SEAL_ALG_KEYCHAIN_V1: &str = "keychain-v1";
 /// 历史明文键（只读兼容，不再新写）。
 pub const CLOUD_API_KEY_PLAIN_LEGACY: &str = "ai.cloud_api_key";
 
@@ -851,16 +865,35 @@ impl AISettings {
         sealer: &dyn SecretSealer,
     ) -> Self {
         let mut out = Self::load_from(store, workspace_id);
+        let stored_alg = match store.get_effective(workspace_id, CLOUD_API_KEY_SEAL_ALG) {
+            Some(serde_json::Value::String(a)) => Some(a),
+            _ => None,
+        };
         match store.get_effective(workspace_id, CLOUD_API_KEY_SEALED) {
             Some(serde_json::Value::String(s)) if !s.is_empty() => {
-                match (
-                    base64_decode(s.as_str()).as_deref(),
-                    store.get_effective(workspace_id, CLOUD_API_KEY_SEAL_ALG),
-                ) {
-                    (Some(ct), Some(serde_json::Value::String(alg))) if alg == SEAL_ALG_DEK_V1 => {
+                match base64_decode(s.as_str()).as_deref() {
+                    Some(ct)
+                        if matches!(
+                            stored_alg.as_deref(),
+                            Some(SEAL_ALG_DEK_V1) | Some(SEAL_ALG_KEYCHAIN_V1)
+                        ) =>
+                    {
                         match sealer.unseal(ct) {
                             Ok(pt) => match String::from_utf8(pt) {
-                                Ok(k) if !k.is_empty() => out.cloud_api_key = Some(k),
+                                Ok(k) if !k.is_empty() => {
+                                    out.cloud_api_key = Some(k.clone());
+                                    // S-03 惰性升级迁移：存储 alg ≠ 当前写径 alg →
+                                    // 重 seal 写回当前形+alg 改写（dek-v1→keychain-v1
+                                    // 零停机迁移;相等即无写——迁移幂等）。
+                                    if stored_alg.as_deref() != Some(sealer.seal_alg()) {
+                                        Self::migrate_secret_in_place(
+                                            store,
+                                            workspace_id,
+                                            sealer,
+                                            k.as_bytes(),
+                                        );
+                                    }
+                                }
                                 _ => warn!(
                                     field = CLOUD_API_KEY_SEALED,
                                     "sealed key decrypted to empty; treating as unset"
@@ -879,9 +912,62 @@ impl AISettings {
             }
             _ => {
                 // sealed 缺失：load_from 已兼容读历史明文键（迁移窗口）。
+                // S-03：legacy 明文 → 直迁当前写径形（keychain 可用即 keychain 形，
+                // 跳过 vault 中间态——方案书迁移链）+清明文 legacy 键。迁移失败
+                // （keychain Err 等）保持明文读回值不动——绝不静默丢失。
+                if let Some(k) = out.cloud_api_key.as_deref() {
+                    if !k.is_empty() {
+                        Self::migrate_secret_in_place(store, workspace_id, sealer, k.as_bytes());
+                    }
+                }
             }
         }
         out
+    }
+
+    /// S-03：sealed 键就地迁移写（当前 sealer 形+alg 改写+legacy 明文清除）。
+    /// 写入层=sealed/legacy 键的现存层（逐层解析: Workspace>User>System——与
+    /// get_effective 同序）;全无（首次 legacy 明文也在 User 层惯例）退 User 层。
+    fn migrate_secret_in_place(
+        store: &SettingsStore,
+        workspace_id: Option<&str>,
+        sealer: &dyn SecretSealer,
+        plaintext: &[u8],
+    ) {
+        let layer = resolve_secret_origin_layer(store, workspace_id, CLOUD_API_KEY_SEALED)
+            .or_else(|| {
+                resolve_secret_origin_layer(store, workspace_id, CLOUD_API_KEY_PLAIN_LEGACY)
+            })
+            .unwrap_or(SettingsLayer::User);
+        let Ok(ct) = sealer.seal(plaintext) else {
+            warn!(
+                "S-03 secret migration seal failed; keeping current form (no data change)"
+            );
+            return;
+        };
+        store.set(
+            layer,
+            workspace_id,
+            CLOUD_API_KEY_SEALED,
+            serde_json::Value::String(base64_encode(&ct)),
+        );
+        store.set(
+            layer,
+            workspace_id,
+            CLOUD_API_KEY_SEAL_ALG,
+            serde_json::Value::String(sealer.seal_alg().into()),
+        );
+        // legacy 明文键一律清除（迁移动作即清——语义与 save_secret_to 对齐）。
+        if let Some(l) =
+            resolve_secret_origin_layer(store, workspace_id, CLOUD_API_KEY_PLAIN_LEGACY)
+        {
+            store.set(
+                l,
+                workspace_id,
+                CLOUD_API_KEY_PLAIN_LEGACY,
+                serde_json::Value::String(String::new()),
+            );
+        }
     }
 
     /// DK-37：secret 键的 sealed 写入 + **历史明文键自迁移**（覆盖为空串 = 语义清除）。
@@ -909,7 +995,7 @@ impl AISettings {
                     layer,
                     workspace_id,
                     CLOUD_API_KEY_SEAL_ALG,
-                    serde_json::Value::String(SEAL_ALG_DEK_V1.into()),
+                    serde_json::Value::String(sealer.seal_alg().into()),
                 );
             }
             _ => {
@@ -931,6 +1017,37 @@ impl AISettings {
         );
         Ok(())
     }
+}
+
+/// S-03：解析某键的现存层（Workspace>User>System——与 get_effective 同序）。
+/// 惰性迁移写回原层（避免跨层复制致有效值分叉）。
+fn resolve_secret_origin_layer(
+    store: &SettingsStore,
+    workspace_id: Option<&str>,
+    key: &str,
+) -> Option<SettingsLayer> {
+    let layers = store.layers.read();
+    if let Some(ws) = workspace_id {
+        if layers
+            .get(&(SettingsLayer::Workspace, Some(ws.to_string())))
+            .is_some_and(|l| l.values.contains_key(key))
+        {
+            return Some(SettingsLayer::Workspace);
+        }
+    }
+    if layers
+        .get(&(SettingsLayer::User, None))
+        .is_some_and(|l| l.values.contains_key(key))
+    {
+        return Some(SettingsLayer::User);
+    }
+    if layers
+        .get(&(SettingsLayer::System, None))
+        .is_some_and(|l| l.values.contains_key(key))
+    {
+        return Some(SettingsLayer::System);
+    }
+    None
 }
 
 /// base64 标准编码（无新增依赖——serde 工作区内已有 base64 传递依赖，此处

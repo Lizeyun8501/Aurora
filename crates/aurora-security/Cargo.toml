@@ -29,6 +29,16 @@ bincode = { workspace = true }
 # Async runtime
 tokio = { workspace = true }
 
+# S-03: OS keychain（macOS Keychain/Windows Credential Manager/Linux secret-service）
+# ——Android 无后端整依赖排除（cfg 边界编译降级,移动零碰）;Linux CI headless
+# 运行时 Err→probe 不过→vault 形降级（fail-closed 绝不静默明文）。
+[target.'cfg(not(target_os = "android"))'.dependencies]
+# 2026-12-18 本机面调整: sync-secret-service 拉 libdbus（本机无 libdbus-1-dev,
+# CI runner 有）→ 改 linux-native（kernel keyutils,纯 syscall 无外部库;会话级
+# 持久——logout 即失,seal_alg 仍在,unseal Err 降级 None 重录 fail-visible）
+# +两原生后端。secret-service 真持久后端随消费卡+真机决策另议。
+keyring = { version = "3", default-features = false, features = ["apple-native", "windows-native", "linux-native"] }
+
 # Error handling
 thiserror = { workspace = true }
 
