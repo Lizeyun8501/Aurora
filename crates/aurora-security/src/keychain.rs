@@ -123,7 +123,10 @@ pub struct RoutedSecretSealer {
 impl RoutedSecretSealer {
     /// vault 形降级装配（keychain 探测不过 / Android 编译面）。
     pub fn vault_only(vault: Arc<VaultSecretSealer>) -> Self {
-        Self { vault, keychain: None }
+        Self {
+            vault,
+            keychain: None,
+        }
     }
 
     /// keychain 形装配（探测已过的调用方）。
@@ -141,17 +144,9 @@ impl RoutedSecretSealer {
     /// 生产装配 seam（供 AI 设置消费卡注入——本卡无生产调用方,如实）:
     /// 探测 keychain 可达 → keychain 形;否则 vault 形。Android 恒 vault 形。
     #[cfg(not(target_os = "android"))]
-    pub fn probe_or_vault(
-        vault: Arc<VaultSecretSealer>,
-        service: &str,
-        account: &str,
-    ) -> Self {
+    pub fn probe_or_vault(vault: Arc<VaultSecretSealer>, service: &str, account: &str) -> Self {
         if SystemKeychain::probe(service) {
-            Self::with_keychain(
-                vault,
-                Arc::new(SystemKeychain::new(service)),
-                account,
-            )
+            Self::with_keychain(vault, Arc::new(SystemKeychain::new(service)), account)
         } else {
             Self::vault_only(vault)
         }
@@ -195,8 +190,8 @@ mod tests {
     use crate::crypto_provider_impl::SecurityCryptoProvider;
     use crate::vault::LocalDekVault;
     use aurora_core::l3_domain::system_settings::{
-        AISettings, SettingsLayer, SettingsStore, CLOUD_API_KEY_PLAIN_LEGACY,
-        CLOUD_API_KEY_SEALED, CLOUD_API_KEY_SEAL_ALG,
+        AISettings, SettingsLayer, SettingsStore, CLOUD_API_KEY_PLAIN_LEGACY, CLOUD_API_KEY_SEALED,
+        CLOUD_API_KEY_SEAL_ALG,
     };
     use std::collections::HashMap;
     use std::sync::Mutex;
@@ -208,7 +203,10 @@ mod tests {
     }
     impl KeychainBackend for MockKeychain {
         fn set(&self, account: &str, secret: &str) -> Result<(), String> {
-            self.entries.lock().unwrap().insert(account.into(), secret.into());
+            self.entries
+                .lock()
+                .unwrap()
+                .insert(account.into(), secret.into());
             Ok(())
         }
         fn get(&self, account: &str) -> Result<String, String> {
@@ -258,13 +256,18 @@ mod tests {
             cloud_api_key: Some("sk-kc-roundtrip".into()),
             ..Default::default()
         };
-        ai.save_secret_to(&store, SettingsLayer::User, None, &s).unwrap();
+        ai.save_secret_to(&store, SettingsLayer::User, None, &s)
+            .unwrap();
         assert_eq!(
             store.get_effective(None, CLOUD_API_KEY_SEAL_ALG),
             Some(serde_json::json!(SEAL_ALG_KEYCHAIN_V1))
         );
         assert_eq!(
-            kc.entries.lock().unwrap().get("ai.cloud_api_key").map(String::from),
+            kc.entries
+                .lock()
+                .unwrap()
+                .get("ai.cloud_api_key")
+                .map(String::from),
             Some("sk-kc-roundtrip".into())
         );
         // 数据目录内零明文（sealed blob=引用形）
@@ -283,7 +286,8 @@ mod tests {
             cloud_api_key: Some("sk-upgrade-me".into()),
             ..Default::default()
         };
-        ai.save_secret_to(&store, SettingsLayer::User, None, &vault).unwrap();
+        ai.save_secret_to(&store, SettingsLayer::User, None, &vault)
+            .unwrap();
         let ct_v1 = sealed_str(&store);
         let kc = Arc::new(MockKeychain::default());
         let routed = routed_kc(kc.clone());
@@ -296,11 +300,19 @@ mod tests {
         let ct_v2 = sealed_str(&store);
         assert_ne!(ct_v1, ct_v2, "sealed blob 已改写为 keychain 引用形");
         assert_eq!(
-            kc.entries.lock().unwrap().get("ai.cloud_api_key").map(String::from),
+            kc.entries
+                .lock()
+                .unwrap()
+                .get("ai.cloud_api_key")
+                .map(String::from),
             Some("sk-upgrade-me".into())
         );
         let _ = AISettings::load_secret_from(&store, None, &routed);
-        assert_eq!(sealed_str(&store), ct_v2, "二次 load 后 sealed blob 不变（迁移幂等）");
+        assert_eq!(
+            sealed_str(&store),
+            ct_v2,
+            "二次 load 后 sealed blob 不变（迁移幂等）"
+        );
     }
 
     /// 测3: legacy 明文→直迁 keychain 形（跳 vault 中间态）+清明文 legacy 键。
@@ -323,7 +335,11 @@ mod tests {
             "直迁 keychain 形（跳 vault 中间态）"
         );
         assert_eq!(
-            kc.entries.lock().unwrap().get("ai.cloud_api_key").map(String::from),
+            kc.entries
+                .lock()
+                .unwrap()
+                .get("ai.cloud_api_key")
+                .map(String::from),
             Some("sk-legacy-direct".into())
         );
         assert_eq!(
@@ -344,12 +360,16 @@ mod tests {
             cloud_api_key: Some("sk-degrade-vault".into()),
             ..Default::default()
         };
-        ai.save_secret_to(&store, SettingsLayer::User, None, &degraded).unwrap();
+        ai.save_secret_to(&store, SettingsLayer::User, None, &degraded)
+            .unwrap();
         assert_eq!(
             store.get_effective(None, CLOUD_API_KEY_SEAL_ALG),
             Some(serde_json::json!(SEAL_ALG_DEK_V1))
         );
-        assert!(!sealed_str(&store).contains("sk-degrade-vault"), "密文零明文子串");
+        assert!(
+            !sealed_str(&store).contains("sk-degrade-vault"),
+            "密文零明文子串"
+        );
         assert_eq!(
             store.get_effective(None, CLOUD_API_KEY_PLAIN_LEGACY),
             Some(serde_json::json!("")),
@@ -368,8 +388,13 @@ mod tests {
             cloud_api_key: Some("sk-kc-then-gone".into()),
             ..Default::default()
         };
-        ai.save_secret_to(&store, SettingsLayer::User, None, &routed_kc(Arc::new(MockKeychain::default())))
-            .unwrap();
+        ai.save_secret_to(
+            &store,
+            SettingsLayer::User,
+            None,
+            &routed_kc(Arc::new(MockKeychain::default())),
+        )
+        .unwrap();
         let degraded = RoutedSecretSealer::vault_only(vault_sealer());
         let loaded = AISettings::load_secret_from(&store, None, &degraded);
         assert_eq!(loaded.cloud_api_key, None, "keychain 不可解 → 降级 None");

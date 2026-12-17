@@ -940,9 +940,7 @@ impl AISettings {
             })
             .unwrap_or(SettingsLayer::User);
         let Ok(ct) = sealer.seal(plaintext) else {
-            warn!(
-                "S-03 secret migration seal failed; keeping current form (no data change)"
-            );
+            warn!("S-03 secret migration seal failed; keeping current form (no data change)");
             return;
         };
         store.set(

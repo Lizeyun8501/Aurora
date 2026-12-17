@@ -13,10 +13,10 @@ pub mod biometric;
 pub mod crypto_provider_impl;
 pub mod e2ee;
 pub mod key_hierarchy;
+pub mod keychain; // S-03: OS keychain 密封形+路由密封器（降级链 fail-closed）
 pub mod note_cipher; // DK-07 S2: 笔记级内容加密（HKDF 每笔记密钥 + enc1 格式）
 pub mod post_quantum;
 pub mod recovery;
-pub mod keychain; // S-03: OS keychain 密封形+路由密封器（降级链 fail-closed）
 pub mod secret_sealer; // DK-37: SecretSealer 的 vault 实现（API key sealed 落库）
 pub mod vault;
 
