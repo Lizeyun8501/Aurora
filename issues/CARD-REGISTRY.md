@@ -88,7 +88,7 @@ F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a
 |---|---|---|---|---|---|
 | D-01 | 桌面系统能力五占位激活 | ✅ CLOSED | 5bead6d/05d3a0b/1b3bd92 | Bravo | bravo-D01-桌面五占位激活-回执.md（CI 终证见 wf） |
 | S-01 | KV seal 债 ×7 清偿 | ✅ CLOSED | de56bed/d606642/42d1fcb | Bravo | bravo-S01-KVseal债清偿-回执.md（SealedKv 透明层/债快照 7→0/首屏 5.5ms/百条） |
-| S-02 | 桌面 content_cipher 接线（实况 7 处: 5 接线+3 保留） | 📋 方案书批复毕（Leo: A 全批/B1 缓发 UI 卡）——待 TA 开工令 | 5ef1eed | Bravo（方案书） | le批复-S02 + bravo-request-S02 |
+| S-02 | 桌面 content_cipher 接线（终局: 6 接线+7 保留——全列修正） | ✅ CLOSED | aa37df6/ff2343e | Bravo | bravo-S02-content_cipher接线-回执.md（CI 14/14/行为测 2/锁态同口径/B1 缓发遵裁决） |
 | S-03 | cloud_api_key→secret store | ⬜ 待任务书 | — | — | — |
 | S-04 | wasm IPC session 鉴权挂点 | ✅ CLOSED | （本帧） | Leo 直执行 | fail-closed 三律+SessionValidator seam+五测矩阵 147/147;with_ctx 零调用方如实（IPC 接线时装配 validator） |
 | A-01 | pdfjs-dist 双端 WebView 验证 | ⬜ 待任务书 | — | — | — |
