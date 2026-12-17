@@ -3,9 +3,17 @@ import { describe, it, expect, vi, beforeAll } from 'vitest';
 import {
   AttachmentPreview,
   classifyPreview,
+  PDF_BUDGET_NOTE,
   type PreviewAttachmentDto,
   type ReadAttachmentFn,
 } from '../views/AttachmentPreview';
+
+// A-01①（V27）：pdfjs 动态 chunk 加载失败定死模拟——降级面确定性断言
+// （此前双形态宽松断言 err OR canvas 无降级专用例——侦察缺口闭合）。
+// 文件级 mock：本文件全部用例统一走 import('pdfjs-dist') reject 径。
+vi.mock('pdfjs-dist', () => {
+  throw new Error('chunk load failed (A-01 模拟)');
+});
 
 /** A-02 行为级断言（TA 14:31 工单）:
  * - MIME 四类分派（image/pdf/text/office）
@@ -153,6 +161,27 @@ describe('AttachmentPreview', () => {
     // 零 iframe/embed/object（禁 CDN/外链纪律）
     expect(document.querySelector('iframe')).toBeNull();
     expect(document.querySelector('embed')).toBeNull();
+  });
+
+  it('A-01①: pdfjs chunk 加载失败→降级面确定性断言（alert+文案+预算注记）', async () => {
+    const read: ReadAttachmentFn = vi.fn(async () => dto(B64_HELLO, null));
+    render(
+      <AttachmentPreview
+        attachmentId="att-a01"
+        fileName="doc.pdf"
+        mime="application/pdf"
+        size={2048}
+        readAttachment={read}
+        onClose={() => undefined}
+      />,
+    );
+    // 降级三要素全断言（侦察明列项——role=alert/失败文案/PDF_BUDGET_NOTE 显）
+    const alert = await screen.findByRole('alert');
+    expect(alert).toBeTruthy();
+    expect(alert.textContent).toMatch(/PDF 渲染失败/);
+    expect(alert.textContent).toContain(PDF_BUDGET_NOTE);
+    // 失败面零 canvas（降级卡替代渲染面——非双形态)
+    expect(document.querySelector('canvas')).toBeNull();
   });
 
   it('无障碍: dialog role + Esc 关闭', async () => {

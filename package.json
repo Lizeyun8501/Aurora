@@ -15,6 +15,7 @@
   },
   "scripts": {
     "ui:reuse": "node scripts/measure-ui-reuse.mjs",
-    "ui:reuse:check": "node scripts/measure-ui-reuse.mjs --check"
+    "ui:reuse:check": "node scripts/measure-ui-reuse.mjs --check",
+    "pdf:chunk-check": "node tools/check-pdfjs-chunk.mjs"
   }
 }
