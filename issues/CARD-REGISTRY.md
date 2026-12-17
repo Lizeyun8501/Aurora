@@ -91,7 +91,7 @@ F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a
 | S-02 | 桌面 content_cipher 接线（终局: 6 接线+7 保留——全列修正） | ✅ CLOSED | aa37df6/ff2343e | Bravo | bravo-S02-content_cipher接线-回执.md（CI 14/14/行为测 2/锁态同口径/B1 缓发遵裁决） |
 | S-03 | cloud_api_key→keychain（增量: vault→OS 密封） | 📋 方案书批复毕（Leo: 全批/执行人 Alpha,Leo 兜底）——待 TA 开工令定路由 | 05719b6 | Bravo（方案书）→Alpha（执行） | le批复-S03 + bravo-request-S03 |
 | S-04 | wasm IPC session 鉴权挂点 | ✅ CLOSED | （本帧） | Leo 直执行 | fail-closed 三律+SessionValidator seam+五测矩阵 147/147;with_ctx 零调用方如实（IPC 接线时装配 validator） |
-| A-01 | pdfjs-dist 双端 WebView 验证 | ⬜ 待任务书 | — | — | — |
+| A-01 | pdfjs-dist 双端 WebView 验证 | 🔶 ①本机面落（降级断言+chunk 分离实证）——②③待 TA 真机回帖 | a0d3883 | Leo 直执行①（照 Bravo 侦察 4acdd2f） | vitest 降级三要素 8/8+check-pdfjs-chunk exit 0 |
 | A-02 | iroh 1.0.3→1.7.0 升级（实况修正: 工作区原在 1.0.3） | ✅ CLOSED | 32045ae | Leo 直执行 | check 双面绿+传递更新;运行时 CI Test(iroh-transport) 终证 |
 | U-15 | 四态余量收尾 | ✅ CLOSED | （本帧） | Leo 直执行（照 Bravo 侦察 a25922b） | inline 变体行登记+Suspense 矩阵外准则落档+role=status ×3;spinner 已消核销;tsc 0 |
 | U-16 | 复用率阈值化 | ✅ CLOSED | （本帧） | Leo 直执行 | --check warn-only 门禁 0.40（基线 0.417 下浮容忍）+CI TS job 接线;本机 0.455 过 |
