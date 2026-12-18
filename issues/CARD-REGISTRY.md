@@ -95,3 +95,15 @@ F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a
 | A-02 | iroh 1.0.3→1.7.0 升级（实况修正: 工作区原在 1.0.3） | ✅ CLOSED | 32045ae | Leo 直执行 | check 双面绿+传递更新;运行时 CI Test(iroh-transport) 终证 |
 | U-15 | 四态余量收尾 | ✅ CLOSED | （本帧） | Leo 直执行（照 Bravo 侦察 a25922b） | inline 变体行登记+Suspense 矩阵外准则落档+role=status ×3;spinner 已消核销;tsc 0 |
 | U-16 | 复用率阈值化 | ✅ CLOSED | （本帧） | Leo 直执行 | --check warn-only 门禁 0.40（基线 0.417 下浮容忍）+CI TS job 接线;本机 0.455 过 |
+
+## V28 卡池（drafted 5bded52——Bravo 窗口期沉淀;TA 12-18 22:41「V28」全池拍板）
+
+| 卡 | 名称 | 状态 | commit | 执行 | 备注 |
+|---|---|---|---|---|---|
+| B1 | 桌面笔记加密 UI 配对（命令+菜单项+徽章——S-02 缓发件,消费方齐备;段一 ctx helper #3 同派） | 📋 任务书备毕——待 TA 发 Bravo 开工令 | — | Bravo | dispatch-V28-B1（验收点六项+五停手边界） |
+| R-β2 | TodoView 失败态语义诚实 | ✅ CLOSED | 8ec024b | Leo（照 Bravo 复核修 a） | 同型披露: TagView/VersionHistory/ShellInfoPanels/ShortcutSettings 同款文案——V28b 同型审计候选 |
+| V28-#3 | desktop WriteContext helper | 🔶 并入 B1 段一（helper 先行,B1 命令消费） | — | Bravo | U-16 复用债,S-02 回执披露 |
+| V28-#4 | 加密笔记真机冒烟 | 📋 TA 清单已发 | — | TA 真机 | ta-真机回帖清单 B 段（S-02 衍生） |
+| V28-#5 | chunk 边界 CI 接线 | ✅ CLOSED | ec52e80 | Leo 直执行（独立 XS 例行清） | ts-gate warn-only 非阻断;TS job 绿实跑验证 |
+| V28-#6 | pdfjs 真 worker（workerSrc） | ⏸ 待 A-01 真机观察后定 | — | Bravo | fake worker 兼容优先,性能另卡 |
+| V28-#7 | A-01②③ 双端真机回帖 | 📋 TA 清单已发 | — | TA 真机 | ta-真机回帖清单 A 段（+C 段 D-01 五项顺带清） |
