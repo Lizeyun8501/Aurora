@@ -1,5 +1,8 @@
 # 任务书 · V28-B1 桌面笔记加密 UI 配对（+段一 ctx helper）——派 Bravo
 
+**开工令**: TA 2026-12-18 22:50 已发（Leo 派单前置毕——本帧即 Bravo 开工依据;
+fetch 对账后段一→段二串行推进,回执照 U-08U13 格式如实披露）。
+
 **池位**: V28 #1（P1 首推——S-02 批复 B1 缓发件,消费方本卡齐备）+#3（P3,
 段一先行——B1 命令消费）。**领地**: apps/desktop（src-tauri+UI）独占;crates 零碰
 （`aurora_core::write_path::set_note_encryption` 现成,note.rs:89——level 值域

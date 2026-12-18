@@ -100,7 +100,7 @@ F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a
 
 | 卡 | 名称 | 状态 | commit | 执行 | 备注 |
 |---|---|---|---|---|---|
-| B1 | 桌面笔记加密 UI 配对（命令+菜单项+徽章——S-02 缓发件,消费方齐备;段一 ctx helper #3 同派） | 📋 任务书备毕——待 TA 发 Bravo 开工令 | — | Bravo | dispatch-V28-B1（验收点六项+五停手边界） |
+| B1 | 桌面笔记加密 UI 配对（命令+菜单项+徽章——S-02 缓发件,消费方齐备;段一 ctx helper #3 同派） | 🚧 开工令已发（TA 12-18 22:50）——Bravo 段一→段二推进中 | — | Bravo | dispatch-V28-B1（验收点六项+五停手边界;Leo 整合验收待回执） |
 | R-β2 | TodoView 失败态语义诚实 | ✅ CLOSED | 8ec024b | Leo（照 Bravo 复核修 a） | 同型披露: TagView/VersionHistory/ShellInfoPanels/ShortcutSettings 同款文案——V28b 同型审计候选 |
 | V28-#3 | desktop WriteContext helper | 🔶 并入 B1 段一（helper 先行,B1 命令消费） | — | Bravo | U-16 复用债,S-02 回执披露 |
 | V28-#4 | 加密笔记真机冒烟 | 📋 TA 清单已发 | — | TA 真机 | ta-真机回帖清单 B 段（S-02 衍生） |
