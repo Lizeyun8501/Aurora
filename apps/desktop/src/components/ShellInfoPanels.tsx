@@ -8,6 +8,12 @@ import tokens from '../design/tokens';
 import { dialog } from '@aurora/ui-components';
 import type { InvokeFn } from './ShellAgentReview';
 import { type NoteContent, FALLBACK_GRAY, ON_PRIMARY_INK } from './DesktopShell';
+import {
+  NoteActionsMenu,
+  EncErrBanner,
+  isEncLevel,
+  type EncLevel,
+} from '@aurora/ui-components';
 const GraphPanel = React.lazy(() => import('./GraphPanel'));
 const TodoView = React.lazy(() => import('./TodoView'));
 import VersionHistoryPanel from './VersionHistoryPanel';
@@ -132,6 +138,28 @@ export function OutlinePanel(): React.ReactElement {
   );
 }
 
+/** V28-B1 宿主层: 当前笔记加密级别查询（cmd_get_note NoteRecord.encryption——
+ * 未知不造假: 查询失败/字段异常→null（菜单禁用+徽章不显）。 */
+async function queryNoteEncryption(invoke: InvokeFn, noteId: string): Promise<EncLevel | null> {
+  try {
+    const r = (await invoke('cmd_get_note', { note_id: noteId })) as
+      | { encryption?: unknown }
+      | null;
+    return r && isEncLevel(r.encryption) ? r.encryption : 'none';
+  } catch {
+    return null;
+  }
+}
+
+/** V28-B1 宿主层: 锁态/Err 横幅文案分流（验收点 3——锁态可感非静默;
+ * 命中 vault/locked 族=「先解锁」指引,其余原文显——fail-closed 不吞）。 */
+function encErrBanner(raw: string): string {
+  const lockHints = ['vault not initialized', 'locked?', 'no content cipher', 'locked'];
+  return lockHints.some((h) => raw.includes(h))
+    ? `保管库已锁定，先解锁再改加密（${raw}）`
+    : `加密级别修改失败：${raw}`;
+}
+
 /** DK-UI-S2+图谱原型+DK-3.1：信息面板 Tab 容器（反链 | 图谱 | 待办）。
  * 状态提升到此——BacklinksPanel/GraphPanel/TodoView 各自无 Tab 感知。
  * 3.1 常驻化：EditorPane 内嵌原位与右侧常驻 aside 共用本组件。
@@ -145,6 +173,20 @@ export function InfoPanelTabs(props: {
 }): React.ReactElement {
   const { invoke, noteId, onSelect, currentContent = '' } = props;
   const [tab, setTab] = useState<'backlinks' | 'graph' | 'todos' | 'history' | 'outline' | 'stats'>('backlinks');
+  /* V28-B1: 笔记加密级别（InfoPanel 头部徽章+「锁定/解锁」菜单消费 cmd_set_note_encryption
+     ——DK-07 桌面对齐;未知不造假（查询失败=null→菜单禁用+title 披露）。 */
+  const [encLevel, setEncLevel] = useState<EncLevel | null>(null);
+  const [encErr, setEncErr] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setEncLevel(null);
+    setEncErr(null);
+    if (!invoke) return;
+    queryNoteEncryption(invoke, noteId).then((l) => {
+      if (alive) setEncLevel(l);
+    });
+    return () => { alive = false; };
+  }, [invoke, noteId]);
   const tabBtn = (
     key: 'backlinks' | 'graph' | 'todos' | 'history' | 'outline' | 'stats',
     label: string,
@@ -173,7 +215,21 @@ export function InfoPanelTabs(props: {
         {tabBtn('outline', '大纲')}
         {tabBtn('stats', '复习统计')}
         {tabBtn('history', '历史版本')}
+        {invoke && (
+          <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center' }}>
+            <NoteActionsMenu
+              noteId={noteId}
+              level={encLevel}
+              onLevelChange={setEncLevel}
+              onError={(raw) => setEncErr(encErrBanner(raw))}
+              writeEncryption={async (id, level) => {
+                await invoke('cmd_set_note_encryption', { note_id: id, level });
+              }}
+            />
+          </span>
+        )}
       </div>
+      {encErr && <EncErrBanner msg={encErr} onClose={() => setEncErr(null)} />}
       {tab === 'backlinks' ? (
         <BacklinksPanel noteId={noteId} invoke={invoke} onSelect={onSelect} />
       ) : tab === 'graph' ? (

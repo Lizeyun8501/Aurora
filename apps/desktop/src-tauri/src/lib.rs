@@ -145,6 +145,43 @@ pub(crate) fn content_cipher_pair(
     ))
 }
 
+/// desktop WriteContext 统一组装（V28-B1 段一——U-16 复用债 #3;S-02「cipher 恒配」
+/// 原则结构化收口——防新写路径漏配）。core 由调用方传源（get_core/get_booted 两源
+/// 各保——纯重构零行为变化）;seal 对=vault DEK at-rest;blocks/attachments=全局态。
+/// 差异面由调用方覆盖: ai 提案落库 `attachments=None`;todo 前置 blocks 校验保留。
+pub(crate) fn desktop_write_ctx(
+    core: Arc<AppCore>,
+) -> Result<aurora_core::write_path::WriteContext, String> {
+    let vault = get_vault()?;
+    let crypto = core.crypto.clone();
+    let crypto2 = crypto.clone();
+    let vault_seal = vault.clone();
+    let vault_unseal = vault.clone();
+    let seal = move |b: &[u8]| {
+        vault_seal
+            .encrypt(crypto.as_ref(), b)
+            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
+    };
+    let unseal = move |b: &[u8]| {
+        vault_unseal
+            .decrypt(crypto2.as_ref(), b)
+            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
+    };
+    Ok(aurora_core::write_path::WriteContext {
+        core,
+        blocks: crate::blocks_store(),
+        seal: Some(aurora_core::write_path::SealPair {
+            seal: Box::new(seal),
+            unseal: Box::new(unseal),
+        }),
+        content_cipher: Some(content_cipher_pair()?),
+        attachments: crate::ATTACH_STATE
+            .lock()
+            .expect("ATTACH_STATE mutex poisoned")
+            .clone(),
+    })
+}
+
 /// 获取本地 DEK 保险库引用。
 fn get_vault() -> Result<Arc<LocalDekVault>, String> {
     let guard = VAULT_STATE
@@ -184,6 +221,7 @@ pub fn run() {
             cmd_get_note,
             cmd_update_note,
             cmd_delete_note,
+            cmd_set_note_encryption,
             cmd_list_trashed,
             cmd_create_folder,
             cmd_move_note,
@@ -1502,6 +1540,19 @@ async fn cmd_add_review_cards_from_blocks(note_id: String) -> Result<serde_json:
     )
 }
 
+/// 设置笔记加密级别（V28-B1——DK-07 桌面对齐收口: 命令+UI 同卡,消费方=笔记菜单
+/// 「锁定/解锁笔记」项+InfoPanel 徽章;移动 mobile-ffi:1232 同义）。
+/// level 值域由 core 校验（ENC_NONE/ENC_AES256GCM——错值 InvalidInput Err 透传）;
+/// 锁态（vault 未初始化/未解锁）=desktop_write_ctx 或 seal_content Crypto Err
+/// （"locked?" 文案既有）——Err 直透 UI 可感（fail-closed 不吞——S-02/S-03/S-04 族）。
+#[tauri::command]
+async fn cmd_set_note_encryption(note_id: String, level: String) -> Result<(), String> {
+    let ctx = desktop_write_ctx(get_core()?)?;
+    aurora_core::write_path::set_note_encryption(&ctx, &note_id, &level)
+        .await
+        .map_err(|e| e.to_string())
+}
+
 /// 删除笔记（含搜索索引）。
 #[tauri::command]
 async fn cmd_delete_note(note_id: String) -> Result<(), String> {
@@ -1876,36 +1927,7 @@ async fn cmd_purge_expired_trash(days: i64) -> Result<Vec<String>, String> {
 /// 打开当日每日笔记（DK-19——启动/访问当日视图调用；Auto 自动创建，Manual 仅定位）。
 #[tauri::command]
 async fn cmd_daily_note_open(date: String) -> Result<serde_json::Value, String> {
-    let core = get_core()?;
-    let vault = get_vault()?;
-    let blocks = blocks_store();
-    let crypto = core.crypto.clone();
-    let vault_seal = vault.clone();
-    let seal = move |b: &[u8]| {
-        vault_seal
-            .encrypt(crypto.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let crypto2 = core.crypto.clone();
-    let vault_unseal = vault.clone();
-    let unseal = move |b: &[u8]| {
-        vault_unseal
-            .decrypt(crypto2.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let ctx = aurora_core::write_path::WriteContext {
-        core: core.clone(),
-        blocks,
-        seal: Some(aurora_core::write_path::SealPair {
-            seal: Box::new(seal),
-            unseal: Box::new(unseal),
-        }),
-        content_cipher: Some(content_cipher_pair()?), // S-02: 每日笔记新建写正文接 vault cipher（WriteContext 恒配原则）
-        attachments: ATTACH_STATE
-            .lock()
-            .expect("ATTACH_STATE mutex poisoned")
-            .clone(),
-    };
+    let ctx = desktop_write_ctx(get_core()?)?;
     match aurora_core::write_path::ensure_daily_note(&ctx, &date).await {
         Ok(Some(r)) => Ok(serde_json::json!({ "note_id": r.note_id, "created": r.created })),
         Ok(None) => Ok(serde_json::json!({ "note_id": serde_json::Value::Null, "created": false })),

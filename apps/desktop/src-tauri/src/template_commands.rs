@@ -8,7 +8,7 @@
 //! v1 边界：无模板管理 UI（打标签即注册）；无变量自定义；创建后不自动
 //! 打开（前端跳转路由已有）。
 
-use crate::{get_core, get_vault, unwrap_note_bytes, ATTACH_STATE};
+use crate::{get_core, get_vault, unwrap_note_bytes};
 use serde::Serialize;
 use std::collections::HashSet;
 
@@ -126,33 +126,7 @@ pub async fn cmd_create_from_template(
     let rendered = render_general_template(&content, &title, &date, &time);
 
     // WriteContext 组装（cmd_daily_note_open 同款密封闭包形态）
-    let crypto = core.crypto.clone();
-    let vault_seal = vault.clone();
-    let seal = move |b: &[u8]| {
-        vault_seal
-            .encrypt(crypto.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let crypto2 = core.crypto.clone();
-    let vault_unseal = vault.clone();
-    let unseal = move |b: &[u8]| {
-        vault_unseal
-            .decrypt(crypto2.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let ctx = aurora_core::write_path::WriteContext {
-        core: crate::sync_commands::get_booted()?.core.clone(),
-        blocks: crate::blocks_store(),
-        seal: Some(aurora_core::write_path::SealPair {
-            seal: Box::new(seal),
-            unseal: Box::new(unseal),
-        }),
-        content_cipher: Some(crate::content_cipher_pair()?), // S-02: 模板建笔记接 vault cipher
-        attachments: ATTACH_STATE
-            .lock()
-            .expect("ATTACH_STATE mutex poisoned")
-            .clone(),
-    };
+    let ctx = crate::desktop_write_ctx(crate::sync_commands::get_booted()?.core.clone())?;
 
     let note_id = aurora_core::write_path::create_note(&ctx, &title)
         .await

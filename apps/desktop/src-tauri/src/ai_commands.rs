@@ -96,33 +96,9 @@ pub async fn cmd_ai_commit_liquify(
     let mut proposal: LiquifyProposal =
         serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
 
-    // owned ctx（同 cmd_delete_note 模式：'static boxed 闭包防 async 自借用）
-    let vault = crate::get_vault()?;
-    let blocks = crate::blocks_store();
-    let crypto = core.crypto.clone();
-    let vault_seal = vault.clone();
-    let seal = move |b: &[u8]| {
-        vault_seal
-            .encrypt(crypto.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let crypto2 = core.crypto.clone();
-    let vault_unseal = vault.clone();
-    let unseal = move |b: &[u8]| {
-        vault_unseal
-            .decrypt(crypto2.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let ctx = aurora_core::write_path::WriteContext {
-        core: core.clone(),
-        blocks,
-        seal: Some(aurora_core::write_path::SealPair {
-            seal: Box::new(seal),
-            unseal: Box::new(unseal),
-        }),
-        content_cipher: Some(crate::content_cipher_pair()?), // S-02: AI liquify 落加密笔记（DK-07 桌面接线）
-        attachments: None,                                   // 提案落库不涉附件（首片收敛）
-    };
+    // owned ctx（V28-B1 段一 helper——提案落库不涉附件,attachments 覆盖 None）
+    let mut ctx = crate::desktop_write_ctx(core.clone())?;
+    ctx.attachments = None; // 提案落库不涉附件（首片收敛）
 
     let committed = ai_commit(&ctx, proposal.clone(), &selected)
         .await

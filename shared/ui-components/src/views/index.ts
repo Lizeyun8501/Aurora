@@ -4,6 +4,15 @@ export { GraphView } from './GraphView';
 export type { GraphViewProps } from './GraphView';
 export { SettingsView } from './SettingsView';
 export type { SettingsViewProps } from './SettingsView';
+export {
+  NoteActionsMenu,
+  EncryptionBadge,
+  EncErrBanner,
+  isEncLevel,
+  type EncLevel,
+  type ReadEncryptionFn,
+  type WriteEncryptionFn,
+} from './NoteActionsMenu';
 export { AttachmentPreview, classifyPreview, PDF_BUDGET_NOTE } from './AttachmentPreview';
 export type {
   AttachmentPreviewProps,

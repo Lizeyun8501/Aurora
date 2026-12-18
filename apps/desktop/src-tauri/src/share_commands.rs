@@ -159,35 +159,8 @@ pub(crate) async fn import_share_code(code: &str) -> Result<serde_json::Value, S
         return Err("分享包为空——拒绝导入".into());
     }
     let core = get_core()?;
-    let vault = get_vault()?;
-    let blocks = crate::blocks_store();
-    let crypto = core.crypto.clone();
-    let vault_seal = vault.clone();
-    let seal = move |b: &[u8]| {
-        vault_seal
-            .encrypt(crypto.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let crypto2 = core.crypto.clone();
-    let vault_unseal = vault.clone();
-    let unseal = move |b: &[u8]| {
-        vault_unseal
-            .decrypt(crypto2.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let ctx = aurora_core::write_path::WriteContext {
-        core: core.clone(),
-        blocks,
-        seal: Some(aurora_core::write_path::SealPair {
-            seal: Box::new(seal),
-            unseal: Box::new(unseal),
-        }),
-        content_cipher: Some(crate::content_cipher_pair()?), // S-02: 分享导入接 vault cipher（级别语义在 note.encryption 字段）
-        attachments: crate::ATTACH_STATE
-            .lock()
-            .expect("ATTACH_STATE mutex poisoned")
-            .clone(),
-    };
+    let _vault = get_vault()?; // Err 序保留（vault 先报）;ctx 由 helper 组装
+    let ctx = crate::desktop_write_ctx(core.clone())?;
     let note_id = aurora_core::write_path::create_note(&ctx, &pack.title)
         .await
         .map_err(|e| e.to_string())?;

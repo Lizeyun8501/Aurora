@@ -37,6 +37,7 @@ pub(crate) fn import_ctx() -> Result<WriteContext, String> {
         .lock()
         .expect("VAULT_STATE mutex poisoned")
         .clone();
+    let has_vault = vault_opt.is_some(); // R-β3: seal map 消费 vault_opt 前存布尔
     let seal = vault_opt.map(|vault| {
         let crypto = core.crypto.clone();
         let crypto2 = crypto.clone();
@@ -58,7 +59,14 @@ pub(crate) fn import_ctx() -> Result<WriteContext, String> {
         core: core.clone(),
         blocks: None, // 导入不派生块（与导入器测试语义一致；正文块由打开笔记时重建）
         seal,
-        content_cipher: Some(crate::content_cipher_pair()?), // 导入笔记级别=ENC_NONE 明文早退（语义在 note.encryption 字段）;cipher 恒配消 None 特例（S-02）
+        // R-β3（S-02 回归自审）: import 容忍无 vault（seal 即 Option 形）——cipher 须同形
+        // Option 化（S-02 的 `?` 形使无 vault 导入=Err——回归）。导入级别恒 ENC_NONE
+        // 明文早退,None 无安全缺口;有 vault 则恒配（S-02 恒配原则在可用域内保持）。
+        content_cipher: if has_vault {
+            Some(crate::content_cipher_pair()?)
+        } else {
+            None
+        },
         attachments: ATTACH_STATE
             .lock()
             .expect("ATTACH_STATE mutex poisoned")

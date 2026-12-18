@@ -178,7 +178,7 @@ fn rejoin_lines(content: &str, lines: &[&str]) -> String {
 #[tauri::command]
 pub async fn cmd_toggle_task(note_id: String, block_id: String, done: bool) -> Result<(), String> {
     let core = get_core()?;
-    let vault = get_vault()?;
+    let vault = get_vault()?; // Err 序保留（vault 先于 blocks 报错;后段 unwrap 用）;ctx 由 helper 组装
 
     // 块定位（活跃块中查 id——聚合快照过期/已删除 → 明确报错）
     let blocks = crate::blocks_store().ok_or("blocks 后端不可用（内存降级）")?;
@@ -224,34 +224,8 @@ pub async fn cmd_toggle_task(note_id: String, block_id: String, done: bool) -> R
     lines[line_no] = toggled.as_str();
     let new_content = rejoin_lines(&content, &lines);
 
-    // 全纪律写回（WriteContext 同款——todo v1 命令区无现成 ctx 组装，就地组）
-    let vault_seal = vault.clone();
-    let crypto = core.crypto.clone();
-    let seal = move |b: &[u8]| {
-        vault_seal
-            .encrypt(crypto.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let crypto2 = core.crypto.clone();
-    let vault_unseal = vault.clone();
-    let unseal = move |b: &[u8]| {
-        vault_unseal
-            .decrypt(crypto2.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let ctx = aurora_core::write_path::WriteContext {
-        core: crate::sync_commands::get_booted()?.core.clone(),
-        blocks: crate::blocks_store(),
-        seal: Some(aurora_core::write_path::SealPair {
-            seal: Box::new(seal),
-            unseal: Box::new(unseal),
-        }),
-        content_cipher: Some(crate::content_cipher_pair()?), // S-02: 勾选回写加密笔记（最高频路径——移动加密→桌面 Err 现役修复）
-        attachments: crate::ATTACH_STATE
-            .lock()
-            .expect("ATTACH_STATE mutex poisoned")
-            .clone(),
-    };
+    // 全纪律写回（V28-B1 段一 helper——core→vault→blocks 前置校验行保留=Err 序不变）
+    let ctx = crate::desktop_write_ctx(core.clone())?;
     aurora_core::write_path::save_note_content(&ctx, &note_id, &new_content)
         .await
         .map_err(|e| e.to_string())?;
