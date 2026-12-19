@@ -626,37 +626,8 @@ fn blocks_store() -> Option<std::sync::Arc<aurora_core::blocks::BlockStore>> {
 #[tauri::command]
 async fn cmd_create_note(title: String) -> Result<String, String> {
     let core = get_core()?;
-    let vault = get_vault()?;
-    let blocks = blocks_store();
     // V26 I2/DK-01W: 唯一写入入口（闭包与 ctx 同栈，借用链一致）
-    // V26 DK-01W: owned ctx（'static boxed 闭包，避免 async 自借用）
-    let crypto = core.crypto.clone();
-    let vault_seal = vault.clone();
-    let seal = move |b: &[u8]| {
-        vault_seal
-            .encrypt(crypto.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let crypto2 = core.crypto.clone();
-    let vault_unseal = vault.clone();
-    let unseal = move |b: &[u8]| {
-        vault_unseal
-            .decrypt(crypto2.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let ctx = aurora_core::write_path::WriteContext {
-        core: core.clone(),
-        blocks,
-        seal: Some(aurora_core::write_path::SealPair {
-            seal: Box::new(seal),
-            unseal: Box::new(unseal),
-        }),
-        content_cipher: Some(content_cipher_pair()?),
-        attachments: ATTACH_STATE
-            .lock()
-            .expect("ATTACH_STATE mutex poisoned")
-            .clone(), // DK-09
-    };
+    let ctx = desktop_write_ctx(core.clone())?; // V29-#2: 主路径 helper 化（标准形等价——seal/blocks/attachments/cipher 恒配）
     let id = aurora_core::write_path::create_note(&ctx, &title)
         .await
         .map_err(|e| e.to_string())?;
@@ -760,37 +731,10 @@ async fn cmd_update_note(
     content: Option<String>,
 ) -> Result<(), String> {
     let core = get_core()?;
-    let vault = get_vault()?;
-    let blocks = blocks_store();
-    // V26 I2/DK-01W: 走 WritePath（含 Loro 快照 + blocks 派生 + 事件）
-    // V26 DK-01W: owned ctx（'static boxed 闭包，避免 async 自借用）
-    let crypto = core.crypto.clone();
-    let vault_seal = vault.clone();
-    let seal = move |b: &[u8]| {
-        vault_seal
-            .encrypt(crypto.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let crypto2 = core.crypto.clone();
-    let vault_unseal = vault.clone();
-    let unseal = move |b: &[u8]| {
-        vault_unseal
-            .decrypt(crypto2.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let ctx = aurora_core::write_path::WriteContext {
-        core: core.clone(),
-        blocks,
-        seal: Some(aurora_core::write_path::SealPair {
-            seal: Box::new(seal),
-            unseal: Box::new(unseal),
-        }),
-        content_cipher: Some(content_cipher_pair()?),
-        attachments: ATTACH_STATE
-            .lock()
-            .expect("ATTACH_STATE mutex poisoned")
-            .clone(), // DK-09
-    };
+    let vault = get_vault()?; // 后段 DK-2.6 历史链 spawn 用（decrypt）;ctx 由 helper 组装
+                              // V26 I2/DK-01W: 走 WritePath（含 Loro 快照 + blocks 派生 + 事件）
+                              // V26 DK-01W: owned ctx（'static boxed 闭包，避免 async 自借用）
+    let ctx = desktop_write_ctx(core.clone())?; // V29-#2: 主路径 helper 化（标准形等价——seal/blocks/attachments/cipher 恒配）
     if let Some(t) = title.as_deref() {
         if title.is_some() {
             aurora_core::write_path::rename_note(&ctx, &note_id, t)
@@ -1557,37 +1501,9 @@ async fn cmd_set_note_encryption(note_id: String, level: String) -> Result<(), S
 #[tauri::command]
 async fn cmd_delete_note(note_id: String) -> Result<(), String> {
     let core = get_core()?;
-    let vault = get_vault()?;
-    let blocks = blocks_store();
     // V26 I2/DK-01W: 走 WritePath（元数据+快照同删 + NoteDeleted 事件）
     // V26 DK-01W: owned ctx（'static boxed 闭包，避免 async 自借用）
-    let crypto = core.crypto.clone();
-    let vault_seal = vault.clone();
-    let seal = move |b: &[u8]| {
-        vault_seal
-            .encrypt(crypto.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let crypto2 = core.crypto.clone();
-    let vault_unseal = vault.clone();
-    let unseal = move |b: &[u8]| {
-        vault_unseal
-            .decrypt(crypto2.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let ctx = aurora_core::write_path::WriteContext {
-        core: core.clone(),
-        blocks,
-        seal: Some(aurora_core::write_path::SealPair {
-            seal: Box::new(seal),
-            unseal: Box::new(unseal),
-        }),
-        content_cipher: Some(content_cipher_pair()?),
-        attachments: ATTACH_STATE
-            .lock()
-            .expect("ATTACH_STATE mutex poisoned")
-            .clone(), // DK-09
-    };
+    let ctx = desktop_write_ctx(core.clone())?; // V29-#2: 主路径 helper 化（标准形等价——seal/blocks/attachments/cipher 恒配）
     aurora_core::write_path::delete_note(&ctx, &note_id)
         .await
         .map_err(|e| e.to_string())?;
@@ -1624,35 +1540,7 @@ async fn cmd_create_folder(
     title: String,
 ) -> Result<serde_json::Value, String> {
     let core = get_core()?;
-    let vault = get_vault()?;
-    let blocks = blocks_store();
-    let crypto = core.crypto.clone();
-    let vault_seal = vault.clone();
-    let seal = move |b: &[u8]| {
-        vault_seal
-            .encrypt(crypto.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let crypto2 = core.crypto.clone();
-    let vault_unseal = vault.clone();
-    let unseal = move |b: &[u8]| {
-        vault_unseal
-            .decrypt(crypto2.as_ref(), b)
-            .map_err(|e| aurora_core::Error::Internal(e.to_string()))
-    };
-    let ctx = aurora_core::write_path::WriteContext {
-        core: core.clone(),
-        blocks,
-        seal: Some(aurora_core::write_path::SealPair {
-            seal: Box::new(seal),
-            unseal: Box::new(unseal),
-        }),
-        content_cipher: Some(content_cipher_pair()?),
-        attachments: ATTACH_STATE
-            .lock()
-            .expect("ATTACH_STATE mutex poisoned")
-            .clone(),
-    };
+    let ctx = desktop_write_ctx(core.clone())?; // V29-#2: 主路径 helper 化（标准形等价——seal/blocks/attachments/cipher 恒配）
     let rc = aurora_core::write_path::create_folder(&ctx, parent_id.as_deref(), &title)
         .await
         .map_err(|e| e.to_string())?;
