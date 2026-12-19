@@ -5,6 +5,13 @@ export type { GraphViewProps } from './GraphView';
 export { SettingsView } from './SettingsView';
 export type { SettingsViewProps } from './SettingsView';
 export {
+  AICloudKeyPanel,
+  cloudKeyStatusLine,
+  type CloudKeyStatus,
+  type ReadCloudKeyStatusFn,
+  type WriteCloudKeyFn,
+} from './AICloudKeyPanel';
+export {
   NoteActionsMenu,
   EncryptionBadge,
   EncErrBanner,
