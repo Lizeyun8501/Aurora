@@ -7,6 +7,12 @@
  * 当运行在浏览器（开发预览）时自动降级为 localStorage mock。
  */
 
+/** V29-#5②: 笔记加密级别设置结果（JSON 桥契约——Err 原文透传）。 */
+export interface NoteEncryptionResult {
+  ok: boolean;
+  err?: string;
+}
+
 export interface NoteSummary {
   id: string;
   /** JNI 侧同义别名（MobileApp 目录树消费 note_id 字段名） */
@@ -123,8 +129,10 @@ interface AndroidBridge {
   getNoteContent(noteId: string): string;
   /** V26 M2/DK-06: 周回顾汇总 JSON — (estimate/actual/deviation/tasks) */
   todayFocusSummary(): string;
-  /** DK-07 S4: 笔记加密切换 — false = 非法级别/笔记不存在/降级 */
-  setNoteEncryption(noteId: string, level: string): boolean;
+  /** DK-07 S4 + V29-#5②: 笔记加密切换 — JSON 串 `{"ok":true}` /
+   *  `{"ok":false,"err":"<原文>"}`（Java 壳 JSONObject 同形;非法级别/不存在/降级
+   *  均 ok:false 带因——解析由 platform 层收口为 NoteEncryptionResult） */
+  setNoteEncryption(noteId: string, level: string): string;
   /** DK-08 §7.3: 仅 Wi-Fi 同步开关（未初始化/异常 = false 不限制） */
   getWifiOnly(): boolean;
   setWifiOnly(on: boolean): void;
@@ -393,14 +401,18 @@ export const platform = {
     return bridge()?.isFallback() ?? false;
   },
 
-  /** DK-07: 设置笔记加密级别（fail-closed：非法级别/降级模式返回 false） */
-  setNoteEncryption(noteId: string, level: 'none' | 'aes256gcm'): boolean {
+  /** DK-07 + V29-#5②: 设置笔记加密级别——JSON `{ok,err?}` 透传（Err 原文可达
+   *  toast——此前 bool 吞原文致「锁定失败」泛化）;fail-closed 不变: 无桥/解析
+   *  失败/非法级别均 `{ok:false}` 带因,永不抛到视图层。 */
+  setNoteEncryption(noteId: string, level: 'none' | 'aes256gcm'): NoteEncryptionResult {
     const b = bridge();
-    if (!b) return false;
+    if (!b) return { ok: false, err: '无原生桥（预览/降级模式）' };
     try {
-      return b.setNoteEncryption(noteId, level) === true;
-    } catch {
-      return false;
+      const r = JSON.parse(b.setNoteEncryption(noteId, level)) as Partial<NoteEncryptionResult>;
+      if (r && r.ok === true) return { ok: true };
+      return { ok: false, err: typeof r?.err === 'string' && r.err ? r.err : '未知原因（桥返回缺 err）' };
+    } catch (e) {
+      return { ok: false, err: `桥调用失败：${e instanceof Error ? e.message : String(e)}` };
     }
   },
 

@@ -152,11 +152,24 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public boolean setNoteEncryption(String noteId, String level) {
+        public String setNoteEncryption(String noteId, String level) {
+            // V29-#5②: JSON 透传（Err 原文可达 UI）;桥异常亦 JSON 非裸 false
             try {
-                return core.setNoteEncryption(noteId, level);
+                final String r = core.setNoteEncryption(noteId, level);
+                if (r == null || r.isEmpty()) {
+                    return encErrJson("native 返回空（桥降级）");
+                }
+                return r;
             } catch (Exception e) {
-                return false;
+                return encErrJson(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            }
+        }
+
+        private String encErrJson(String msg) {
+            try {
+                return new org.json.JSONObject().put("ok", false).put("err", msg).toString();
+            } catch (Exception ignored) {
+                return "{\"ok\":false,\"err\":\"enc err encode failed\"}";
             }
         }
 

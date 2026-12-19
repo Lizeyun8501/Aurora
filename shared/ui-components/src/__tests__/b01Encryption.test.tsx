@@ -21,6 +21,22 @@ describe('V28-B1 NoteActionsMenu', () => {
     expect(r3.container.querySelector('[data-testid="enc-badge"]')).toBeNull();
   });
 
+  it('V29-#5① compact 变体: 仅锁形无 live region（移动列表 N 行禁 N 个 status）+title 同文;none/null 仍不显', () => {
+    const { unmount } = render(<EncryptionBadge level="aes256gcm" compact />);
+    const el = screen.getByTestId('enc-badge');
+    expect(el.textContent).toBe('🔒');
+    expect(el.getAttribute('role')).toBeNull();
+    expect(el.getAttribute('aria-label')).toBe('已加密');
+    expect(el.getAttribute('title')).toBe('加密笔记 — 锁定态搜索/导出不可见');
+    expect(screen.queryByRole('status')).toBeNull();
+    unmount();
+    const r2 = render(<EncryptionBadge level="none" compact />);
+    expect(r2.container.querySelector('[data-testid="enc-badge"]')).toBeNull();
+    r2.unmount();
+    const r3 = render(<EncryptionBadge level={null} compact />);
+    expect(r3.container.querySelector('[data-testid="enc-badge"]')).toBeNull();
+  });
+
   it('菜单 label 按级别切换: none→「锁定笔记」/ aes256gcm→「解锁笔记」/ null→禁用', async () => {
     const w = mk();
     const r = render(<NoteActionsMenu noteId="n1" level="none" onLevelChange={vi.fn()} onError={vi.fn()} writeEncryption={w} />);

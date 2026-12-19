@@ -25,9 +25,26 @@ export type ReadEncryptionFn = (noteId: string) => Promise<EncLevel | null>;
 /** 宿主注入: 写级别（失败 throw——宿主 invoke reject 透传,本件不吞）。 */
 export type WriteEncryptionFn = (noteId: string, level: EncLevel) => Promise<void>;
 
-/** 加密徽章（四态口径: 加密态=status 族非 error;未加密/未知不显——增量元素）。 */
-export function EncryptionBadge(props: { level: EncLevel | null }): ReactElement | null {
+/** 加密徽章（四态口径: 加密态=status 族非 error;未加密/未知不显——增量元素）。
+ *  V29-#5①: `compact` 变体=移动列表行同件接入——仅锁形 glyph、无 role（列表 N 行
+ *  禁 N 个 live region——静态指示器仅 aria-label+title,与移动原内联 span 视觉/语义
+ *  零变;桌面 InfoPanel 单徽章维持 status）。 */
+export function EncryptionBadge(
+  props: { level: EncLevel | null; compact?: boolean },
+): ReactElement | null {
   if (props.level !== 'aes256gcm') return null;
+  if (props.compact) {
+    return (
+      <span
+        aria-label="已加密"
+        title="加密笔记 — 锁定态搜索/导出不可见"
+        data-testid="enc-badge"
+        className="aurora-enc-badge aurora-enc-badge--compact"
+      >
+        🔒
+      </span>
+    );
+  }
   return (
     <span role="status" aria-label="已加密" data-testid="enc-badge" className="aurora-enc-badge">
       🔒 已加密

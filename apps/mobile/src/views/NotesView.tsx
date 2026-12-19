@@ -5,8 +5,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type TreeNodeMeta, loadTree, saveTree, initialTreePersisted } from '../components/tree';
 import { VivoIcon } from '../components/vivo';
 import { BOOK_ICONS, DOC_ICONS, loadOrder, saveOrder, applyManualOrder, listNotesTitled, ALL_ICONS, relativeTime } from '../components/primitives';
-import { platform, type NoteSummary } from '../adapters/androidPlatform';
-import { EmptyState } from '@aurora/ui-components';
+import { platform, type NoteSummary, type NoteEncryptionResult } from '../adapters/androidPlatform';
+import { EmptyState, EncryptionBadge } from '@aurora/ui-components';
 import {
 I, NoteCard, type Task, getTitleOverlay, setTitleOverlay,
   getLevelOverlay, setLevelOverlay, noteSnippet, snippetCache, Switch,
@@ -302,7 +302,7 @@ export function NotesView({ onOpen, showToast, onNewNote, onSoftDelete, favs, on
   onSoftDelete: (id: string, title: string) => void;
   favs: string[];
   onToggleFav: (id: string) => void;
-  setNoteEncryption: (id: string, level: 'none' | 'aes256gcm') => boolean;
+  setNoteEncryption: (id: string, level: 'none' | 'aes256gcm') => NoteEncryptionResult;
 }) {
   const [notes, setNotes] = useState<NoteSummary[]>([]);
   const [query, setQuery] = useState('');
@@ -464,8 +464,11 @@ export function NotesView({ onOpen, showToast, onNewNote, onSoftDelete, favs, on
                 <div className="note-title">
                   <VivoIcon def={getIconDef('doc', n.id)} size={20} />
                   {' '}
+                  {/* V29-#5①: shared 同件接入（compact——视觉/语义零变: 仅锁形+aria-label+title） */}
                   {n.encryption === 'aes256gcm' && (
-                    <span style={{ marginRight: 4 }} aria-label="已加密" title="加密笔记 — 锁定态搜索/导出不可见">🔒</span>
+                    <span style={{ marginRight: 4 }}>
+                      <EncryptionBadge level="aes256gcm" compact />
+                    </span>
                   )}
                   {n.title}
                 </div>
@@ -500,13 +503,15 @@ export function NotesView({ onOpen, showToast, onNewNote, onSoftDelete, favs, on
                     onClick={(e) => {
                       e.stopPropagation();
                       const to = n.encryption === 'aes256gcm' ? 'none' : 'aes256gcm';
-                      const okk = setNoteEncryption(n.id, to);
+                      const r = setNoteEncryption(n.id, to);
                       setSwipingId(null);
                       refresh();
+                      // V29-#5②: Err 原文透传（此前泛化「锁定失败（不支持或已锁定）」
+                      // ——与桌面 B1 原文横幅对齐;如「保管库已锁定」直接可感）
                       showToast(
-                        okk
+                        r.ok
                           ? (to === 'aes256gcm' ? '🔒 已加密锁定' : '已解锁')
-                          : '锁定失败（不支持或已锁定）',
+                          : `${to === 'aes256gcm' ? '锁定' : '解锁'}失败：${r.err ?? '未知原因'}`,
                       );
                     }}
                   >{n.encryption === 'aes256gcm' ? '解锁' : '加密'}</button>

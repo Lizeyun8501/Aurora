@@ -1228,10 +1228,13 @@ impl UniffiAppCore {
     }
 
     /// DK-07 S1: 设置笔记加密级别（"none" | "aes256gcm"）。
-    /// fail-closed：非法级别或笔记不存在返回 false。
-    pub fn set_note_encryption(self: &Arc<Self>, note_id: String, level: String) -> bool {
+    /// V29-#5②: 返回 JSON `{"ok":true}` / `{"ok":false,"err":"<core Err 原文>"}`
+    /// ——**Err 原文透传**（此前 bool 吞原文→UI 泛化「锁定失败」;桌面 B1 已
+    /// 原文横幅——双端 Err 感知对齐）。fail-closed 不变（非法级别/不存在/
+    /// 保管库锁定/降级模式均 `{ok:false}` 非明文非破坏）。
+    pub fn set_note_encryption(self: &Arc<Self>, note_id: String, level: String) -> String {
         let Some(core) = &self.core else {
-            return false; // fallback 模式无写入入口
+            return enc_result_json(false, Some("降级模式无写入入口")); // fallback
         };
         let ctx = aurora_core::write_path::WriteContext {
             core: core.clone(),
@@ -1240,11 +1243,14 @@ impl UniffiAppCore {
             content_cipher: self.content_cipher.clone(), // DK-07 S4
             attachments: None, // DK-09：移动端暂未注入附件能力
         };
-        self.runtime
+        match self
+            .runtime
             .block_on(aurora_core::write_path::set_note_encryption(
                 &ctx, &note_id, &level,
-            ))
-            .is_ok()
+            )) {
+            Ok(()) => enc_result_json(true, None),
+            Err(e) => enc_result_json(false, Some(&e.to_string())),
+        }
     }
 
     /// DK-02 尾回收站 S2：列出回收站（软删笔记，deleted_at_ms 倒序）。
@@ -2547,6 +2553,24 @@ fn dk49_json_to_jstring(env: &mut JNIEnv, v: &serde_json::Value) -> jstring {
     }
 }
 
+/// V29-#5②: 加密级别设置结果 JSON（单点成形——方法/JNI 串提取失败径共用）。
+fn enc_result_json(ok: bool, err: Option<&str>) -> String {
+    serde_json::to_string(&enc_result_value(ok, err))
+        .unwrap_or_else(|_| r#"{"ok":false,"err":"json encode failed"}"#.into())
+}
+
+fn enc_result_value(ok: bool, err: Option<&str>) -> serde_json::Value {
+    match (ok, err) {
+        (true, _) => serde_json::json!({ "ok": true }),
+        (false, Some(e)) => serde_json::json!({ "ok": false, "err": e }),
+        (false, None) => serde_json::json!({ "ok": false, "err": "unknown error" }),
+    }
+}
+
+fn enc_err_value(err: &str) -> serde_json::Value {
+    enc_result_value(false, Some(err))
+}
+
 /// DK-49 函数 1：同步状态聚合 JSON（字段与桌面 SyncStatusDto 同构）。
 #[no_mangle]
 pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeSyncStatus(
@@ -3416,21 +3440,18 @@ pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeSetNoteEncryptio
     handle: jlong,
     note_id: JString,
     level: JString,
-) -> jboolean {
+) -> jstring {
     let core = unsafe { core_from_handle(handle) };
+    // V29-#5②: jstring 形（JSON）——串提取失败亦 `{ok:false,err}` 非裸 null
     let note_id = match jstring_to_rust(&mut env, &note_id) {
         Some(s) => s,
-        None => return 0,
+        None => return dk49_json_to_jstring(&mut env, &enc_err_value("jni: note_id 串提取失败")),
     };
     let level = match jstring_to_rust(&mut env, &level) {
         Some(s) => s,
-        None => return 0,
+        None => return dk49_json_to_jstring(&mut env, &enc_err_value("jni: level 串提取失败")),
     };
-    if core.set_note_encryption(note_id, level) {
-        1
-    } else {
-        0
-    }
+    rust_str_to_jstring(&mut env, &core.set_note_encryption(note_id, level))
 }
 
 /// V20 Phase 3: 今日专注汇总（Java 桥 — MainActivity.todayFocusSummary）。
@@ -4815,4 +4836,43 @@ fn f08_advanced_search_hybrid_mode_degrades_with_warning() {
         "",
         "降级实例空串"
     );
+
+    /// V29-#5②: Err 原文透传三径（JSON 形单点/fallback/真实 core）——此前 bool
+    /// 吞原文→UI 泛化「锁定失败」;现 `{"ok":false,"err":"<原文>"}`。
+    #[test]
+    fn v29_5_set_note_encryption_err_text_passthrough() {
+        // 纯函数三形（单点成形）
+        assert_eq!(enc_result_json(true, None), r#"{"ok":true}"#);
+        let e = enc_result_json(false, Some("保管库已锁定"));
+        let v: serde_json::Value = serde_json::from_str(&e).unwrap();
+        assert_eq!(v["ok"], false);
+        assert_eq!(v["err"], "保管库已锁定");
+        assert_eq!(
+            enc_result_json(false, None),
+            r#"{"ok":false,"err":"unknown error"}"#
+        );
+
+        // fallback 实例: 无写入入口（原文可感,非裸 false）
+        let fb = UniffiAppCore::new("/dev/null/aurora-v29-5".into()).unwrap();
+        let j = fb.set_note_encryption("n1".into(), "aes256gcm".into());
+        let v: serde_json::Value = serde_json::from_str(&j).unwrap();
+        assert_eq!(v["ok"], false, "{j}");
+        assert!(v["err"].as_str().unwrap().contains("降级模式"), "{j}");
+
+        // 真实 core: 不存在笔记 → core Err 原文透传（非泛化「失败」）
+        let dir = std::env::temp_dir().join(format!("v29-5-enc-{}", std::process::id()));
+        let core = UniffiAppCore::new(dir.to_string_lossy().into_owned()).unwrap();
+        let j2 = core.set_note_encryption("no-such-note".into(), "aes256gcm".into());
+        let v2: serde_json::Value = serde_json::from_str(&j2).unwrap();
+        assert_eq!(v2["ok"], false, "{j2}");
+        let err = v2["err"].as_str().unwrap();
+        assert!(
+            !err.is_empty() && !err.contains("unknown"),
+            "Err 原文透传: {j2}"
+        );
+        // 非法级别: InvalidInput 原文（含级别字面——fail-closed 可感）
+        let j3 = core.set_note_encryption("x".into(), "bad-level".into());
+        let v3: serde_json::Value = serde_json::from_str(&j3).unwrap();
+        assert!(v3["err"].as_str().unwrap().contains("bad-level"), "{j3}");
+    }
 }

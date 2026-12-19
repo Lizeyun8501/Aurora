@@ -135,8 +135,9 @@ public class UniffiAppCore {
         return notes;
     }
 
-    /** DK-07 S4: 设置笔记加密级别（fail-closed：非法级别/不存在 → false） */
-    public boolean setNoteEncryption(String noteId, String level) {
+    /** DK-07 S4 + V29-#5②: 设置笔记加密级别——JSON `{"ok":true}` /
+     *  `{"ok":false,"err":"<原文>"}`（Err 原文透传;fail-closed 不变）。 */
+    public String setNoteEncryption(String noteId, String level) {
         return nativeSetNoteEncryption(handle, noteId, level);
     }
 
@@ -553,7 +554,7 @@ public class UniffiAppCore {
     private static native int nativeSearchCount(long handle, String query);
     private static native Object[] nativeGetSearchResult(long handle, int index, String query);
     private static native int nativeDeleteNote(long handle, String noteId);
-    private static native boolean nativeSetNoteEncryption(long handle, String noteId, String level);
+    private static native String nativeSetNoteEncryption(long handle, String noteId, String level);
     private static native String nativeTodayFocusSummary(long handle);
     private static native int nativeIsFallback(long handle);
     private static native int nativeSaveNoteContent(long handle, String noteId, String content);
