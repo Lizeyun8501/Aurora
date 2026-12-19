@@ -27,6 +27,25 @@ type TaskItem = {
   blockPosition: number;
 };
 
+/** V29-#3 真降级（R-β2 修法 b）: 刷新失败时若有旧数据则保留（真降级显上次
+ * 数据——「已降级」文案此前提成立）;首载失败=空（纯失败→alert）。纯函数可测。 */
+export function keepItemsOnReloadFail<T>(prev: T[] | null): T[] | null {
+  return prev && prev.length > 0 ? prev : [];
+}
+
+/** V29-#3: 失败态语义分流——有旧数据=「刷新失败（已降级）」status（非纯失败）;
+ * 无数据=「加载失败」alert（R-β2 准则归位: 纯失败=alert 催促感知）。 */
+export function todoFailPresentation(
+  items: unknown[] | null,
+  failed: boolean,
+): { role: 'alert' | 'status'; text: string; degraded: boolean } {
+  if (!failed) return { role: 'status', text: '', degraded: false };
+  const has = items !== null && items.length > 0;
+  return has
+    ? { role: 'status', text: '刷新失败（已降级——显示上次数据）', degraded: true }
+    : { role: 'alert', text: '加载失败', degraded: false };
+}
+
 export default function TodoView(props: {
   invoke: InvokeFn | null;
   onOpenNote: (id: string) => void;
@@ -52,7 +71,7 @@ export default function TodoView(props: {
         })
         .catch(() => {
           if (alive.current) {
-            setItems([]);
+            setItems((prev) => keepItemsOnReloadFail(prev)); // V29-#3: 旧数据保留=真降级
             setFailed(true);
           }
         });
@@ -202,13 +221,18 @@ export default function TodoView(props: {
           </span>
         </h1>
       )}
-      <p role={failed ? 'alert' : 'status'} style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.fgSecondary, fontSize: 12 }}>
+      {(() => {
+        const fp = todoFailPresentation(items, failed);
+        return (
+      <p role={fp.role} style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.fgSecondary, fontSize: 12 }}>
         {failed
-          ? '加载失败'
+          ? fp.text
           : open
             ? '加载中…'
             : `进行中 ${pending.length} · 已完成 ${done.length}（勾选直接回写源笔记）`}
       </p>
+        );
+      })()}
       {!compact && mode === 'board' ? (
         <KanbanBoard invoke={invoke} onOpenNote={onOpenNote} />
       ) : (
