@@ -108,15 +108,15 @@ F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a
 | V28-#6 | pdfjs 真 worker（workerSrc） | ⏸ 待 A-01 真机观察后定 | — | Bravo | fake worker 兼容优先,性能另卡 |
 | V28-#7 | A-01②③ 双端真机回帖 | 📋 TA 清单已发 | — | TA 真机 | ta-真机回帖清单 A 段（+C 段 D-01 五项顺带清） |
 
-## V29 卡池（drafted 9cf7ee4——Bravo 草案六件;Leo 方案书 #1 备毕——待 TA 拍板）
+## V29 卡池（drafted 9cf7ee4——TA 12-19 17:27「V29」全池拍板）
 
 | 卡 | 名称 | 状态 | commit | 执行 | 备注 |
 |---|---|---|---|---|---|
-| #1 | AI 设置消费卡（S-03 seam 注入——load_secret_from 零生产调用→真消费;R-β4 硬前置 secret-service） | 📋 方案书备毕（plan-V29-1——三段: secret-service+lazy 重 probe+purge / bootstrap 装配 / 命令+AI 设置面板;验收点六项+五停手边界） | — | Alpha（段一二）+Bravo（段三） | 1.5 人日;**purge 径=S-03 遗漏（清 key 不清 keychain 条目）本卡补** |
+| #1 | AI 设置消费卡（S-03 seam 注入——load_secret_from 零生产调用→真消费;R-β4 硬前置 secret-service） | 🚧 开工（TA 拍板即开工令——方案书即依据;段一→段二 Alpha,段三 Bravo） | — | Alpha（段一二）+Bravo（段三） | 1.5 人日;**purge 径=S-03 遗漏本卡补**;Leo 整合验收待回执 |
 | #2 | 主路径 ctx helper 化 ×4（B1 段一余债） | ⏳ 触碰 lib.rs 时消化（错峰） | — | Bravo | 0.2 XS |
 | #3 | TodoView 真降级（R-β2 修法 b——刷新失败保留缓存） | ⏳ 待圈选 | — | Bravo | 0.3 |
 | #4 | R-β4① 重 probe 重建 | 🔶 **并入 #1 段一 1b**（方案书已含） | — | Alpha | 0.3→并入 |
-| #5 | mobile 加密入口（B1 件已下沉 shared） | ⏳ 待圈选——UI 入口实况待核 | — | Alpha/Leo | 0.5 |
+| #5 | mobile 加密对齐（原「入口」——Leo 12-19 侦察实况修正: **入口已存在** NotesView 列表 swipe「加密/解锁」+toast） | ⏳ 范围修正待定: ①EncryptionBadge 同件接入 ②**Err 原文透传**（FFI bool 吞原文→toast 泛化「锁定失败」——四层 C-13 型: FFI Result+Java 壳+TS 桥+toast） | — | Alpha/Leo | 0.5→实况后重估 |
 | #6 | pdf worker | ⏸ 待 A-01②③ 真机观察 | — | Bravo | V28 #6 续 |
 
 - R-β4 对向复核认注（Leo 12-19）: 两注记全认——②「fail-visible」定性修正（用户感知层=静默丢→消费卡硬前置 secret-service）/①会话级锁定→#1 段一 lazy 重 probe
