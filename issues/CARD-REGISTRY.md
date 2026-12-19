@@ -100,7 +100,7 @@ F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a
 
 | 卡 | 名称 | 状态 | commit | 执行 | 备注 |
 |---|---|---|---|---|---|
-| B1 | 桌面笔记加密 UI 配对（+段一 ctx helper） | 🏁 本地五门全绿——⏳ CI 终证中（5e7771f——冷 runner >100min 常轨） | 4066f53/5e7771f | Bravo | bravo-V28-B1-桌面加密UI配对-回执.md（vitest 176/u02 0/双 tsc/clippy 0;R-β3 import 回归自审修;真机冒烟 5 项待 TA） |
+| B1 | 桌面笔记加密 UI 配对（+段一 ctx helper） | ✅ CLOSED（CI 14/14 终证;真机冒烟 5 项待 TA） | 4066f53/5d7edb0 | Bravo | bravo-V28-B1-桌面加密UI配对-回执.md（vitest 176/u02 0/双 tsc/clippy 0;R-β3 import 回归修;UI 件下沉 shared） |
 | R-β2 | TodoView 失败态语义诚实 | ✅ CLOSED | 8ec024b | Leo（照 Bravo 复核修 a） | 同型披露: TagView/VersionHistory/ShellInfoPanels/ShortcutSettings 同款文案——V28b 同型审计候选 |
 | V28-#3 | desktop WriteContext helper | 🔶 并入 B1 段一（helper 先行,B1 命令消费） | — | Bravo | U-16 复用债,S-02 回执披露 |
 | V28-#4 | 加密笔记真机冒烟 | 📋 TA 清单已发 | — | TA 真机 | ta-真机回帖清单 B 段（S-02 衍生） |
