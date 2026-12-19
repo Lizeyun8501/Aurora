@@ -57,3 +57,18 @@ system_settings 28/28 / security 129/129（124 既有+s03 五测）。
 3. Linux: `keyctl show @u`（会话 keyring）——重启后重录预期行为确认
 4. 降级: Linux headless（无 keyutils 会话）→保存不报错（vault 形静默降级）
    +升级迁移: 有 keychain 环境启旧库→读一次即 alg 改写
+
+---
+
+## 对向复核认注（Bravo R-β4 · 9757e4e——Leo 2026-12-19 认）
+
+复核通过+两注记**全认**,本回执两处定性修正如下:
+
+- **②「fail-visible」定性修正**: 我方「logout 即失 fail-visible 重录」只在
+  **日志/Err 文案层**成立;**用户感知层=静默丢**（kc 形 unseal Err→load 降级
+  None→与「未配置」同形——AI 功能报缺 key,每重启一次）。**修正后口径**:
+  linux-native=仅开发/会话级可用形,**Linux 桌面发行前硬前置切 secret-service
+  持久形**——升级为消费卡硬前置（V29 #1 写死）。
+- **① probe 装配期一次=会话级锁定**: 认可（启动早于 dbus 即整会话 kc 形不可解,
+  重启才恢复）。消费卡段一内建「按需重 probe」（unseal 失败→重探测重建——
+  V29 #4 并入 #1）,文档注记「重启恢复」为兜底口径。
