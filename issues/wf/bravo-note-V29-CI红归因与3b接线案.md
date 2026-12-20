@@ -43,3 +43,17 @@ Test job `test-failed-list` **空**（零测试失败）+`free` 8.8Gi buff（**�
 
 **段一段二未动核**: pull 后 9cf7ee4→1b05b8a 仅 docs+Leo #5 wip——Alpha 未落;
 **不抢 crates 领地**;Alpha 线不可用→Leo 兜底直做（S-03 先例）——3b 依赖点唯一=exposed sealer+purge 名。
+
+---
+
+## Leo 注（2026-12-20）——1b05b8a 红归因补正 + 闭环实证
+
+- **双因并存**: 除 Bravo 读到的 blake3 build script（首错,raw-tail 可见）外,**Leo wip
+  1b05b8a 实有 lib-test 编译错**（`#[test]` 嵌套进 f08 测 fn + `!` 作用于 String
+  三处——本地 `clippy --all-targets` 复现 4 错）——被 build script 先红**遮蔽**
+  （截尾藏真错同型: 首错≠唯一错）。「非代码面」定性对 Bravo 三帧成立,对 1b05b8a
+  不成立。
+- **闭环实证**: 5c386d2（修真错后帧）**CI 16/16 全绿**（Test(stable) 过——mobile-ffi
+  新测 v29_5 + 既有三调用点运行面;desktop-check 同绿）→ 两因同消。
+- **纪律**: wip 锚定帧（504 断连先 commit）必在 commit message 标「未验证」——
+  1b05b8a 已标;对账时 wip 帧红先查本机复现再归环境,勿把锚定帧红记作纯环境红。
