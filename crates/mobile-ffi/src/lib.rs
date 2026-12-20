@@ -4061,9 +4061,11 @@ mod tests {
         let core = UniffiAppCore::new(dir.path().to_str().unwrap().to_string()).unwrap();
         let id = core.clone().create_note("加密笔记".into()).unwrap();
 
-        assert!(core
-            .clone()
-            .set_note_encryption(id.clone(), "aes256gcm".into()));
+        assert!(enc_ok(
+            &core
+                .clone()
+                .set_note_encryption(id.clone(), "aes256gcm".into())
+        ));
 
         let app = core.core.as_ref().unwrap();
         let rec = core
@@ -4081,7 +4083,9 @@ mod tests {
         let core = UniffiAppCore::new(dir.path().to_str().unwrap().to_string()).unwrap();
         let id = core.clone().create_note("试探笔记".into()).unwrap();
 
-        assert!(!core.clone().set_note_encryption(id.clone(), "rot13".into()));
+        assert!(!enc_ok(
+            &core.clone().set_note_encryption(id.clone(), "rot13".into())
+        ));
 
         let app = core.core.as_ref().unwrap();
         let rec = core
@@ -4100,9 +4104,11 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let core = UniffiAppCore::new(dir.path().to_str().unwrap().to_string()).unwrap();
         let id = core.clone().create_note("机密笔记".into()).unwrap();
-        assert!(core
-            .clone()
-            .set_note_encryption(id.clone(), "aes256gcm".into()));
+        assert!(enc_ok(
+            &core
+                .clone()
+                .set_note_encryption(id.clone(), "aes256gcm".into())
+        ));
 
         // 移动端已有 cipher（S4 bootstrap 装配）→ 写入成功且 record.content 是密文
         assert!(core
@@ -4836,43 +4842,52 @@ fn f08_advanced_search_hybrid_mode_degrades_with_warning() {
         "",
         "降级实例空串"
     );
+}
 
-    /// V29-#5②: Err 原文透传三径（JSON 形单点/fallback/真实 core）——此前 bool
-    /// 吞原文→UI 泛化「锁定失败」;现 `{"ok":false,"err":"<原文>"}`。
-    #[test]
-    fn v29_5_set_note_encryption_err_text_passthrough() {
-        // 纯函数三形（单点成形）
-        assert_eq!(enc_result_json(true, None), r#"{"ok":true}"#);
-        let e = enc_result_json(false, Some("保管库已锁定"));
-        let v: serde_json::Value = serde_json::from_str(&e).unwrap();
-        assert_eq!(v["ok"], false);
-        assert_eq!(v["err"], "保管库已锁定");
-        assert_eq!(
-            enc_result_json(false, None),
-            r#"{"ok":false,"err":"unknown error"}"#
-        );
+/// V29-#5② 测用: JSON 结果 ok 位（bool 语义等价读——既有三调用点改用）。
+/// 顶层 `#[test]` fn 区（mod tests 之外——O-07/f08 同形）: cfg(test) 防死码红。
+#[cfg(test)]
+fn enc_ok(j: &str) -> bool {
+    serde_json::from_str::<serde_json::Value>(j)
+        .map(|v| v["ok"] == serde_json::Value::Bool(true))
+        .unwrap_or(false)
+}
 
-        // fallback 实例: 无写入入口（原文可感,非裸 false）
-        let fb = UniffiAppCore::new("/dev/null/aurora-v29-5".into()).unwrap();
-        let j = fb.set_note_encryption("n1".into(), "aes256gcm".into());
-        let v: serde_json::Value = serde_json::from_str(&j).unwrap();
-        assert_eq!(v["ok"], false, "{j}");
-        assert!(v["err"].as_str().unwrap().contains("降级模式"), "{j}");
+/// V29-#5②: Err 原文透传三径（JSON 形单点/fallback/真实 core）——此前 bool
+/// 吞原文→UI 泛化「锁定失败」;现 `{"ok":false,"err":"<原文>"}`。
+#[test]
+fn v29_5_set_note_encryption_err_text_passthrough() {
+    // 纯函数三形（单点成形）
+    assert_eq!(enc_result_json(true, None), r#"{"ok":true}"#);
+    let e = enc_result_json(false, Some("保管库已锁定"));
+    let v: serde_json::Value = serde_json::from_str(&e).unwrap();
+    assert_eq!(v["ok"], false);
+    assert_eq!(v["err"], "保管库已锁定");
+    assert_eq!(
+        enc_result_json(false, None),
+        r#"{"err":"unknown error","ok":false}"#
+    );
 
-        // 真实 core: 不存在笔记 → core Err 原文透传（非泛化「失败」）
-        let dir = std::env::temp_dir().join(format!("v29-5-enc-{}", std::process::id()));
-        let core = UniffiAppCore::new(dir.to_string_lossy().into_owned()).unwrap();
-        let j2 = core.set_note_encryption("no-such-note".into(), "aes256gcm".into());
-        let v2: serde_json::Value = serde_json::from_str(&j2).unwrap();
-        assert_eq!(v2["ok"], false, "{j2}");
-        let err = v2["err"].as_str().unwrap();
-        assert!(
-            !err.is_empty() && !err.contains("unknown"),
-            "Err 原文透传: {j2}"
-        );
-        // 非法级别: InvalidInput 原文（含级别字面——fail-closed 可感）
-        let j3 = core.set_note_encryption("x".into(), "bad-level".into());
-        let v3: serde_json::Value = serde_json::from_str(&j3).unwrap();
-        assert!(v3["err"].as_str().unwrap().contains("bad-level"), "{j3}");
-    }
+    // fallback 实例: 无写入入口（原文可感,非裸 false）
+    let fb = UniffiAppCore::new("/dev/null/aurora-v29-5".into()).unwrap();
+    let j = fb.set_note_encryption("n1".into(), "aes256gcm".into());
+    let v: serde_json::Value = serde_json::from_str(&j).unwrap();
+    assert_eq!(v["ok"], false, "{j}");
+    assert!(v["err"].as_str().unwrap().contains("降级模式"), "{j}");
+
+    // 真实 core: 不存在笔记 → core Err 原文透传（非泛化「失败」）
+    let dir = std::env::temp_dir().join(format!("v29-5-enc-{}", std::process::id()));
+    let core = UniffiAppCore::new(dir.to_string_lossy().into_owned()).unwrap();
+    let j2 = core.set_note_encryption("no-such-note".into(), "aes256gcm".into());
+    let v2: serde_json::Value = serde_json::from_str(&j2).unwrap();
+    assert_eq!(v2["ok"], false, "{j2}");
+    let err = v2["err"].as_str().unwrap();
+    assert!(
+        !err.is_empty() && !err.contains("unknown"),
+        "Err 原文透传: {j2}"
+    );
+    // 非法级别: InvalidInput 原文（含级别字面——fail-closed 可感）
+    let j3 = core.set_note_encryption("x".into(), "bad-level".into());
+    let v3: serde_json::Value = serde_json::from_str(&j3).unwrap();
+    assert!(v3["err"].as_str().unwrap().contains("bad-level"), "{j3}");
 }
