@@ -39,6 +39,7 @@ const TodoView = React.lazy(() => import('./TodoView'));
 const CalendarPanel = React.lazy(() => import('./CalendarPanel')); // A-08: 桌面日历视图（双端对称）
 const TagView = React.lazy(() => import('./TagView'));
 import ShortcutSettings from './ShortcutSettings';
+import AICloudKeyModal from './AICloudKeyModal';
 import { DEFAULT_SHORTCUTS, comboMatches, type ShortcutTable } from '../shortcuts';
 import TodayDailyNote from './TodayDailyNote';
 const LiquifyReview = React.lazy(() => import('./LiquifyReview'));
@@ -474,6 +475,7 @@ export default function DesktopShell() {
   /* DK-2.10：键位表（默认基线+用户覆盖合并——即时生效）；设置面板开关 */
   const [shortcuts, setShortcuts] = useState<ShortcutTable>(DEFAULT_SHORTCUTS);
   const [shortcutSettingsOpen, setShortcutSettingsOpen] = useState(false);
+  const [aiKeyOpen, setAiKeyOpen] = useState(false); // V29-#1 3b: 云 AI 密钥 modal
   // DK-44：P2P 配对浮层开关（palette 入口）
   const [pairOpen, setPairOpen] = useState(false);
   // DK-3.3：全局快速捕获浮层开关（系统快捷键 Alt+Shift+N / palette 入口双通道）
@@ -998,6 +1000,12 @@ export default function DesktopShell() {
         id: 'shortcut-settings',
         title: '快捷键设置（DK-2.10）',
         run: () => setShortcutSettingsOpen(true),
+      },
+      {
+        kind: 'setting' as const,
+        id: 'ai-cloud-key',
+        title: '云 AI 密钥（设置）',
+        run: () => setAiKeyOpen(true),
       },
       {
         kind: 'command' as const,
@@ -1808,6 +1816,7 @@ export default function DesktopShell() {
           </div>
         )}
       </div>
+      {aiKeyOpen && <AICloudKeyModal invoke={invoke} onClose={() => setAiKeyOpen(false)} />}
       {shortcutSettingsOpen && (
         <ShortcutSettings invoke={invoke} onClose={() => setShortcutSettingsOpen(false)} />
       )}
