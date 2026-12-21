@@ -18,7 +18,12 @@ use std::path::Path;
 use std::sync::Arc;
 
 use aurora_core::app_core::{AppCore, AppCoreBuilder};
-use aurora_core::l3_domain::system_settings::SystemSettings;
+use aurora_core::l3_domain::system_settings::{
+    AISettings, SecretSealer, SettingsLayer, SettingsStore, SystemSettings, CLOUD_API_KEY_SEALED,
+    CLOUD_API_KEY_SEAL_ALG,
+};
+use aurora_core::traits::kv_store::KVStore;
+use aurora_security::keychain::RoutedSecretSealer;
 use aurora_security::LocalDekVault;
 use tracing::{error, info, warn};
 
@@ -28,6 +33,10 @@ pub struct BootedApp {
     pub core: Arc<AppCore>,
     /// 本地 DEK 保险库（笔记加解密密钥）。
     pub vault: Arc<LocalDekVault>,
+    /// secret 密封器（V29-#1 段二——S-03 seam: keychain 形/secret-service 持久,不可用
+    /// 降级 vault 形;命令层 `load_secret_from`/`save_secret_to` 注入点;惰性探测+kc
+    /// 形 unseal 失败径重 probe）。单实例长存——KcState 会话内一致。
+    pub secret_sealer: Arc<dyn SecretSealer>,
     /// blocks 存储（派生索引 — DK-01 权威源三阶段的派生侧）。
     pub blocks: Option<Arc<aurora_core::blocks::BlockStore>>,
     /// 笔记内容级加密器（DK-07 S3 — vault HKDF 每笔记密钥，端到端共享）。
@@ -167,7 +176,8 @@ pub fn bootstrap(
     let vault = Arc::new(LocalDekVault::load_or_create(&data_dir.join("keys"))?);
 
     // 构造各 Trait 默认实现并注入 AppCoreBuilder
-    let core = Arc::new(build_app_core(data_dir, &db_path, vault.clone())?);
+    let (built_core, secret_sealer) = build_app_core(data_dir, &db_path, vault.clone())?;
+    let core = Arc::new(built_core);
     core.startup()?;
     info!(data_dir = ?data_dir, "AppCore startup complete");
 
@@ -223,6 +233,7 @@ pub fn bootstrap(
     let app = BootedApp {
         core,
         vault,
+        secret_sealer,
         blocks,
         content_cipher,
         attachments,
@@ -285,6 +296,80 @@ pub const BACKUP_KV_KEEP: &str = "settings:backup.keep";
 /// 每周校验水位键。
 pub const BACKUP_KV_LAST_VERIFY_TS: &str = "settings:backup.last_verify_ts";
 const BACKUP_DEFAULT_KEEP: usize = 7;
+
+/// V29-#1 段二：AI secret 设置的 KV 持久视图键（`settings:` 命名空间——S-01 SealedKv
+/// 白名单外透传,零影响测锁定;值为**密封密文/alg 标记**非明文;单层=User、跨
+/// 工作区——AI cloud key 为全局键,恒 `(User, None)`）。全仓此前
+/// **无生产级持久 SettingsStore**（`SystemSettings::new()` 默认值——L599 自注）:
+/// 本视图即 secret 的落库面,命令层 hydrate→load/save→persist。
+pub const AI_KEY_SEALED_KV: &str = "settings:ai.cloud_api_key.sealed";
+pub const AI_KEY_SEAL_ALG_KV: &str = "settings:ai.cloud_api_key.seal_alg";
+/// OS keychain 服务名/账户名（TA 手测口径: `security find-generic-password -s aurora-note`）。
+pub const KEYCHAIN_SERVICE: &str = "aurora-note";
+pub const CLOUD_API_KEY_ACCOUNT: &str = "ai.cloud_api_key";
+
+/// KV → `SettingsStore` 水合（仅 secret 两键;空串/缺失不落=未设置;全局键无
+/// workspace 维度）。同步壳——
+/// 内部临时 current_thread runtime 驱动 async KV（设置读写为低频操作）。
+pub fn hydrate_secret_settings(kv: &dyn KVStore) -> Result<SettingsStore, String> {
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| format!("secret settings hydrate runtime: {e}"))?;
+    let store = SettingsStore::new();
+    for (kv_key, store_key) in [
+        (AI_KEY_SEALED_KV, CLOUD_API_KEY_SEALED),
+        (AI_KEY_SEAL_ALG_KV, CLOUD_API_KEY_SEAL_ALG),
+    ] {
+        match rt.block_on(kv.get(kv_key)) {
+            Ok(Some(bytes)) => match String::from_utf8(bytes) {
+                // 层键语义: 非 Workspace 层恒 `(Layer, None)`（get_effective 同形）。
+                Ok(v) if !v.is_empty() => store.set(
+                    SettingsLayer::User,
+                    None,
+                    store_key,
+                    serde_json::Value::String(v),
+                ),
+                Ok(_) => {} // 空串=已清（未设置）
+                Err(e) => return Err(format!("{kv_key}: 密文视图非 UTF-8: {e}")),
+            },
+            Ok(None) => {}
+            Err(e) => return Err(format!("{kv_key}: 读失败: {e}")),
+        }
+    }
+    Ok(store)
+}
+
+/// `SettingsStore` → KV 回写（`load_secret_from` 惰性迁移/`save_secret_to` 后调用——
+/// 写径统一经此持久;两键仅写 store 内存在者——水合未落的键不凭空写;清空=空串持久）。
+pub async fn persist_secret_settings(
+    kv: &dyn KVStore,
+    store: &SettingsStore,
+) -> Result<(), String> {
+    for (kv_key, store_key) in [
+        (AI_KEY_SEALED_KV, CLOUD_API_KEY_SEALED),
+        (AI_KEY_SEAL_ALG_KV, CLOUD_API_KEY_SEAL_ALG),
+    ] {
+        if let Some(serde_json::Value::String(v)) = store.get_effective(None, store_key) {
+            kv.set(kv_key, v.as_bytes())
+                .await
+                .map_err(|e| format!("{kv_key}: 写失败: {e}"))?;
+        }
+    }
+    Ok(())
+}
+
+/// 同步壳（启动期无 runtime 句柄处——装配位）。
+pub fn persist_secret_settings_blocking(
+    kv: &dyn KVStore,
+    store: &SettingsStore,
+) -> Result<(), String> {
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| format!("secret settings persist runtime: {e}"))?;
+    rt.block_on(persist_secret_settings(kv, store))
+}
 
 /// 备份状态（tauri/前端展示面）。
 #[derive(Debug, Clone, serde::Serialize)]
@@ -595,10 +680,10 @@ fn build_app_core(
     data_dir: &Path,
     db_path: &Path,
     vault: Arc<LocalDekVault>,
-) -> Result<AppCore, BootstrapError> {
-    // 加载系统设置（V19 §16）：本轮先用默认值，后续 PR 可改为从 SQLite 的
-    // settings_layer 表读出已持久化的 SystemSettings。
-    let core_settings = SystemSettings::new();
+) -> Result<(AppCore, Arc<dyn SecretSealer>), BootstrapError> {
+    // 加载系统设置（V19 §16）：默认值基底;V29-#1 段二起 AI cloud key 自 KV
+    // 持久视图（settings:ai.*）经 secret 密封器读回（见下方装配位）。
+    let mut core_settings = SystemSettings::new();
 
     // KVStore：基于 SQLite 的实现
     let kv_store: Arc<dyn aurora_core::traits::kv_store::KVStore> = Arc::new(
@@ -626,6 +711,31 @@ fn build_app_core(
                 crypto.clone(),
             )),
         ));
+
+    // V29-#1 段二（AI 设置消费卡）: secret 密封器装配（S-03 seam 真消费点）——
+    // RoutedSecretSealer 惰性探测（1a secret-service 持久形 / 1b lazy+重 probe）;
+    // cloud key 自 KV 持久视图水合 → provider 构造读**真实 key**（默认值径仅此键
+    // 退役）。注: `cloud_configured()` 三元组门（base_url+key+model）——base_url/
+    // model 无持久源,云 provider 仍默认关;「AI 链路激活」另卡（V30 #1）。
+    let secret_sealer: Arc<dyn SecretSealer> = Arc::new(RoutedSecretSealer::probe_or_vault(
+        Arc::new(aurora_security::VaultSecretSealer::new(
+            vault.clone(),
+            crypto.clone(),
+        )),
+        KEYCHAIN_SERVICE,
+        CLOUD_API_KEY_ACCOUNT,
+    ));
+    let secret_settings = hydrate_secret_settings(kv_store.as_ref()).unwrap_or_else(|e| {
+        warn!(error = %e, "AI secret settings hydrate failed; treating cloud key as unset");
+        SettingsStore::new()
+    });
+    core_settings.ai.cloud_api_key =
+        AISettings::load_secret_from(&secret_settings, None, secret_sealer.as_ref()).cloud_api_key;
+    // 惰性迁移写回（dek-v1→keychain-v1 / legacy 直迁）经 KV 持久;失败仅 warn
+    // （内存态有效,下次启动重试——迁移幂等）。
+    if let Err(e) = persist_secret_settings_blocking(kv_store.as_ref(), &secret_settings) {
+        warn!(error = %e, "AI secret settings persist failed; lazy migration not durable this boot");
+    }
 
     // SyncTarget：iroh P2P 同步
     let sync_target: Arc<dyn aurora_core::traits::sync_target::SyncTarget> =
@@ -949,7 +1059,7 @@ fn build_app_core(
         ),
     );
 
-    Ok(AppCoreBuilder::new()
+    let core = AppCoreBuilder::new()
         .kv_store(kv_store)
         .search(search)
         .crypto(crypto)
@@ -962,7 +1072,9 @@ fn build_app_core(
         .projection(bidi_link_projection)
         .projection(task_projection)
         .projection(tags_projection)
-        .build())
+        .build();
+    // secret 密封器随 core 一并交出（单实例长存——KcState 会话内一致;外层入 BootedApp）。
+    Ok((core, secret_sealer))
 }
 
 // ── DK-1.3 setup 巨石下沉（Alpha 批复 2026-10-18：跨 crate 签名预批授权）──
@@ -1350,5 +1462,59 @@ mod tests {
             second.vault.dek(),
             "restart must reuse DEK"
         );
+    }
+
+    /// V29-#1 段二: AI secret 设置 KV 持久视图往返（跨「重启」hydrate 读回）+
+    /// 清空=空串持久+零明文不变量（KV 值内无 key 明文子串）。
+    #[tokio::test]
+    async fn v29_1_secret_settings_kv_roundtrip() {
+        let dir = tempfile::tempdir().unwrap();
+        let vault = Arc::new(LocalDekVault::load_or_create(dir.path()).unwrap());
+        let sealer = aurora_security::VaultSecretSealer::new(
+            vault,
+            Arc::new(aurora_security::crypto_provider_impl::SecurityCryptoProvider::new()),
+        );
+        let kv = aurora_core::l1_infrastructure::storage_engine::MemoryKVStore::default();
+        // 1) 未设置
+        let empty = hydrate_secret_settings(&kv).unwrap();
+        assert!(AISettings::load_secret_from(&empty, None, &sealer)
+            .cloud_api_key
+            .is_none());
+        // 2) 存 key → persist → 新视图（跨重启）hydrate 读回
+        AISettings {
+            cloud_api_key: Some("sk-v29-rt".into()),
+            ..AISettings::default()
+        }
+        .save_secret_to(&empty, SettingsLayer::User, None, &sealer)
+        .unwrap();
+        persist_secret_settings(&kv, &empty).await.unwrap();
+        let reboot = hydrate_secret_settings(&kv).unwrap();
+        assert_eq!(
+            AISettings::load_secret_from(&reboot, None, &sealer)
+                .cloud_api_key
+                .as_deref(),
+            Some("sk-v29-rt"),
+            "跨重启读回"
+        );
+        // 零明文不变量: KV 值=密封密文,无 key 明文子串
+        let sealed = String::from_utf8(kv.get(AI_KEY_SEALED_KV).await.unwrap().unwrap()).unwrap();
+        assert!(!sealed.is_empty() && !sealed.contains("sk-v29-rt"));
+        assert_eq!(
+            kv.get(AI_KEY_SEAL_ALG_KV).await.unwrap().unwrap(),
+            b"dek-v1"
+        );
+        // 3) 清空 → 空串持久 → hydrate=未设置
+        AISettings::default()
+            .save_secret_to(&reboot, SettingsLayer::User, None, &sealer)
+            .unwrap();
+        persist_secret_settings(&kv, &reboot).await.unwrap();
+        assert_eq!(kv.get(AI_KEY_SEALED_KV).await.unwrap().unwrap(), b"");
+        let cleared = hydrate_secret_settings(&kv).unwrap();
+        assert!(AISettings::load_secret_from(&cleared, None, &sealer)
+            .cloud_api_key
+            .is_none());
+        // 4) 非 UTF-8 密文视图 → Err（fail-visible 非静默）
+        kv.set(AI_KEY_SEALED_KV, &[0xFF, 0xFE]).await.unwrap();
+        assert!(hydrate_secret_settings(&kv).is_err());
     }
 }

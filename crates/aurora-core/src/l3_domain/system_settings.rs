@@ -841,6 +841,14 @@ pub trait SecretSealer: Send + Sync {
     fn seal_alg(&self) -> &str {
         SEAL_ALG_DEK_V1
     }
+    /// V29-#1 1c: 密文对应的外部条目清除（S-03 遗漏——清 key 不清 keychain 条目）。
+    /// 默认 no-op（vault 形: 密文自足,无外部条目）;keychain 形实现按引用 blob 删条目。
+    /// `save_secret_to` 显式清空分支调用;Err 不阻断清空（本地 sealed 已清,残留
+    /// 条目为钥匙串侧债——warn 可见）。
+    fn purge(&self, sealed: &[u8]) -> Result<(), String> {
+        let _ = sealed;
+        Ok(())
+    }
 }
 
 /// sealed 键名与算法标记常量（单测与 security 侧实现对齐用）。
@@ -998,6 +1006,32 @@ impl AISettings {
             }
             _ => {
                 // 显式清空：sealed 键写空串（load 语义 = 未设置）。
+                // V29-#1 1c（S-03 遗漏）: 清 key 必清 keychain 条目——**有效** sealed
+                // 为 keychain 形 → purge 引用条目（Err=warn 不阻断）;有效值所在层 ≠
+                // 写入层（跨层清空）→ 该层 sealed 同清，防下层旧值「复活」。
+                if let Some(origin) =
+                    resolve_secret_origin_layer(store, workspace_id, CLOUD_API_KEY_SEALED)
+                {
+                    if let Some(ct) = sealed_blob_at_layer(store, workspace_id, origin) {
+                        if let Err(e) = sealer.purge(&ct) {
+                            warn!(error = %e, layer = ?origin, "purge sealed secret entry failed; local sealed value still cleared");
+                        }
+                    }
+                    // 层键语义: 非 Workspace 层恒 `(Layer, None)`（get_effective 同形
+                    // ——带 ws 写 User 层=不可见条目）。
+                    if origin != layer {
+                        let origin_ws = match origin {
+                            SettingsLayer::Workspace => workspace_id,
+                            _ => None,
+                        };
+                        store.set(
+                            origin,
+                            origin_ws,
+                            CLOUD_API_KEY_SEALED,
+                            serde_json::Value::String(String::new()),
+                        );
+                    }
+                }
                 store.set(
                     layer,
                     workspace_id,
@@ -1015,6 +1049,28 @@ impl AISettings {
         );
         Ok(())
     }
+}
+
+/// V29-#1 1c：读某层该键 sealed 密文（base64 解码;空串/缺失/解码失败=None——
+/// 无条目可清）。purge 由 sealer 按 blob 魔术派发（vault 形=Ok 无外部条目）。
+fn sealed_blob_at_layer(
+    store: &SettingsStore,
+    workspace_id: Option<&str>,
+    layer: SettingsLayer,
+) -> Option<Vec<u8>> {
+    let layers = store.layers.read();
+    let ws = match layer {
+        SettingsLayer::Workspace => workspace_id.map(str::to_string),
+        _ => None,
+    };
+    let raw = layers
+        .get(&(layer, ws))
+        .and_then(|l| l.values.get(CLOUD_API_KEY_SEALED))?;
+    let s = raw.as_str()?;
+    if s.is_empty() {
+        return None;
+    }
+    base64_decode(s)
 }
 
 /// S-03：解析某键的现存层（Workspace>User>System——与 get_effective 同序）。
@@ -1793,5 +1849,112 @@ mod tests {
         );
         let s = SystemSettings::new_with_store(store);
         assert_eq!(s.ai.ollama_model, "phi3");
+    }
+
+    /// V29-#1 1c 测用: 记录 purge 调用的密封器（seal=伪引用 blob——形态由 purge
+    /// 侧按魔术派发,core 不认 tag;此处仅断言「有效 sealed 原文被送达 purge」）。
+    #[derive(Default)]
+    struct PurgeRecorder {
+        purged: std::sync::Mutex<Vec<Vec<u8>>>,
+        fail: bool,
+    }
+    impl SecretSealer for PurgeRecorder {
+        fn seal(&self, plaintext: &[u8]) -> Result<Vec<u8>, String> {
+            let mut b = b"fake-ext-ref:".to_vec();
+            b.extend_from_slice(plaintext);
+            Ok(b)
+        }
+        fn unseal(&self, sealed: &[u8]) -> Result<Vec<u8>, String> {
+            Ok(sealed
+                .strip_prefix(b"fake-ext-ref:")
+                .unwrap_or(sealed)
+                .to_vec())
+        }
+        fn seal_alg(&self) -> &str {
+            SEAL_ALG_KEYCHAIN_V1
+        }
+        fn purge(&self, sealed: &[u8]) -> Result<(), String> {
+            self.purged.lock().unwrap().push(sealed.to_vec());
+            if self.fail {
+                Err("backend down".into())
+            } else {
+                Ok(())
+            }
+        }
+    }
+
+    /// V29-#1 1c: 显式清空 → 有效 sealed（含**跨层**——User 层旧值,工作区层写入）
+    /// 原文送达 purge;所在层 sealed 同清（防下层旧值复活）;legacy 明文同清。
+    #[test]
+    fn v29_1_clear_purges_external_entry_and_cross_layer() {
+        let store = SettingsStore::new();
+        let sealer = PurgeRecorder::default();
+        AISettings {
+            cloud_api_key: Some("sk-secret-1".into()),
+            ..AISettings::default()
+        }
+        .save_secret_to(&store, SettingsLayer::User, None, &sealer)
+        .unwrap();
+        let user_sealed = store
+            .get_layer_value(SettingsLayer::User, None, CLOUD_API_KEY_SEALED)
+            .and_then(|v| v.as_str().map(str::to_string))
+            .unwrap();
+        assert!(!user_sealed.is_empty(), "前置: User 层 sealed 已写");
+
+        // 跨层清空: 写入层=Workspace(ws1),有效值在 User 层。
+        AISettings::default()
+            .save_secret_to(&store, SettingsLayer::Workspace, Some("ws1"), &sealer)
+            .unwrap();
+        let purged = sealer.purged.lock().unwrap();
+        assert_eq!(purged.len(), 1, "purge 恰调一次（有效 sealed 原文）");
+        assert_eq!(purged[0], b"fake-ext-ref:sk-secret-1");
+        drop(purged);
+        for (layer, ws) in [
+            (SettingsLayer::User, None),
+            (SettingsLayer::Workspace, Some("ws1")),
+        ] {
+            assert_eq!(
+                store.get_layer_value(layer, ws, CLOUD_API_KEY_SEALED),
+                Some(serde_json::json!("")),
+                "{layer:?} sealed 清空"
+            );
+        }
+        assert_eq!(
+            store.get_layer_value(SettingsLayer::User, None, CLOUD_API_KEY_PLAIN_LEGACY),
+            Some(serde_json::json!("")),
+            "legacy 明文同清"
+        );
+        // 复活防护: 下层（User）旧值不复活。
+        let loaded = AISettings::load_secret_from(&store, Some("ws1"), &sealer);
+        assert!(loaded.cloud_api_key.is_none(), "跨层清空后不复活");
+    }
+
+    /// V29-#1 1c: purge Err 不阻断清空（本地 sealed 已清;残留=钥匙串侧债 warn）;
+    /// 幂等: 二次清空无条目→purge 零调。
+    #[test]
+    fn v29_1_clear_purge_err_does_not_block_and_is_idempotent() {
+        let store = SettingsStore::new();
+        let sealer = PurgeRecorder {
+            fail: true,
+            ..Default::default()
+        };
+        AISettings {
+            cloud_api_key: Some("sk-2".into()),
+            ..AISettings::default()
+        }
+        .save_secret_to(&store, SettingsLayer::User, None, &sealer)
+        .unwrap();
+        AISettings::default()
+            .save_secret_to(&store, SettingsLayer::User, None, &sealer)
+            .expect("purge Err 不阻断清空");
+        assert_eq!(sealer.purged.lock().unwrap().len(), 1);
+        assert!(AISettings::load_secret_from(&store, None, &sealer)
+            .cloud_api_key
+            .is_none());
+        // 二次清空: sealed 已空 → 无条目可清。
+        AISettings::default()
+            .save_secret_to(&store, SettingsLayer::User, None, &sealer)
+            .unwrap();
+        assert_eq!(sealer.purged.lock().unwrap().len(), 1, "幂等: 不重复 purge");
     }
 }

@@ -33,11 +33,13 @@ tokio = { workspace = true }
 # ——Android 无后端整依赖排除（cfg 边界编译降级,移动零碰）;Linux CI headless
 # 运行时 Err→probe 不过→vault 形降级（fail-closed 绝不静默明文）。
 [target.'cfg(not(target_os = "android"))'.dependencies]
-# 2026-12-18 本机面调整: sync-secret-service 拉 libdbus（本机无 libdbus-1-dev,
-# CI runner 有）→ 改 linux-native（kernel keyutils,纯 syscall 无外部库;会话级
-# 持久——logout 即失,seal_alg 仍在,unseal Err 降级 None 重录 fail-visible）
-# +两原生后端。secret-service 真持久后端随消费卡+真机决策另议。
-keyring = { version = "3", default-features = false, features = ["apple-native", "windows-native", "linux-native"] }
+# V29-#1 1a（R-β4②）: Linux 桌面发行前硬前置——sync-secret-service（GNOME
+# Keyring/KWallet 持久形,重启不丢）替代 linux-native（kernel keyutils 会话级:
+# 重启 kc 形 unseal Err→降级 None=用户感知层「API key 静默丢」）。拉 dbus 系——
+# CI runner 自带 libdbus-1-dev;本机无 -dev 且 sudo 不可用 → 本机验证走 keyring
+# `vendored`（libdbus-sys 源内编,expat 头/库在）: `cargo check -p aurora-security
+# --features keyring/vendored`（仅本机——不入生产 feature,CI 用系统库）。
+keyring = { version = "3", default-features = false, features = ["apple-native", "windows-native", "sync-secret-service"] }
 
 # Error handling
 thiserror = { workspace = true }
