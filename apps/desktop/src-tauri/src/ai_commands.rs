@@ -7,6 +7,9 @@
 
 use aurora_ai::policy::WorkspacePolicy;
 use aurora_bootstrap::AI_DEFAULT_WORKSPACE_ID;
+use aurora_core::l3_domain::system_settings::{
+    AISettings, SettingsLayer, CLOUD_API_KEY_SEALED, CLOUD_API_KEY_SEAL_ALG,
+};
 
 use crate::sync_commands::get_booted;
 use std::sync::{Arc, Mutex};
@@ -242,6 +245,107 @@ pub async fn cmd_agent_audit_note(detail: String) -> Result<(), String> {
     let e = AuditEntry::new(AuditAction::Check, AuditDecision::Allow, "operator", detail);
     agent_audit().record(e);
     Ok(())
+}
+
+/// V29-#1 段三 3b: 云 AI 密钥状态（shared AICloudKeyPanel 三态驱动）。
+/// 掩码契约: 仅尾 4 位;全 key 永不出现。
+#[derive(serde::Serialize)]
+pub struct CloudKeyStatus {
+    has_key: bool,
+    /// 存储形原值（"keychain-v1" | "dek-v1"）——KV 视图权威（非当前 sealer 形）。
+    alg: Option<String>,
+    masked: Option<String>,
+}
+
+/// 尾 4 位掩码（Unicode 字符级,防切字节）;短于 4 位全显。
+fn mask_tail4(key: &str) -> String {
+    let chars: Vec<char> = key.chars().collect();
+    let t: String = chars.iter().rev().take(4).rev().collect();
+    format!("…{t}")
+}
+
+/// V29-#1 3b 命令①: 读云 AI 密钥状态（真消费 `load_secret_from`——惰性迁移在此触发）。
+/// async 命令（Leo a0947f3 根除 sync 壳 runtime 嵌套后——hydrate/persist 接点 async 直调）。
+/// Err=读取失败（视图不可读/**静默丢防线**: sealed 非空但解不出 key=保管库锁/钥匙串
+/// 不可用——绝不降级为「未设置」呈现）。
+#[tauri::command]
+pub async fn cmd_get_cloud_api_key_status() -> Result<CloudKeyStatus, String> {
+    let booted = get_booted()?;
+    let store = booted.settings_store().await?;
+    let sealer = booted.secret_sealer();
+    let ai = AISettings::load_secret_from(&store, None, sealer.as_ref());
+    let sealed_non_empty = matches!(
+        store.get_effective(None, CLOUD_API_KEY_SEALED),
+        Some(serde_json::Value::String(s)) if !s.is_empty()
+    );
+    if sealed_non_empty && ai.cloud_api_key.is_none() {
+        return Err("密钥已存但读取失败（保管库锁定或系统钥匙串不可用）".into());
+    }
+    let alg = match store.get_effective(None, CLOUD_API_KEY_SEAL_ALG) {
+        Some(serde_json::Value::String(s)) if !s.is_empty() => Some(s),
+        _ => None,
+    };
+    Ok(CloudKeyStatus {
+        has_key: ai.cloud_api_key.is_some(),
+        alg,
+        masked: ai.cloud_api_key.as_deref().map(mask_tail4),
+    })
+}
+
+/// V29-#1 3b 命令②: 设置/清除云 AI 密钥（空串=清——`save_secret_to` 清空分支含
+/// keychain 条目 purge+跨层清空;Err 原文透 UI 不吞）。先 load 触发惰性迁移再写。
+#[tauri::command]
+pub async fn cmd_set_cloud_api_key(key: String) -> Result<(), String> {
+    let booted = get_booted()?;
+    let store = booted.settings_store().await?;
+    let sealer = booted.secret_sealer();
+    let _ = AISettings::load_secret_from(&store, None, sealer.as_ref());
+    let next = AISettings {
+        cloud_api_key: (!key.is_empty()).then_some(key),
+        ..AISettings::default()
+    };
+    next.save_secret_to(&store, SettingsLayer::User, None, sealer.as_ref())?;
+    booted.persist_secret_settings(&store).await
+}
+
+#[cfg(test)]
+mod v29_1_3b_tests {
+    use super::*;
+
+    /// 掩码契约: 尾 4 位字符级（Unicode 安全）,前缀省略号;短于 4 位全显。
+    #[test]
+    fn mask_tail4_char_level_and_short() {
+        assert_eq!(mask_tail4("sk-proj-abcd1234"), "…1234");
+        assert_eq!(mask_tail4("ab"), "…ab");
+        assert_eq!(mask_tail4("密钥测试"), "…测试"); // 4 汉字=4 字符
+        assert_eq!(mask_tail4("密钥"), "…密钥");
+    }
+
+    /// 契约: 序列化键=shared CloudKeyStatus（has_key/alg/masked snake_case）;
+    /// 全 key 永不出现在序列化输出（掩码契约——面板 DOM 零泄露前置）。
+    #[test]
+    fn status_serialization_contract_and_no_full_key() {
+        let s = CloudKeyStatus {
+            has_key: true,
+            alg: Some("keychain-v1".into()),
+            masked: Some(mask_tail4("sk-secret-wxyz9876")),
+        };
+        let json = serde_json::to_string(&s).unwrap();
+        assert!(json.contains(r#""has_key":true"#), "{json}");
+        assert!(json.contains(r#""alg":"keychain-v1""#), "{json}");
+        assert!(json.contains(r#""masked":"…9876""#), "{json}");
+        assert!(!json.contains("sk-secret"), "全 key 泄露: {json}");
+        let none = serde_json::to_string(&CloudKeyStatus {
+            has_key: false,
+            alg: None,
+            masked: None,
+        })
+        .unwrap();
+        assert!(
+            none.contains(r#""alg":null"#) && none.contains(r#""masked":null"#),
+            "{none}"
+        );
+    }
 }
 
 #[cfg(test)]

@@ -294,6 +294,8 @@ pub fn run() {
             cmd_add_review_cards_from_blocks,
             attachment_commands::cmd_read_attachment,
             ai_commands::cmd_get_ai_cloud_policy,
+            ai_commands::cmd_get_cloud_api_key_status,
+            ai_commands::cmd_set_cloud_api_key,
             backup_commands::cmd_backup_now,
             backup_commands::cmd_backup_status,
             ai_commands::cmd_set_ai_cloud_policy,
