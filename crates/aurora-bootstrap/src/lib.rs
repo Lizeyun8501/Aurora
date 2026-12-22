@@ -394,6 +394,24 @@ pub(crate) fn wifi_only_from_kv(core: &AppCore) -> Result<bool, BootstrapError> 
 }
 
 impl BootedApp {
+    /// V29-#1 3b 接点①: secret 密封器（单实例长存——`load_secret_from`/`save_secret_to`
+    /// 注入;惰性探测状态会话内一致）。
+    pub fn secret_sealer(&self) -> &Arc<dyn SecretSealer> {
+        &self.secret_sealer
+    }
+
+    /// V29-#1 3b 接点②: AI secret 设置 KV 视图水合（命令层 `load_secret_from` 前调——
+    /// KV 为权威,每命令现读;Err=视图不可读,调用方按「读取失败」呈现非静默）。
+    pub fn settings_store(&self) -> Result<SettingsStore, String> {
+        hydrate_secret_settings(self.core.kv_store.as_ref())
+    }
+
+    /// V29-#1 3b 接点③: 写回（`save_secret_to`/惰性迁移后调——写径统一经此持久;
+    /// 失败=本次设置未落盘,Err 透 UI 勿吞）。
+    pub async fn persist_secret_settings(&self, store: &SettingsStore) -> Result<(), String> {
+        persist_secret_settings(self.core.kv_store.as_ref(), store).await
+    }
+
     /// 查询「仅 Wi-Fi 同步」开关（KV 权威值）。
     /// DK-44: 启用桌面 P2P 传输（运行时显式调用；bind 失败返回错误，
     /// 不影响已启动的其余面）。启用后 cmd_queue_drain 可触发真实补发。
