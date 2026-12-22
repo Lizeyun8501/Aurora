@@ -112,7 +112,7 @@ F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a
 
 | 卡 | 名称 | 状态 | commit | 执行 | 备注 |
 |---|---|---|---|---|---|
-| #1 | AI 设置消费卡（S-03 seam 注入——load_secret_from 零生产调用→真消费;R-β4 硬前置 secret-service） | 🚧 开工（TA 拍板即开工令——方案书即依据;段一→段二 Alpha,段三 Bravo） | — | Alpha（段一二）+Bravo（段三） | 1.5 人日;**purge 径=S-03 遗漏本卡补**;Leo 整合验收待回执 |
+| #1 | AI 设置消费卡（S-03 seam 注入——load_secret_from 零生产调用→真消费;R-β4 硬前置 secret-service） | 🔶 段一/二 ✅（Leo 兜底——TA 12-21 拍板选项 2,Alpha 缺位 >44h）;段三 3b 壳落/命令待接（Bravo） | 段一二 6ace660+接点 3035568+panic 修 a0947f3 | Leo（段一二）/Bravo（段三）/Alpha 缺位 | 1a secret-service 持久形/1b lazy probe+重 probe（R-β4①）/1c purge+跨层清空/段二 BootedApp.secret_sealer+KV 持久视图（settings:ai.*——全仓无持久 SettingsStore）+三接点;**CI a0947f3 15/15**;CI 红一役: sync 壳 block_on 嵌套 panic（Bravo 归因→async 主版+线程形阻塞壳）;披露: 云 provider 默认仍关（三元组门,base_url/model 无持久源——V30 #1）;回执 le回执-V29-1-AI设置消费卡-段一二.md;观察项: netwatch vendoring 自 A-02 失效（Windows 面,待立卡） |
 | #2 | 主路径 ctx helper 化 ×4（B1 段一余债） | ✅ CLOSED（Leo 12-20 补账——Bravo 已交付,注册表滞后） | a8735aa | Bravo | desktop_write_ctx ×4 等价替换 -122 行;None 保留面 7 处维持（S-02 裁决）;终证 5c386d2 16/16 |
 | #3 | TodoView 真降级（R-β2 修法 b——刷新失败保留缓存） | ✅ CLOSED（Leo 12-20 补账） | fdc88f7 | Bravo | 刷新失败保留旧数据同引用+失败态分流（有数据→status「已降级」/无数据→alert）;纯函数可测 vitest 2;终证 5c386d2 16/16 |
 | #4 | R-β4① 重 probe 重建 | 🔶 **并入 #1 段一 1b**（方案书已含） | — | Alpha | 0.3→并入 |

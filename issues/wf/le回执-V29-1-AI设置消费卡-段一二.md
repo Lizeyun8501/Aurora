@@ -56,7 +56,7 @@ Bravo 开工令 789948a 迁移重发）。**范围**: crates 侧三件+装配（
 
 ```rust
 let booted = get_booted()?;                       // 既有
-let store = booted.settings_store()?;             // ① KV 水合（Err=读取失败呈现）
+let store = booted.settings_store().await?;      // ① KV 水合（async 主版;Err=读取失败呈现）
 let status = AISettings::load_secret_from(&store, None, booted.secret_sealer()); // 惰性迁移在此触发
 AISettings { cloud_api_key: (!key.is_empty()).then(|| key), ..AISettings::default() }
     .save_secret_to(&store, SettingsLayer::User, None, booted.secret_sealer())?;  // 空=清（purge 在内）
@@ -79,7 +79,28 @@ booted.persist_secret_settings(&store).await?;   // ② 写回（Err 透 UI 勿�
 5. 早启竞态（可选）: 登录即启应用（dbus 未就绪）→存 key→面板状态行;分钟级后
    重开面板应恢复（会话内自愈,免重启）
 
-## 七、待办移交
+## 七、CI 红归因认注+修（12-22，Bravo f07d9e5→Leo a0947f3）
+
+- **真因认**: `hydrate_secret_settings` 首版 sync 壳内建 runtime+`block_on`——
+  **任意 runtime 上下文必 panic**（`#[tokio::test]`/tauri async 命令/`bootstrap()`
+  在测内 runtime 上下文）；clippy 零征兆、我方本机未链 bootstrap 测=漏网面。
+- **修**（Bravo 选项①+③）: **async 主版**（零 runtime 构造）+**线程形阻塞壳**
+  （独立线程+临时 runtime,任意上下文零前提——仅启动装配位用）;`BootedApp::settings_store`
+  → async。回归测补三（阻塞壳 async 上下文零 panic/三接点 async 真走/seal_alg 值域）。
+- **教训**: 「本机不可链的测」= 未验证面——提交信息须标「运行面交 CI」且**首红优先
+  自查本机复现**,勿归环境。
+
+## 八、观察项（非本卡改动——顺带实锤,待立卡）
+
+**netwatch vendoring 自 A-02 静默失效**: `[patch.crates-io]` 补丁的是 netwatch **0.19.1**
+（relax `windows 0.62.2`/`wmi 0.18` pins——wmi 0.18.4 需 windows-core 0.61.x,ABI 断）;
+iroh 1.7.0（A-02,12-13）需 netwatch **0.20.3（registry）**→ lock 现存
+`[[patch.unused]] netwatch 0.19.1`——而 0.20.3 **仍 pin `windows = "0.62.2"`+`wmi = "0.18"`**
+（源 Cargo.toml L212/L224 实读）→ **Windows 编译面原病回归**（Linux CI cfg 不编
+=不触发,绿不影响）。建议 V30 候选: vendoring 重定 0.20.3（同款 relax 两 pin）+
+Windows 交叉 check 实证（`cargo check --target x86_64-pc-windows-msvc`）。
+
+## 九、待办移交
 
 - **CI 终证**: 段一/二+接点帧 Test(stable)（含 bootstrap 往返测+core 全量 566）
 - **段三 3b**: Bravo（接点已落）;**V30 #1「AI 链路激活」**: 端点持久+门+运行时 key 刷新
