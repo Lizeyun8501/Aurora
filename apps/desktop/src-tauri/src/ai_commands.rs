@@ -317,7 +317,7 @@ mod v29_1_3b_tests {
     fn mask_tail4_char_level_and_short() {
         assert_eq!(mask_tail4("sk-proj-abcd1234"), "…1234");
         assert_eq!(mask_tail4("ab"), "…ab");
-        assert_eq!(mask_tail4("密钥测试"), "…测试"); // 4 汉字=4 字符
+        assert_eq!(mask_tail4("密钥测试"), "…密钥测试"); // 4 汉字=4 字符→尾 4=全显
         assert_eq!(mask_tail4("密钥"), "…密钥");
     }
 
