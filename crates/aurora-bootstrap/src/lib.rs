@@ -309,19 +309,16 @@ pub const KEYCHAIN_SERVICE: &str = "aurora-note";
 pub const CLOUD_API_KEY_ACCOUNT: &str = "ai.cloud_api_key";
 
 /// KV → `SettingsStore` 水合（仅 secret 两键;空串/缺失不落=未设置;全局键无
-/// workspace 维度）。同步壳——
-/// 内部临时 current_thread runtime 驱动 async KV（设置读写为低频操作）。
-pub fn hydrate_secret_settings(kv: &dyn KVStore) -> Result<SettingsStore, String> {
-    let rt = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .map_err(|e| format!("secret settings hydrate runtime: {e}"))?;
+/// workspace 维度）。**async 主版**——零 runtime 构造,任意 async 上下文（tauri/移动
+/// 命令、`#[tokio::test]`）直调（V29-#1 CI 红: sync 壳内 `block_on` 在 runtime
+/// 上下文必 panic——Bravo f07d9e5 归因）。
+pub async fn hydrate_secret_settings(kv: &dyn KVStore) -> Result<SettingsStore, String> {
     let store = SettingsStore::new();
     for (kv_key, store_key) in [
         (AI_KEY_SEALED_KV, CLOUD_API_KEY_SEALED),
         (AI_KEY_SEAL_ALG_KV, CLOUD_API_KEY_SEAL_ALG),
     ] {
-        match rt.block_on(kv.get(kv_key)) {
+        match kv.get(kv_key).await {
             Ok(Some(bytes)) => match String::from_utf8(bytes) {
                 // 层键语义: 非 Workspace 层恒 `(Layer, None)`（get_effective 同形）。
                 Ok(v) if !v.is_empty() => store.set(
@@ -338,6 +335,24 @@ pub fn hydrate_secret_settings(kv: &dyn KVStore) -> Result<SettingsStore, String
         }
     }
     Ok(store)
+}
+
+/// 阻塞壳（仅启动期装配位——sync fn 无 runtime 句柄处）。**线程形**: 独立线程内
+/// 建临时 runtime 驱动 async 主版——任意调用上下文零前提（调用方是否已在 runtime
+/// 内均可;`KVStore: Send + Sync`）。sync 路径内嵌 `block_on`=「Cannot start a
+/// runtime from within a runtime」panic——已实证于 `bootstrap()` 测内调用。
+pub fn hydrate_secret_settings_blocking(kv: &dyn KVStore) -> Result<SettingsStore, String> {
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .map_err(|e| format!("secret settings hydrate runtime: {e}"))?;
+            rt.block_on(hydrate_secret_settings(kv))
+        })
+        .join()
+        .map_err(|_| "secret settings hydrate thread panicked".to_string())?
+    })
 }
 
 /// `SettingsStore` → KV 回写（`load_secret_from` 惰性迁移/`save_secret_to` 后调用——
@@ -359,16 +374,22 @@ pub async fn persist_secret_settings(
     Ok(())
 }
 
-/// 同步壳（启动期无 runtime 句柄处——装配位）。
+/// 阻塞壳（仅启动期装配位——同 hydrate 阻塞壳: 线程形,零上下文前提）。
 pub fn persist_secret_settings_blocking(
     kv: &dyn KVStore,
     store: &SettingsStore,
 ) -> Result<(), String> {
-    let rt = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .map_err(|e| format!("secret settings persist runtime: {e}"))?;
-    rt.block_on(persist_secret_settings(kv, store))
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .map_err(|e| format!("secret settings persist runtime: {e}"))?;
+            rt.block_on(persist_secret_settings(kv, store))
+        })
+        .join()
+        .map_err(|_| "secret settings persist thread panicked".to_string())?
+    })
 }
 
 /// 备份状态（tauri/前端展示面）。
@@ -402,8 +423,9 @@ impl BootedApp {
 
     /// V29-#1 3b 接点②: AI secret 设置 KV 视图水合（命令层 `load_secret_from` 前调——
     /// KV 为权威,每命令现读;Err=视图不可读,调用方按「读取失败」呈现非静默）。
-    pub fn settings_store(&self) -> Result<SettingsStore, String> {
-        hydrate_secret_settings(self.core.kv_store.as_ref())
+    /// **async**（tauri 命令=async fn——sync 壳在 runtime 上下文必 panic,f07d9e5）。
+    pub async fn settings_store(&self) -> Result<SettingsStore, String> {
+        hydrate_secret_settings(self.core.kv_store.as_ref()).await
     }
 
     /// V29-#1 3b 接点③: 写回（`save_secret_to`/惰性迁移后调——写径统一经此持久;
@@ -743,7 +765,7 @@ fn build_app_core(
         KEYCHAIN_SERVICE,
         CLOUD_API_KEY_ACCOUNT,
     ));
-    let secret_settings = hydrate_secret_settings(kv_store.as_ref()).unwrap_or_else(|e| {
+    let secret_settings = hydrate_secret_settings_blocking(kv_store.as_ref()).unwrap_or_else(|e| {
         warn!(error = %e, "AI secret settings hydrate failed; treating cloud key as unset");
         SettingsStore::new()
     });
@@ -1494,7 +1516,7 @@ mod tests {
         );
         let kv = aurora_core::l1_infrastructure::storage_engine::MemoryKVStore::default();
         // 1) 未设置
-        let empty = hydrate_secret_settings(&kv).unwrap();
+        let empty = hydrate_secret_settings(&kv).await.unwrap();
         assert!(AISettings::load_secret_from(&empty, None, &sealer)
             .cloud_api_key
             .is_none());
@@ -1506,7 +1528,7 @@ mod tests {
         .save_secret_to(&empty, SettingsLayer::User, None, &sealer)
         .unwrap();
         persist_secret_settings(&kv, &empty).await.unwrap();
-        let reboot = hydrate_secret_settings(&kv).unwrap();
+        let reboot = hydrate_secret_settings(&kv).await.unwrap();
         assert_eq!(
             AISettings::load_secret_from(&reboot, None, &sealer)
                 .cloud_api_key
@@ -1527,12 +1549,32 @@ mod tests {
             .unwrap();
         persist_secret_settings(&kv, &reboot).await.unwrap();
         assert_eq!(kv.get(AI_KEY_SEALED_KV).await.unwrap().unwrap(), b"");
-        let cleared = hydrate_secret_settings(&kv).unwrap();
+        let cleared = hydrate_secret_settings(&kv).await.unwrap();
         assert!(AISettings::load_secret_from(&cleared, None, &sealer)
             .cloud_api_key
             .is_none());
         // 4) 非 UTF-8 密文视图 → Err（fail-visible 非静默）
         kv.set(AI_KEY_SEALED_KV, &[0xFF, 0xFE]).await.unwrap();
-        assert!(hydrate_secret_settings(&kv).is_err());
+        assert!(hydrate_secret_settings(&kv).await.is_err());
+        // CI 红回归测: 阻塞壳（启动形）在 async 上下文内调用零 panic——线程形实证
+        // （首版 sync 壳内 block_on=「Cannot start a runtime from within a runtime」）。
+        kv.set(AI_KEY_SEALED_KV, b"").await.unwrap();
+        let via_blocking = hydrate_secret_settings_blocking(&kv).unwrap();
+        assert!(AISettings::load_secret_from(&via_blocking, None, &sealer)
+            .cloud_api_key
+            .is_none());
+        persist_secret_settings_blocking(&kv, &via_blocking).unwrap();
+        // BootedApp 三接点 async 形真走（settings_store→sealer→persist）
+        let booted = bootstrap(
+            dir.path(),
+            Arc::new(aurora_sync::sync_gate::AlwaysUnmetered),
+        )
+        .unwrap();
+        let store = booted.settings_store().await.unwrap();
+        assert!(matches!(
+            booted.secret_sealer().seal_alg(),
+            "dek-v1" | "keychain-v1"
+        ));
+        booted.persist_secret_settings(&store).await.unwrap();
     }
 }
