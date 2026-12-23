@@ -11913,7 +11913,3 @@ dependencies = [
  "syn 3.0.3",
  "winnow 1.0.4",
 ]
-
-[[patch.unused]]
-name = "netwatch"
-version = "0.19.1"

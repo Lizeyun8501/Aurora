@@ -255,6 +255,8 @@ pub struct CloudKeyStatus {
     /// 存储形原值（"keychain-v1" | "dek-v1"）——KV 视图权威（非当前 sealer 形）。
     alg: Option<String>,
     masked: Option<String>,
+    /// V30-#1 段③: 云端 provider 现挂（`BootedApp::cloud_active`——面板「已激活/即时生效」态源）。
+    active: bool,
 }
 
 /// 尾 4 位掩码（Unicode 字符级,防切字节）;短于 4 位全显。
@@ -287,6 +289,7 @@ pub async fn cmd_get_cloud_api_key_status() -> Result<CloudKeyStatus, String> {
     };
     Ok(CloudKeyStatus {
         has_key: ai.cloud_api_key.is_some(),
+        active: booted.cloud_active(),
         alg,
         masked: ai.cloud_api_key.as_deref().map(mask_tail4),
     })
@@ -305,7 +308,10 @@ pub async fn cmd_set_cloud_api_key(key: String) -> Result<(), String> {
         ..AISettings::default()
     };
     next.save_secret_to(&store, SettingsLayer::User, None, sealer.as_ref())?;
-    booted.persist_secret_settings(&store).await
+    booted.persist_secret_settings(&store).await?;
+    // V30-#1 段③: 热替换——set/清后即时重建 cloud fallback（同会话生效,免重启）。
+    booted.reload_ai_cloud().await?;
+    Ok(())
 }
 
 #[cfg(test)]
@@ -327,6 +333,7 @@ mod v29_1_3b_tests {
     fn status_serialization_contract_and_no_full_key() {
         let s = CloudKeyStatus {
             has_key: true,
+            active: true,
             alg: Some("keychain-v1".into()),
             masked: Some(mask_tail4("sk-secret-wxyz9876")),
         };
@@ -334,9 +341,14 @@ mod v29_1_3b_tests {
         assert!(json.contains(r#""has_key":true"#), "{json}");
         assert!(json.contains(r#""alg":"keychain-v1""#), "{json}");
         assert!(json.contains(r#""masked":"…9876""#), "{json}");
+        assert!(
+            json.contains(r#""active":true"#),
+            "V30 active 键契约: {json}"
+        ); // shared 面板 active? 字段接通
         assert!(!json.contains("sk-secret"), "全 key 泄露: {json}");
         let none = serde_json::to_string(&CloudKeyStatus {
             has_key: false,
+            active: false,
             alg: None,
             masked: None,
         })
@@ -345,6 +357,7 @@ mod v29_1_3b_tests {
             none.contains(r#""alg":null"#) && none.contains(r#""masked":null"#),
             "{none}"
         );
+        assert!(none.contains(r#""active":false"#), "{none}"); // 无 key→active false（面板恒不显激活行）
     }
 }
 
