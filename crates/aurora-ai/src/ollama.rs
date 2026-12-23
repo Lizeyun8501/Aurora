@@ -30,6 +30,7 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::RwLock;
 use std::time::Duration;
 
 use async_trait::async_trait;
@@ -59,7 +60,9 @@ pub struct OllamaProvider {
     model: String,
     client: reqwest::Client,
     available: Arc<AtomicBool>,
-    fallback: Option<Arc<dyn AIProvider>>,
+    /// V30-#1 段③: 云端 fallback——**热替换槽**（设置保存后重建 provider,同会话
+    /// 即时生效,无需重启）。读取一律快照式克隆（锁不跨 await 持有）。
+    fallback: RwLock<Option<Arc<dyn AIProvider>>>,
 }
 
 // ----- Ollama HTTP 请求/响应 DTOs（不对外暴露） -----
@@ -204,7 +207,7 @@ impl OllamaProvider {
             model,
             client,
             available,
-            fallback,
+            fallback: RwLock::new(fallback),
         }
     }
 
@@ -245,6 +248,25 @@ impl OllamaProvider {
         format!("{}{}", self.base_url.trim_end_matches('/'), path)
     }
 
+    /// V30-#1 段③: 热替换云端 fallback（`None`=撤除——清 key）。进行中的请求用
+    /// 旧 provider 跑完（快照式）;Ollama 主链探测任务不受影响（只探本地）。
+    pub fn set_fallback(&self, fallback: Option<Arc<dyn AIProvider>>) {
+        *self.fallback.write().unwrap_or_else(|e| e.into_inner()) = fallback;
+    }
+
+    /// 云端 fallback 现挂（装配层 `cloud_active()` 接点——面板「已激活」态）。
+    pub fn fallback_active(&self) -> bool {
+        self.fallback_snapshot().is_some()
+    }
+
+    /// 当前 fallback 快照（Arc 克隆——调用点不跨 await 持锁;poison 取内部值不 panic）。
+    fn fallback_snapshot(&self) -> Option<Arc<dyn AIProvider>> {
+        self.fallback
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+    }
+
     /// 显式覆盖 `available` 标志。
     ///
     /// 生产代码不应调用（探测循环已经在线维护 `available`）。仅供集成测试
@@ -281,7 +303,7 @@ async fn probe_once(client: &reqwest::Client, url: &str, flag: &AtomicBool) {
 impl AIProvider for OllamaProvider {
     async fn embed(&self, texts: &[&str]) -> Result<Vec<Vec<f32>>, aurora_core::Error> {
         if !self.available.load(Ordering::Relaxed) {
-            return match &self.fallback {
+            return match self.fallback_snapshot() {
                 Some(fb) => fb.embed(texts).await,
                 None => Err(Self::no_provider()),
             };
@@ -326,7 +348,7 @@ impl AIProvider for OllamaProvider {
         opts: &CompletionOptions,
     ) -> Result<String, aurora_core::Error> {
         if !self.available.load(Ordering::Relaxed) {
-            return match &self.fallback {
+            return match self.fallback_snapshot() {
                 Some(fb) => fb.complete(prompt, opts).await,
                 None => Err(Self::no_provider()),
             };
@@ -372,7 +394,7 @@ impl AIProvider for OllamaProvider {
         // 没有 runtime 时（Handle::try_current 失败）退化为 `complete()` 一次性
         // + 按空格切分（与 MockAIProvider 一致），避免在 trait 同步签名里 panic。
         if !self.available.load(Ordering::Relaxed) {
-            match &self.fallback {
+            match self.fallback_snapshot() {
                 Some(fb) => return fb.stream_complete(prompt, opts, callback),
                 None => {
                     warn!(
@@ -433,7 +455,7 @@ impl AIProvider for OllamaProvider {
         opts: &ChatOptions,
     ) -> Result<String, aurora_core::Error> {
         if !self.available.load(Ordering::Relaxed) {
-            return match &self.fallback {
+            return match self.fallback_snapshot() {
                 Some(fb) => fb.chat(messages, opts).await,
                 None => Err(Self::no_provider()),
             };
@@ -489,7 +511,7 @@ impl AIProvider for OllamaProvider {
         tools: &[Tool],
     ) -> Result<ToolCall, aurora_core::Error> {
         if !self.available.load(Ordering::Relaxed) {
-            return match &self.fallback {
+            return match self.fallback_snapshot() {
                 Some(fb) => fb.function_call(prompt, tools).await,
                 None => Err(Self::no_provider()),
             };

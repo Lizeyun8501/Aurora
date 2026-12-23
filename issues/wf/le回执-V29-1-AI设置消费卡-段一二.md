@@ -55,11 +55,11 @@ Bravo 开工令 789948a 迁移重发）。**范围**: crates 侧三件+装配（
 ## 五、3b 接点（Bravo 10min 闭环——落即通）
 
 ```rust
-let booted = get_booted()?;                       // 既有
+let booted = get_booted()?;                       // 既有（`secret_sealer()` 返 `&Arc<dyn>`——传 `&dyn` 处用 `.as_ref()`）
 let store = booted.settings_store().await?;      // ① KV 水合（async 主版;Err=读取失败呈现）
-let status = AISettings::load_secret_from(&store, None, booted.secret_sealer()); // 惰性迁移在此触发
+let status = AISettings::load_secret_from(&store, None, booted.secret_sealer().as_ref()); // 惰性迁移在此触发
 AISettings { cloud_api_key: (!key.is_empty()).then(|| key), ..AISettings::default() }
-    .save_secret_to(&store, SettingsLayer::User, None, booted.secret_sealer())?;  // 空=清（purge 在内）
+    .save_secret_to(&store, SettingsLayer::User, None, booted.secret_sealer().as_ref())?;  // 空=清（purge 在内）
 booted.persist_secret_settings(&store).await?;   // ② 写回（Err 透 UI 勿吞）
 ```
 - 掩码契约: `cloud_api_key` 取尾 4 位;`alg`=`store.get_effective(None, "ai.cloud_api_key.seal_alg")`

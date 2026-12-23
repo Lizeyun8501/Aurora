@@ -705,9 +705,12 @@ impl Default for AISettings {
 }
 
 impl AISettings {
-    /// 云端 Provider 所需的三元组是否齐备（base_url + key + model 均存在）。
+    /// V30-#1 段②（TA 12-23 拍板——**一元门**）: `cloud_api_key` 已设即开。
+    /// 旧三元组 AND（base_url ∧ key ∧ model）= 云 provider 永不建（base_url/model
+    /// 无持久源→门恒 false——bootstrap 云分支死）;现缺省端点/模型由装配层解析
+    /// （`OpenAiCompatProvider::DEFAULT_*`）,用户可改。
     pub fn cloud_configured(&self) -> bool {
-        self.cloud_base_url.is_some() && self.cloud_api_key.is_some() && self.cloud_model.is_some()
+        self.cloud_api_key.is_some()
     }
 
     // ----- SettingsStore 接通（V19 §16 / §7.2）---------------------------
@@ -1956,5 +1959,27 @@ mod tests {
             .save_secret_to(&store, SettingsLayer::User, None, &sealer)
             .unwrap();
         assert_eq!(sealer.purged.lock().unwrap().len(), 1, "幂等: 不重复 purge");
+    }
+
+    /// V30-#1 段②: 一元门——key 已设即开（base_url/model 未设→缺省端点由装配层
+    /// 解析）;key 未设→false（端点齐备也不开）。既有三元组测（roundtrip/清空/
+    /// 默认）在新语义下结论不变（key 有/无对应）。
+    #[test]
+    fn v30_1_cloud_configured_is_unary_on_key() {
+        let key_only = AISettings {
+            cloud_api_key: Some("sk-1".into()),
+            cloud_base_url: None,
+            cloud_model: None,
+            ..AISettings::default()
+        };
+        assert!(key_only.cloud_configured(), "key 即开");
+        let no_key = AISettings {
+            cloud_api_key: None,
+            cloud_base_url: Some("https://api.example.com/v1".into()),
+            cloud_model: Some("m".into()),
+            ..AISettings::default()
+        };
+        assert!(!no_key.cloud_configured(), "无 key 不开");
+        assert!(!AISettings::default().cloud_configured());
     }
 }

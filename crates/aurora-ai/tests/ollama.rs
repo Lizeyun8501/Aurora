@@ -288,3 +288,57 @@ async fn ollama_live_smoke() {
         .unwrap();
     assert!(!out.is_empty());
 }
+
+// ---------------------------------------------------------------------------
+// V30-#1 段③: fallback 热替换（同会话即时生效,无需重启）
+// ---------------------------------------------------------------------------
+
+/// 无 fallback→Err;热挂 mock→同实例路由到新 fallback;撤除→Err。
+/// `fallback_active` 三态同步（装配层 `cloud_active()` 数据源）。
+#[tokio::test]
+async fn v30_1_fallback_hot_swap_same_session() {
+    let provider = OllamaProvider::new_with_fallback("http://127.0.0.1:1", "llama3.2", None);
+    provider.set_available_for_test(false);
+    assert!(!provider.fallback_active());
+    assert!(!provider.is_available());
+    let opts = CompletionOptions {
+        max_tokens: None,
+        temperature: None,
+        top_p: None,
+        stop: None,
+    };
+    assert!(
+        provider.complete("anything", &opts).await.is_err(),
+        "无 fallback"
+    );
+
+    let mut mock = MockAIProvider::new();
+    mock = mock.with_response("hot", "hot swapped");
+    mock.set_available(true);
+    let swapped: Arc<dyn AIProvider> = Arc::new(mock);
+    let before = swapped.clone();
+    provider.set_fallback(Some(swapped));
+    assert!(provider.fallback_active());
+    assert_eq!(
+        provider.complete("anything hot", &opts).await.unwrap(),
+        "hot swapped",
+        "同实例同会话路由到新 fallback"
+    );
+    // 再换一个 provider（端点/key 改——重建形）同样即时生效
+    let mut mock2 = MockAIProvider::new();
+    mock2 = mock2.with_response("hot", "second swap");
+    mock2.set_available(true);
+    provider.set_fallback(Some(Arc::new(mock2)));
+    assert_eq!(
+        provider.complete("anything hot", &opts).await.unwrap(),
+        "second swap"
+    );
+    drop(before);
+    // 撤除（清 key）
+    provider.set_fallback(None);
+    assert!(!provider.fallback_active());
+    assert!(
+        provider.complete("anything", &opts).await.is_err(),
+        "撤除后 Err"
+    );
+}

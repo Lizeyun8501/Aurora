@@ -33,6 +33,11 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 /// 策略检查闭包类型（装配层适配 `PolicyGate::guard` 注入）。
 pub type PolicyCheck = std::sync::Arc<dyn Fn(&str) -> Result<(), aurora_core::Error> + Send + Sync>;
 
+/// V30-#1 段②（一元门——key 即开）下 base_url/model 未设时的缺省值（OpenAI 兼容;
+/// 装配层解析——`new("")` 会按 SSRF 检查禁用 provider,不可直传空串）。
+pub const DEFAULT_BASE_URL: &str = "https://api.openai.com/v1";
+pub const DEFAULT_MODEL: &str = "gpt-4o-mini";
+
 /// OpenAI 兼容云端 AIProvider（最小实现，专做 OllamaProvider 的 fallback）。
 pub struct OpenAiCompatProvider {
     base_url: String,

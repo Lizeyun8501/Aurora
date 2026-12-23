@@ -37,6 +37,9 @@ pub struct BootedApp {
     /// 降级 vault 形;命令层 `load_secret_from`/`save_secret_to` 注入点;惰性探测+kc
     /// 形 unseal 失败径重 probe）。单实例长存——KcState 会话内一致。
     pub secret_sealer: Arc<dyn SecretSealer>,
+    /// AI provider 句柄（V30-#1 段③——`core.ai` 的 typed 本体: Ollama 主链+云端
+    /// fallback 热替换槽;`reload_ai_cloud`/`cloud_active` 接点）。
+    pub ai_provider: Arc<aurora_ai::OllamaProvider>,
     /// blocks 存储（派生索引 — DK-01 权威源三阶段的派生侧）。
     pub blocks: Option<Arc<aurora_core::blocks::BlockStore>>,
     /// 笔记内容级加密器（DK-07 S3 — vault HKDF 每笔记密钥，端到端共享）。
@@ -176,7 +179,8 @@ pub fn bootstrap(
     let vault = Arc::new(LocalDekVault::load_or_create(&data_dir.join("keys"))?);
 
     // 构造各 Trait 默认实现并注入 AppCoreBuilder
-    let (built_core, secret_sealer) = build_app_core(data_dir, &db_path, vault.clone())?;
+    let (built_core, secret_sealer, ai_provider) =
+        build_app_core(data_dir, &db_path, vault.clone())?;
     let core = Arc::new(built_core);
     core.startup()?;
     info!(data_dir = ?data_dir, "AppCore startup complete");
@@ -234,6 +238,7 @@ pub fn bootstrap(
         core,
         vault,
         secret_sealer,
+        ai_provider,
         blocks,
         content_cipher,
         attachments,
@@ -304,20 +309,46 @@ const BACKUP_DEFAULT_KEEP: usize = 7;
 /// 本视图即 secret 的落库面,命令层 hydrate→load/save→persist。
 pub const AI_KEY_SEALED_KV: &str = "settings:ai.cloud_api_key.sealed";
 pub const AI_KEY_SEAL_ALG_KV: &str = "settings:ai.cloud_api_key.seal_alg";
+/// V30-#1 段①: 云端点两键（非 secret——明文配置;空串=未设→装配层走缺省端点）。
+pub const AI_CLOUD_BASE_URL_KV: &str = "settings:ai.cloud_base_url";
+pub const AI_CLOUD_MODEL_KV: &str = "settings:ai.cloud_model";
+/// AI 设置视图键表（KV 键 ↔ `AISettings::load_from/save` 存储键）——hydrate/persist
+/// 共用（V29-#1 secret 两键 + V30-#1 云端点两键）。表驱动: 加键只改此处。
+const AI_SETTINGS_KEYS: [(&str, &str); 4] = [
+    (AI_KEY_SEALED_KV, CLOUD_API_KEY_SEALED),
+    (AI_KEY_SEAL_ALG_KV, CLOUD_API_KEY_SEAL_ALG),
+    (AI_CLOUD_BASE_URL_KV, "ai.cloud_base_url"),
+    (AI_CLOUD_MODEL_KV, "ai.cloud_model"),
+];
+
+/// V30-#1: 云 provider 构造单源（启动装配与热替换同形）——**一元门**: key 已设即建
+/// （`cloud_configured()`）;base_url/model 未设走 OpenAI 兼容缺省
+/// （`OpenAiCompatProvider::DEFAULT_*`——`new("")` 会按 SSRF 检查禁用,不可直传）。
+/// 注意: 空 key 串按未设（防御——面板空串=清的契约在存储层已是 None）。
+pub fn build_cloud_provider(
+    settings: &AISettings,
+) -> Option<Arc<dyn aurora_core::traits::ai_provider::AIProvider>> {
+    fn non_empty(v: &Option<String>) -> Option<&str> {
+        v.as_deref().filter(|x| !x.is_empty())
+    }
+    let key = non_empty(&settings.cloud_api_key)?;
+    Some(Arc::new(aurora_ai::OpenAiCompatProvider::new(
+        non_empty(&settings.cloud_base_url).unwrap_or(aurora_ai::cloud::DEFAULT_BASE_URL),
+        key,
+        non_empty(&settings.cloud_model).unwrap_or(aurora_ai::cloud::DEFAULT_MODEL),
+    )))
+}
 /// OS keychain 服务名/账户名（TA 手测口径: `security find-generic-password -s aurora-note`）。
 pub const KEYCHAIN_SERVICE: &str = "aurora-note";
 pub const CLOUD_API_KEY_ACCOUNT: &str = "ai.cloud_api_key";
 
-/// KV → `SettingsStore` 水合（仅 secret 两键;空串/缺失不落=未设置;全局键无
-/// workspace 维度）。**async 主版**——零 runtime 构造,任意 async 上下文（tauri/移动
+/// KV → `SettingsStore` 水合（AI 设置视图: secret 两键+云端点两键——`AI_SETTINGS_KEYS`
+/// 表驱动;空串/缺失不落=未设置;全局键无 workspace 维度）。**async 主版**——零 runtime 构造,任意 async 上下文（tauri/移动
 /// 命令、`#[tokio::test]`）直调（V29-#1 CI 红: sync 壳内 `block_on` 在 runtime
 /// 上下文必 panic——Bravo f07d9e5 归因）。
 pub async fn hydrate_secret_settings(kv: &dyn KVStore) -> Result<SettingsStore, String> {
     let store = SettingsStore::new();
-    for (kv_key, store_key) in [
-        (AI_KEY_SEALED_KV, CLOUD_API_KEY_SEALED),
-        (AI_KEY_SEAL_ALG_KV, CLOUD_API_KEY_SEAL_ALG),
-    ] {
+    for (kv_key, store_key) in AI_SETTINGS_KEYS {
         match kv.get(kv_key).await {
             Ok(Some(bytes)) => match String::from_utf8(bytes) {
                 // 层键语义: 非 Workspace 层恒 `(Layer, None)`（get_effective 同形）。
@@ -328,7 +359,7 @@ pub async fn hydrate_secret_settings(kv: &dyn KVStore) -> Result<SettingsStore, 
                     serde_json::Value::String(v),
                 ),
                 Ok(_) => {} // 空串=已清（未设置）
-                Err(e) => return Err(format!("{kv_key}: 密文视图非 UTF-8: {e}")),
+                Err(e) => return Err(format!("{kv_key}: 值非 UTF-8: {e}")),
             },
             Ok(None) => {}
             Err(e) => return Err(format!("{kv_key}: 读失败: {e}")),
@@ -355,16 +386,13 @@ pub fn hydrate_secret_settings_blocking(kv: &dyn KVStore) -> Result<SettingsStor
     })
 }
 
-/// `SettingsStore` → KV 回写（`load_secret_from` 惰性迁移/`save_secret_to` 后调用——
-/// 写径统一经此持久;两键仅写 store 内存在者——水合未落的键不凭空写;清空=空串持久）。
+/// `SettingsStore` → KV 回写（`load_secret_from` 惰性迁移/`save_secret_to`/端点改后
+/// 调用——写径统一经此持久;四键仅写 store 内存在者——水合未落的键不凭空写;清空=空串持久）。
 pub async fn persist_secret_settings(
     kv: &dyn KVStore,
     store: &SettingsStore,
 ) -> Result<(), String> {
-    for (kv_key, store_key) in [
-        (AI_KEY_SEALED_KV, CLOUD_API_KEY_SEALED),
-        (AI_KEY_SEAL_ALG_KV, CLOUD_API_KEY_SEAL_ALG),
-    ] {
+    for (kv_key, store_key) in AI_SETTINGS_KEYS {
         if let Some(serde_json::Value::String(v)) = store.get_effective(None, store_key) {
             kv.set(kv_key, v.as_bytes())
                 .await
@@ -415,6 +443,25 @@ pub(crate) fn wifi_only_from_kv(core: &AppCore) -> Result<bool, BootstrapError> 
 }
 
 impl BootedApp {
+    /// V30-#1 段③: 云端 provider **热重建**（set/清 key 或改端点后调——KV 为权威现读;
+    /// 同会话即时生效,无需重启）。返回=激活态。Err=视图不可读（provider 不动——
+    /// fail-stale,调用方按读取失败呈现）;惰性迁移写回同 persist。
+    pub async fn reload_ai_cloud(&self) -> Result<bool, String> {
+        let store = self.settings_store().await?;
+        let mut ai = AISettings::load_from(&store, None);
+        ai.cloud_api_key =
+            AISettings::load_secret_from(&store, None, self.secret_sealer.as_ref()).cloud_api_key;
+        self.persist_secret_settings(&store).await?;
+        let cloud = build_cloud_provider(&ai);
+        self.ai_provider.set_fallback(cloud);
+        Ok(self.cloud_active())
+    }
+
+    /// V30-#1 接点④: 云端 provider 现挂（门 true 且已建）——面板「已激活」态数据源。
+    pub fn cloud_active(&self) -> bool {
+        self.ai_provider.fallback_active()
+    }
+
     /// V29-#1 3b 接点①: secret 密封器（单实例长存——`load_secret_from`/`save_secret_to`
     /// 注入;惰性探测状态会话内一致）。
     pub fn secret_sealer(&self) -> &Arc<dyn SecretSealer> {
@@ -715,12 +762,20 @@ impl BootedApp {
     }
 }
 
+/// `build_app_core` 装配产物（外层入 `BootedApp`: core + secret 密封器 + AI provider
+/// 热替换句柄）。
+type BuiltAppParts = (
+    AppCore,
+    Arc<dyn SecretSealer>,
+    Arc<aurora_ai::OllamaProvider>,
+);
+
 /// 构造 AppCore 并注入各 Trait 默认实现（V19 §36.1 步骤 4-5）。
 fn build_app_core(
     data_dir: &Path,
     db_path: &Path,
     vault: Arc<LocalDekVault>,
-) -> Result<(AppCore, Arc<dyn SecretSealer>), BootstrapError> {
+) -> Result<BuiltAppParts, BootstrapError> {
     // 加载系统设置（V19 §16）：默认值基底;V29-#1 段二起 AI cloud key 自 KV
     // 持久视图（settings:ai.*）经 secret 密封器读回（见下方装配位）。
     let mut core_settings = SystemSettings::new();
@@ -755,8 +810,8 @@ fn build_app_core(
     // V29-#1 段二（AI 设置消费卡）: secret 密封器装配（S-03 seam 真消费点）——
     // RoutedSecretSealer 惰性探测（1a secret-service 持久形 / 1b lazy+重 probe）;
     // cloud key 自 KV 持久视图水合 → provider 构造读**真实 key**（默认值径仅此键
-    // 退役）。注: `cloud_configured()` 三元组门（base_url+key+model）——base_url/
-    // model 无持久源,云 provider 仍默认关;「AI 链路激活」另卡（V30 #1）。
+    // 退役）。V30-#1: 端点两键同视图读回+**一元门**（key 即开——缺省端点由
+    // `build_cloud_provider` 解析）→ 设 key 即建云 provider。
     let secret_sealer: Arc<dyn SecretSealer> = Arc::new(RoutedSecretSealer::probe_or_vault(
         Arc::new(aurora_security::VaultSecretSealer::new(
             vault.clone(),
@@ -771,6 +826,11 @@ fn build_app_core(
     });
     core_settings.ai.cloud_api_key =
         AISettings::load_secret_from(&secret_settings, None, secret_sealer.as_ref()).cloud_api_key;
+    // V30-#1 段①: 云端点（base_url/model）自 KV 视图读回（load_opt_string 同口径:
+    // 空串=未设）;其余 AI 段仍默认值。
+    let endpoint_view = AISettings::load_from(&secret_settings, None);
+    core_settings.ai.cloud_base_url = endpoint_view.cloud_base_url;
+    core_settings.ai.cloud_model = endpoint_view.cloud_model;
     // 惰性迁移写回（dek-v1→keychain-v1 / legacy 直迁）经 KV 持久;失败仅 warn
     // （内存态有效,下次启动重试——迁移幂等）。
     if let Err(e) = persist_secret_settings_blocking(kv_store.as_ref(), &secret_settings) {
@@ -783,31 +843,19 @@ fn build_app_core(
 
     // AIProvider：本地 Ollama HTTP（V19 §7.2「本地 AI」），本地不可达时降级到
     // 可选的云 Provider（OpenAI 兼容端点）。云端 fallback 仅在用户通过
-    // SystemSettings.ai.cloud_api_key 配置之后才会启用（默认 None）。
+    // SystemSettings.ai.cloud_api_key 配置之后才会启用（V30-#1: 设 key 即建——
+    // 一元门;同会话热替换经 `BootedApp::reload_ai_cloud`）。
     let ai_settings = &core_settings.ai;
-    let cloud: Option<Arc<dyn aurora_core::traits::ai_provider::AIProvider>> =
-        if ai_settings.cloud_configured() {
-            Some(Arc::new(aurora_ai::OpenAiCompatProvider::new(
-                ai_settings.cloud_base_url.clone().unwrap_or_default(),
-                ai_settings.cloud_api_key.clone().unwrap_or_default(),
-                ai_settings
-                    .cloud_model
-                    .clone()
-                    .unwrap_or_else(|| "gpt-4o-mini".to_string()),
-            )))
-        } else {
-            None
-        };
-    let ai: Arc<dyn aurora_core::traits::ai_provider::AIProvider> = {
-        let provider = aurora_ai::OllamaProvider::new_with_fallback(
-            ai_settings.ollama_base_url.clone(),
-            ai_settings.ollama_model.clone(),
-            cloud,
-        );
-        // 后台周期探测 is_available；无 tokio runtime 时自动跳过探测。
-        provider.start_probing();
-        Arc::new(provider)
-    };
+    // V30-#1: 构造单源 `build_cloud_provider`（一元门;启动与热替换同形）。
+    let cloud = build_cloud_provider(ai_settings);
+    let ai_provider = Arc::new(aurora_ai::OllamaProvider::new_with_fallback(
+        ai_settings.ollama_base_url.clone(),
+        ai_settings.ollama_model.clone(),
+        cloud,
+    ));
+    // 后台周期探测 is_available；无 tokio runtime 时自动跳过探测。
+    ai_provider.start_probing();
+    let ai: Arc<dyn aurora_core::traits::ai_provider::AIProvider> = ai_provider.clone();
 
     // OcrProvider：PaddleOCR（本地）
     let ocr: Arc<dyn aurora_core::traits::ocr_provider::OcrProvider> =
@@ -1113,8 +1161,9 @@ fn build_app_core(
         .projection(task_projection)
         .projection(tags_projection)
         .build();
-    // secret 密封器随 core 一并交出（单实例长存——KcState 会话内一致;外层入 BootedApp）。
-    Ok((core, secret_sealer))
+    // secret 密封器+AI provider 句柄随 core 一并交出（单实例长存;外层入 BootedApp
+    // ——热替换/激活态接点）。
+    Ok((core, secret_sealer, ai_provider))
 }
 
 // ── DK-1.3 setup 巨石下沉（Alpha 批复 2026-10-18：跨 crate 签名预批授权）──
@@ -1576,5 +1625,85 @@ mod tests {
             "dek-v1" | "keychain-v1"
         ));
         booted.persist_secret_settings(&store).await.unwrap();
+    }
+
+    /// V30-#1: 设 key（端点未设→缺省）→未 reload 仍旧态→reload 同会话激活;改端点
+    /// 持久读回+重建;跨重启启动装配即激活（一元门+端点持久）;清 key→reload 撤除。
+    #[tokio::test]
+    async fn v30_1_cloud_activation_hot_and_across_restart() {
+        let dir = tempfile::tempdir().unwrap();
+        let gate = || Arc::new(aurora_sync::sync_gate::AlwaysUnmetered);
+        let booted = bootstrap(dir.path(), gate()).unwrap();
+        assert!(!booted.cloud_active(), "无 key 不建云 provider");
+        // 存 key（base/model 未设）
+        let store = booted.settings_store().await.unwrap();
+        AISettings {
+            cloud_api_key: Some("sk-v30".into()),
+            ..AISettings::default()
+        }
+        .save_secret_to(
+            &store,
+            SettingsLayer::User,
+            None,
+            booted.secret_sealer().as_ref(),
+        )
+        .unwrap();
+        booted.persist_secret_settings(&store).await.unwrap();
+        assert!(
+            !booted.cloud_active(),
+            "set 后未 reload——旧 provider 在位（重启生效的旧形态）"
+        );
+        assert!(
+            booted.reload_ai_cloud().await.unwrap(),
+            "reload→同会话激活（一元门: key 即开,缺省端点）"
+        );
+        // 改端点: base/model 写视图 → persist → reload（重建形）
+        let store = booted.settings_store().await.unwrap();
+        store.set(
+            SettingsLayer::User,
+            None,
+            "ai.cloud_base_url",
+            serde_json::json!("https://api.deepseek.com/v1"),
+        );
+        store.set(
+            SettingsLayer::User,
+            None,
+            "ai.cloud_model",
+            serde_json::json!("deepseek-chat"),
+        );
+        booted.persist_secret_settings(&store).await.unwrap();
+        assert!(
+            booted.reload_ai_cloud().await.unwrap(),
+            "端点改后重建仍激活"
+        );
+        // 跨重启: 同数据目录重 boot——启动装配即激活（端点持久读回）
+        let reboot = bootstrap(dir.path(), gate()).unwrap();
+        assert!(reboot.cloud_active(), "启动装配: 持久 key → provider 建");
+        let st = reboot.settings_store().await.unwrap();
+        assert_eq!(
+            st.get_effective(None, "ai.cloud_base_url"),
+            Some(serde_json::json!("https://api.deepseek.com/v1")),
+            "端点持久读回"
+        );
+        assert_eq!(
+            st.get_effective(None, "ai.cloud_model"),
+            Some(serde_json::json!("deepseek-chat"))
+        );
+        // 清 key → reload → 撤除
+        AISettings::default()
+            .save_secret_to(
+                &st,
+                SettingsLayer::User,
+                None,
+                reboot.secret_sealer().as_ref(),
+            )
+            .unwrap();
+        reboot.persist_secret_settings(&st).await.unwrap();
+        assert!(
+            !reboot.reload_ai_cloud().await.unwrap(),
+            "清 key→reload 撤除（同会话）"
+        );
+        let again = bootstrap(dir.path(), gate()).unwrap();
+        assert!(!again.cloud_active(), "清后重启不建");
     }
 }
