@@ -23,3 +23,7 @@
 
 ## V29-#1 链
 3a ✓→3b 壳 ✓→段一/二 ✓ CLOSED（Leo 6ace660+3035568+a0947f3）→**3b 两命令 ✓（本帧）**→CI 终证→TA 三平台真机手测（验收点 2: 重启不丢 key）→#1 CLOSED。
+
+## 终证（12-23）
+- **91c99b2 CI 14/14 全绿**（desktop-check: 契约测 2 过——8bc676c 红=断言写错（4 汉字全显）实现正确,1 行修）
+- **V29-#1 代码全链终证**: 3a 面板/3b 壳+两命令/段一 keyring sync-secret-service/段二 KV 持久视图+sealer 单例——剩 **TA 三平台真机手测**（Leo 回执第六节 5 项;验收点 2: 重启不丢 key）→#1 CLOSED（registry Leo 回写）
