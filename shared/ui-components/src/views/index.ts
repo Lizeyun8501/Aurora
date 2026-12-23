@@ -7,6 +7,7 @@ export type { SettingsViewProps } from './SettingsView';
 export {
   AICloudKeyPanel,
   cloudKeyStatusLine,
+  cloudKeyActiveLine,
   type CloudKeyStatus,
   type ReadCloudKeyStatusFn,
   type WriteCloudKeyFn,

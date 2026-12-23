@@ -20,6 +20,9 @@ export type CloudKeyStatus = {
   alg: string | null;
   /** 掩码尾 4 位（如 "…abcd"）;无 key=null。全 key 永不出现在此类型。 */
   masked: string | null;
+  /** V30-#1 段③: 云端 provider 热替换态。true=已激活（即时生效）;false=已设未激活
+   *  （宿主保守形——重启后激活）;undefined=宿主未实现段③（不显激活行,零破坏）。 */
+  active?: boolean;
 };
 export type ReadCloudKeyStatusFn = () => Promise<CloudKeyStatus | null>;
 /** 宿主注入: 写（空串=清除;失败 throw——原文透传本件不吞）。 */
@@ -32,6 +35,13 @@ export function cloudKeyStatusLine(s: CloudKeyStatus | null): { kind: 'kc' | 'va
   if (s.alg === 'keychain-v1') return { kind: 'kc', text: `已存于系统钥匙串（尾号 ${tail}）` };
   if (s.alg === 'dek-v1') return { kind: 'vault', text: `已存于本地保管库（加密）——系统钥匙串不可用（尾号 ${tail}）` };
   return { kind: 'vault', text: `已存于本地保管库（加密）——存储形 ${s.alg}（尾号 ${tail}）` };
+}
+
+/** V30-#1 激活行（云端 provider 态）: 三态——true 即时生效 / false 重启后激活 /
+ * undefined（段③未实现或无 key）→ null 不显。无 key 恒 null（激活以 key 为前提）。 */
+export function cloudKeyActiveLine(s: CloudKeyStatus | null): string | null {
+  if (!s || !s.has_key || s.active === undefined) return null;
+  return s.active ? '云端 AI 已激活（即时生效）' : '已设置——重启后激活云端 AI';
 }
 
 export function AICloudKeyPanel(props: {
@@ -64,6 +74,7 @@ export function AICloudKeyPanel(props: {
   }, [readStatus]);
 
   const line = cloudKeyStatusLine(status);
+  const activeLine = cloudKeyActiveLine(status);
 
   const save = async () => {
     if (!input) return;
@@ -100,6 +111,9 @@ export function AICloudKeyPanel(props: {
       <p role="status" data-testid="ai-key-status" className={`aurora-ai-key-line aurora-ai-key-line-${line.kind}`}>
         {!loaded ? '读取中…' : line.text}
       </p>
+      {activeLine && (
+        <p data-testid="ai-key-active" className="aurora-ai-key-line aurora-ai-key-active">{activeLine}</p>
+      )}
       <div className="aurora-ai-key-row">
         <input
           type={show ? 'text' : 'password'}
@@ -149,6 +163,7 @@ export function AICloudKeyPanel(props: {
         .aurora-ai-key-line { margin: 0; font-size: 12px; color: var(--text-secondary, #9aa7b4); } /* u02-allow: CSS 变量 fallback 降级保险值 */
         .aurora-ai-key-line-kc { color: var(--success, #3ddb8e); } /* u02-allow: CSS 变量 fallback 降级保险值 */
         .aurora-ai-key-line-err { color: var(--danger, #e85d5d); } /* u02-allow: CSS 变量 fallback 降级保险值 */
+        .aurora-ai-key-active { color: var(--brand, #2dd4bf); } /* u02-allow: CSS 变量 fallback 降级保险值 */
         .aurora-ai-key-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
         .aurora-ai-key-input { flex: 1; min-width: 180px; padding: 6px 10px; font-size: 13px; border-radius: 6px; border: 1px solid var(--text-tertiary, #5a6672); background: var(--bg-surface, #162235); color: var(--text-primary, #e8edf2); } /* u02-allow: CSS 变量 fallback 降级保险值 */
         .aurora-ai-key-btn { padding: 6px 12px; font-size: 13px; border-radius: 6px; border: 1px solid var(--text-tertiary, #5a6672); background: transparent; color: var(--text-primary, #e8edf2); cursor: pointer; } /* u02-allow: CSS 变量 fallback 降级保险值 */
