@@ -511,4 +511,11 @@ jobs:
           $rc = $LASTEXITCODE
           Write-Host "WIN_CHECK_RC=$rc"
           Get-Content wincheck.log -Tail 60
+          if ($rc -ne 0) {
+            # 12-24 首跑红无 annotation（exit-only）——job logs API 403,raw-tail 入 ::error:: 诊断通道
+            $t = (Get-Content wincheck.log -Tail 120) -join " ⏎ "
+            Write-Output "::error::wincheck-raw-tail>> $t"
+            $errs = Select-String -Path wincheck.log -Pattern '^error' | Select-Object -First 12
+            Write-Output "::error::wincheck-errors>> $(($errs | ForEach-Object { $_.Line }) -join ' | ')"
+          }
           exit $rc
