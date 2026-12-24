@@ -512,10 +512,15 @@ jobs:
           Write-Host "WIN_CHECK_RC=$rc"
           Get-Content wincheck.log -Tail 60
           if ($rc -ne 0) {
-            # 12-24 首跑红无 annotation（exit-only）——job logs API 403,raw-tail 入 ::error:: 诊断通道
-            $t = (Get-Content wincheck.log -Tail 120) -join " ⏎ "
-            Write-Output "::error::wincheck-raw-tail>> $t"
-            $errs = Select-String -Path wincheck.log -Pattern '^error' | Select-Object -First 12
-            Write-Output "::error::wincheck-errors>> $(($errs | ForEach-Object { $_.Line }) -join ' | ')"
+          # 12-24 首跑红无 annotation（exit-only）——job logs API 403。二跑教训: 块内缩进经
+          # YAML strip 仍带前导空格,runner 仅识别行首 ^::error:: workflow command → 顶格输出;
+          # 另清 ANSI（CARGO_TERM_COLOR always）+ 转义 % {} （workflow command 数据转义规则）。
+          $raw = Get-Content wincheck.log -Tail 100
+          $i = 0
+          foreach ($line in $raw) {
+          $i++
+          $clean = ($line -replace '\x1b\[[0-9;]*[A-Za-z]', '') -replace '%', '%25' -replace '\{', '%7B' -replace '\}', '%7D'
+          if ($i -le 12 -or $clean -match 'error|warning|-->' ) { Write-Output "::error::tail[$i]>> $clean" }
+          }
           }
           exit $rc
