@@ -507,8 +507,14 @@ jobs:
           if (-not (Test-Path dist/index.html)) { Write-Error "dist/index.html missing"; exit 3 }
       - name: Check desktop crate (Windows)
         run: |
+          # 12-24 三跑定性: exit 1=pwsh 异常终止非 cargo rc——runner 默认 $ErrorActionPreference=stop
+          # 下 native 2>&1 的 stderr 首行（cargo "Checking" 进度走 stderr）触发 NativeCommandError
+          # 即断步,$rc/if 全未达（三保险 ::error:: 在 if 内故无效）。EAP=continue 使 stderr 行正常合流。
+          Write-Output "::notice::diag EAP_before=$ErrorActionPreference PS=$($PSVersionTable.PSVersion) cache=hit_or_cold"
+          $ErrorActionPreference = 'continue'
           CARGO_BUILD_JOBS=2 cargo check -p aurora-desktop 2>&1 | Tee-Object -FilePath wincheck.log
           $rc = $LASTEXITCODE
+          Write-Output "::notice::diag cargo_rc=$rc"
           Write-Host "WIN_CHECK_RC=$rc"
           Get-Content wincheck.log -Tail 60
           if ($rc -ne 0) {
