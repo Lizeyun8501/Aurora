@@ -120,3 +120,12 @@ F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a
 | #6 | pdf worker | ⏸ 待 A-01②③ 真机观察 | — | Bravo | V28 #6 续 |
 
 - R-β4 对向复核认注（Leo 12-19）: 两注记全认——②「fail-visible」定性修正（用户感知层=静默丢→消费卡硬前置 secret-service）/①会话级锁定→#1 段一 lazy 重 probe
+
+## V30 卡池（TA 12-23 20:22「执行 V30」拍板——草案 bravo-request-V30-池候选草案.md）
+
+| 卡 | 名称 | 状态 | commit | 执行 | 备注 |
+|---|---|---|---|---|---|
+| #1 | AI 链路激活（V29-#1 后继——门+key 源+热替换） | ✅ crates 三段（ba03602;CI `340456f` 14/15——Test(stable)/MSRV/Clippy/desktop-check 全绿,唯一红=windows-check 脚本面见观察行）;Bravo 面（面板三态+`active`+3b 命令内 reload）待接 | ba03602 | Leo（三段）/Bravo（面板+命令） | ①端点持久四键视图②一元门（key 即开,缺省 OpenAI 兼容端点——TA 拍板语义）③OllamaProvider fallback 热替换槽（AppCore.ai 零改）+`reload_ai_cloud().await`/`cloud_active()` 接点④;回执 le回执-V30-1-AI链路激活.md;披露: 设 key 即建云 provider、缺省端点为 OpenAI 公网 |
+| #2 | mobile AI key 入口 | ⏳ 待开工（#1 收口后） | — | Bravo | V30-#1 mobile 零碰边界 |
+| 观察 | netwatch patch 退役（TA 12-24 拍板,715035e）+windows-check job | ✅ 退役落;win job 首二跑红=**脚本面**（unix 式 env 前缀入 pwsh 步,cargo 未跑——Leo 修 ci.yml `$env:`+诊断必达）;**wmi×windows-core 0.62.2 ABI 断假设已排除**（隔离工程 netwatch 0.20.3 对 win target check RC=0——旧 vendored 注记之病在现行版本组合不成立）;libdbus-sys 不在 Windows 图（keyring 的 dbus 依赖限 Linux） | ci.yml | Leo | 真编译面结论待 win job 三跑（cargo 首次真跑） |
+

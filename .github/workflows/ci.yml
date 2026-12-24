@@ -512,8 +512,15 @@ jobs:
           # 即断步,$rc/if 全未达（三保险 ::error:: 在 if 内故无效）。EAP=continue 使 stderr 行正常合流。
           Write-Output "::notice::diag EAP_before=$ErrorActionPreference PS=$($PSVersionTable.PSVersion) cache=hit_or_cold"
           $ErrorActionPreference = 'continue'
-          CARGO_BUILD_JOBS=2 cargo check -p aurora-desktop 2>&1 | Tee-Object -FilePath wincheck.log
+          # 12-24 四跑补（Leo,叠加于 Bravo 三跑 EAP 修之上）: L515 原为 unix 式 env 前缀
+          # `CARGO_BUILD_JOBS=2 cargo check`——pwsh 把 `CARGO_BUILD_JOBS=2` 当命令名
+          # （CommandNotFound,cargo 从未真跑——首二跑 exit 1 的直接因）。EAP=continue 单修
+          # =假绿: CommandNotFound 降为非终止错→$LASTEXITCODE 恒 $null→`exit $null`=0。
+          # env 走 $env:,并 $null→1 兜底（未真跑不可判绿）。
+          $env:CARGO_BUILD_JOBS = '2'
+          cargo check -p aurora-desktop 2>&1 | Tee-Object -FilePath wincheck.log
           $rc = $LASTEXITCODE
+          if ($null -eq $rc) { Write-Host "WIN_CHECK_NEVER_RAN"; $rc = 1 }
           Write-Output "::notice::diag cargo_rc=$rc"
           Write-Host "WIN_CHECK_RC=$rc"
           Get-Content wincheck.log -Tail 60
