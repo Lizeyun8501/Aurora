@@ -19,3 +19,9 @@
 ## 披露
 - #1 代码链全绿（09b031b ico 修后 windows-check 终证中）——#2 开工按 Leo「#1 收口后」;本侦察为窗口期预写,段①可先行（不依赖 #1 CLOSED——仅依赖 ba03602 接点 ✓ 已在）
 - 领地: 段③ mobile UI=Bravo;段① mobile-ffi=Leo 原生面;段② secret=Leo/Alpha——**我不碰 Rust 面**
+
+## 补充（12-25 深夜预勘——批后零思考开工）
+- **桥形态实勘**: mobile-ffi=uniffi 0.28（`setup_scaffolding!`）+Kotlin（jni 0.21）+TS 桥（androidPlatform.ts）三层——E25 SAF 同模式
+- **边界细化**: 段①=uniffi `#[uniffi::export]` 两 fn（`get_cloud_key_status()->CloudKeyStatus`/`set_cloud_key(key:String)->bool`——Leo 原生面）;**Kotlin 桥+TS 桥+UI=Bravo 段③**（MainActivity=Bravo 领地实证,E25）
+- **UI 实施细节**: SettingsView L207 行 value 三态（`未配置`/`已配置 ••••abcd`/`已激活`）;新增 `AiKeySheet`（照 sheets.tsx ShareReceiveSheet 模式: sheet-mask+sheet+sheet-grab+role=dialog）;输入掩码+保存/清除两按钮;契约 snake_case CloudKeyStatus（与 desktop 3b 同）
+- **测试**: vitest 三态渲染+保存/清除调用断言（mock 桥）——mobile 现有 vitest 套件内
