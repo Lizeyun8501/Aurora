@@ -11,6 +11,9 @@ uniffi 0.28 `#[uniffi::export]`（crates/mobile-ffi/src/lib.rs,照 desktop `apps
 | `get_cloud_api_key_status` | `async fn () -> Result<CloudKeyStatus, String>` | `settings_store()`→`load_secret_from`(sealer 注入)→`sealed_non_empty` 检（seal 有而 key 无=Err「密钥已存但读取失败」）→alg/masked（末 4 位）/active=`cloud_active()`——**CloudKeyStatus 序列化 snake_case 与 desktop 同**（mobile 独立 Rust struct 等价定义即可,字段: has_key/alg/masked/active） |
 | `set_cloud_api_key` | `async fn (key: String) -> Result<(), String>` | 空串=清;`save_secret_to(User, sealer)`→`persist_secret_settings`→`reload_ai_cloud().await`（热替换同会话生效）——**Err 原文透传**（UI alert） |
 
+## 形态注（12-26 00:40 补）
+mobile-ffi 现有 fn 全同步形（Java `core.listNotes()` 直调;内部 runtime 按你 12-22 ①/③ 形态定,避嵌套 panic）——上表 async 为 bootstrap 接点语义,export 面按现有同步形（Java 零 Continuation 复杂度）;Bravo 段③ Java 桥 `@JavascriptInterface public String getCloudApiKeyStatus()`/`setCloudApiKey(String key)` JSON 透传+Err 原文（照 setNoteEncryption 模式）
+
 ## 段②（同行）
 mobile bootstrap `secret_sealer` 注入=**SealedKv 降级档**（S-01 降级 sealer——无 keychain/keystore 探测,seal_alg 记录降级标识）——desktop 探测链不在 mobile;`load_secret_from`/`save_secret_to` 注入点现成（bootstrap L37/L389）
 
