@@ -3,7 +3,7 @@
  * 壳保留导航/状态注入/路由;视图自持渲染（视图=布局与胶水语义）。
  */
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { platform } from '../adapters/androidPlatform';
+import { platform, type CloudKeyStatus } from '../adapters/androidPlatform';
 import {
   THEME_WHITELIST, THEME_DEFAULTS, THEME_PRESETS,
   validateTheme, applyTheme, clearTheme, exportThemeJSON, importThemeJSON,
@@ -11,6 +11,7 @@ import {
 } from '@aurora/ui-components'; // A-11: 主题 VM（白名单+对比度——双端同源）
 import { I, NoteCard, relativeTime, type Task } from '../components/primitives';
 import { SyncPanel, WifiOnlyRow } from './SyncBits';
+import { AiKeySheet } from '../components/AiKeySheet';
 
 export function SettingsView({ theme, onTheme, showToast }: {
   theme: 'light' | 'dark' | 'system';
@@ -19,6 +20,13 @@ export function SettingsView({ theme, onTheme, showToast }: {
 }) {
   const [syncOpen, setSyncOpen] = useState(false);
   const soon = (name: string) => showToast(`${name}即将上线`);
+  /* V30-#2 段③: 云端 AI key 三态（挂载+保存/清后刷新——与 sheet 同源 platform） */
+  const [aiKeyOpen, setAiKeyOpen] = useState(false);
+  const [aiKey, setAiKey] = useState<CloudKeyStatus | null>(null);
+  useEffect(() => {
+    const r = platform.getCloudApiKeyStatus();
+    setAiKey(r.ok ? (r.status ?? null) : null);
+  }, []);
   /* ── A-11: 自定义主题（白名单覆盖——双端同源 VM）────────────── */
   const [customOv, setCustomOv] = useState<ThemeOverrides>(() => {
     try {
@@ -204,10 +212,13 @@ export function SettingsView({ theme, onTheme, showToast }: {
       <div className="settings-group">
         <div className="settings-group-title">智能</div>
         <div className="settings-card">
-          <div className="settings-row" onClick={() => soon('AI 模型配置')}>
+          {/* V30-#2 段③: 三态——未配置/已配置 ••••abcd/已激活;点击开 AiKeySheet */}
+          <div className="settings-row" onClick={() => setAiKeyOpen(true)} data-testid="ai-key-row">
             <span className="settings-row-icon">{I.spark}</span>
             <span className="settings-row-label">AI 模型</span>
-            <span className="settings-value">未配置</span>
+            <span className="settings-value">
+              {!aiKey?.has_key ? '未配置' : aiKey.active ? `已激活 ${aiKey.masked}` : `已配置 ${aiKey.masked}`}
+            </span>
           </div>
           <div className="settings-row" onClick={() => soon('OCR')}>
             <span className="settings-row-icon">{I.camera}</span>
@@ -246,6 +257,17 @@ export function SettingsView({ theme, onTheme, showToast }: {
           <div className="settings-row"><span className="settings-row-label">引擎</span><span className="settings-value">Loro CRDT · SQLite · iroh</span></div>
         </div>
       </div>
+
+      {/* V30-#2 段③: 云端 AI key 浮层（保存/清后 onSaved 刷新行三态） */}
+      {aiKeyOpen && (
+        <AiKeySheet
+          onClose={() => setAiKeyOpen(false)}
+          onSaved={() => {
+            const r = platform.getCloudApiKeyStatus();
+            setAiKey(r.ok ? (r.status ?? null) : null);
+          }}
+        />
+      )}
     </div>
   );
 }

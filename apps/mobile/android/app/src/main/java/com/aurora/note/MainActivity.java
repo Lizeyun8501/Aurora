@@ -173,6 +173,40 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** V30-#2 段③（Bravo）: 云端 AI key 状态——JSON `{has_key,alg,masked,active}`
+         *  透传（契约=desktop CloudKeyStatus snake_case）。**反射调**——Leo 段① uniffi
+         *  getCloudApiKeyStatus 未落时 Android 构建不红（直引=NoSuchMethod 编译错）;运行期
+         *  方法缺=JSON err 可见（不静默）,落地后自动通,零再接线。 */
+        @JavascriptInterface
+        public String getCloudApiKeyStatus() {
+            return reflectCore("getCloudApiKeyStatus", new Class<?>[0], new Object[0]);
+        }
+
+        /** V30-#2 段③（Bravo）: 设置/清（空串=清）云端 key——JSON `{"ok":true}` /
+         *  `{"ok":false,"err"}`;热替换同会话生效（core 侧 reload_ai_cloud）。反射同理。 */
+        @JavascriptInterface
+        public String setCloudApiKey(String key) {
+            return reflectCore("setCloudApiKey", new Class<?>[]{String.class}, new Object[]{key == null ? "" : key});
+        }
+
+        /** 反射调 UniffiAppCore 同名 String 方法——异常/方法缺均 JSON err（不抛视图层）。 */
+        private String reflectCore(String name, Class<?>[] types, Object[] args) {
+            if (core == null) return encErrJson("core 未初始化（桥降级）");
+            try {
+                final java.lang.reflect.Method m = core.getClass().getMethod(name, types);
+                final Object r = m.invoke(core, args);
+                if (r == null || String.valueOf(r).isEmpty()) {
+                    return encErrJson("native 返回空（桥降级）");
+                }
+                return String.valueOf(r);
+            } catch (NoSuchMethodException e) {
+                return encErrJson("native 未就绪：core." + name + " 不存在（段① 未落地）");
+            } catch (Exception e) {
+                final Throwable c = e instanceof java.lang.reflect.InvocationTargetException && e.getCause() != null ? e.getCause() : e;
+                return encErrJson(c.getMessage() == null ? c.getClass().getSimpleName() : c.getMessage());
+            }
+        }
+
         /** DK-08 §7.3: 查询「仅 Wi-Fi 同步」（未初始化/异常恒 false = 不限制）。 */
         @JavascriptInterface
         public boolean getWifiOnly() {

@@ -13,6 +13,22 @@ export interface NoteEncryptionResult {
   err?: string;
 }
 
+/** V30-#2 段③: 云端 AI key 状态（desktop CloudKeyStatus snake_case 同契约——
+ *  masked=末 4 位掩码;alg=密封算法/降级标识;active=云端 provider 现挂）。 */
+export interface CloudKeyStatus {
+  has_key: boolean;
+  alg: string;
+  masked: string;
+  active: boolean;
+}
+
+/** V30-#2 段③: key 状态读取结果（Err 原文透传——「密钥已存但读取失败」等）。 */
+export interface CloudKeyStatusResult {
+  ok: boolean;
+  status?: CloudKeyStatus;
+  err?: string;
+}
+
 export interface NoteSummary {
   id: string;
   /** JNI 侧同义别名（MobileApp 目录树消费 note_id 字段名） */
@@ -133,6 +149,11 @@ interface AndroidBridge {
    *  `{"ok":false,"err":"<原文>"}`（Java 壳 JSONObject 同形;非法级别/不存在/降级
    *  均 ok:false 带因——解析由 platform 层收口为 NoteEncryptionResult） */
   setNoteEncryption(noteId: string, level: string): string;
+  /** V30-#2 段③: 云端 AI key 状态 JSON 串 `{has_key,alg,masked,active}`（desktop
+   *  CloudKeyStatus snake_case 同契约）;读取失败 `{err}`;Java 壳 JSONObject 同形。 */
+  getCloudApiKeyStatus(): string;
+  /** V30-#2 段③: 设置/清（空串=清）云端 key——JSON `{"ok":true}` / `{"ok":false,"err"}`（热替换同会话生效）。 */
+  setCloudApiKey(key: string): string;
   /** DK-08 §7.3: 仅 Wi-Fi 同步开关（未初始化/异常 = false 不限制） */
   getWifiOnly(): boolean;
   setWifiOnly(on: boolean): void;
@@ -413,6 +434,70 @@ export const platform = {
       return { ok: false, err: typeof r?.err === 'string' && r.err ? r.err : '未知原因（桥返回缺 err）' };
     } catch (e) {
       return { ok: false, err: `桥调用失败：${e instanceof Error ? e.message : String(e)}` };
+    }
+  },
+
+  /** V30-#2 段③: 云端 key 状态——真桥 JSON 透传（Err 原文）;mock 路径读
+   *  localStorage `aurora.ai_key`（vitest/E2E 可预置三态）;无桥/无 key=未配置。 */
+  getCloudApiKeyStatus(): CloudKeyStatusResult {
+    const b = bridge();
+    if (b?.getCloudApiKeyStatus) {
+      try {
+        const r = JSON.parse(b.getCloudApiKeyStatus()) as Partial<CloudKeyStatusResult> | { err?: string } & Partial<CloudKeyStatus>;
+        if (r && typeof r === 'object') {
+          if ('err' in r && r.err) return { ok: false, err: String(r.err) };
+          const s = r as Partial<CloudKeyStatus>;
+          return {
+            ok: true,
+            status: {
+              has_key: s.has_key === true,
+              alg: typeof s.alg === 'string' ? s.alg : '',
+              masked: typeof s.masked === 'string' ? s.masked : '',
+              active: s.active === true,
+            },
+          };
+        }
+        return { ok: false, err: '桥返回非对象' };
+      } catch (e) {
+        return { ok: false, err: `桥调用失败：${e instanceof Error ? e.message : String(e)}` };
+      }
+    }
+    try {
+      const k = localStorage.getItem('aurora.ai_key') ?? '';
+      const alg = localStorage.getItem('aurora.ai_key_alg') ?? '';
+      return {
+        ok: true,
+        status: { has_key: k.length > 0, alg, masked: k.length > 0 ? `••••${k.slice(-4)}` : '', active: k.length > 0 },
+      };
+    } catch {
+      return { ok: true, status: { has_key: false, alg: '', masked: '', active: false } };
+    }
+  },
+
+  /** V30-#2 段③: 设置/清云端 key（空串=清;热替换同会话生效）——JSON 透传;mock 路径
+   *  写 localStorage `aurora.ai_key`。永不抛到视图层。 */
+  setCloudApiKey(key: string): NoteEncryptionResult {
+    const b = bridge();
+    if (b?.setCloudApiKey) {
+      try {
+        const r = JSON.parse(b.setCloudApiKey(key)) as Partial<NoteEncryptionResult>;
+        if (r && r.ok === true) return { ok: true };
+        return { ok: false, err: typeof r?.err === 'string' && r.err ? r.err : '未知原因（桥返回缺 err）' };
+      } catch (e) {
+        return { ok: false, err: `桥调用失败：${e instanceof Error ? e.message : String(e)}` };
+      }
+    }
+    try {
+      if (key) {
+        localStorage.setItem('aurora.ai_key', key);
+        localStorage.setItem('aurora.ai_key_alg', 'mock_sealed_v1');
+      } else {
+        localStorage.removeItem('aurora.ai_key');
+        localStorage.removeItem('aurora.ai_key_alg');
+      }
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, err: `存储失败：${e instanceof Error ? e.message : String(e)}` };
     }
   },
 
