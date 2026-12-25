@@ -532,9 +532,16 @@ jobs:
           $clean = { param($l) ($l -replace '\x1b\[[0-9;]*[A-Za-z]', '') -replace '%', '%25' -replace '\{', '%7B' -replace '\}', '%7D' }
           # 12-24 五跑（四跑补: rc=101 真跑红但 tail 100 全进度行,error 在 100 行外）:
           # 全文 Select error/-->/failed 行前 24 条+尾部 20 行,每行独立 annotation（抗截断）。
-          $hits = Select-String -Path wincheck.log -Pattern '^error|error\[E|-->|failed to|could not compile|panicked' | Select-Object -First 24
+          # 12-25 六跑: annotation 每 step 上限 10 条（五跑 13=1 exit+2 notice+1 err+9 tail 截尾）
+          # → 只取 build script `--- stdout` 段后 12 行（tauri-build 真因所在）;Rust E#/--> 前置。
+          $hits = Select-String -Path wincheck.log -Pattern 'error\[E|^error:|^  -->|panicked at' | Select-Object -First 5
           foreach ($h in $hits) { Write-Output ("::error::err[" + $h.LineNumber + "]>> " + (& $clean $h.Line)) }
-          $tail = Get-Content wincheck.log -Tail 20
-          foreach ($l in $tail) { $i++; Write-Output ("::error::tail[" + $i + "]>> " + (& $clean $l)) }
+          $so = Select-String -Path wincheck.log -Pattern '^--- stdout' | Select-Object -Last 1
+          if ($so) {
+          $lines = Get-Content wincheck.log
+          $end = [Math]::Min($so.LineNumber + 12, $lines.Count)
+          $k = 0
+          foreach ($l in $lines[$so.LineNumber..$end]) { $k++; if ($k -le 5) { Write-Output ("::error::stdout[" + $k + "]>> " + (& $clean $l)) } }
+          }
           }
           exit $rc
