@@ -141,6 +141,18 @@ public class UniffiAppCore {
         return nativeSetNoteEncryption(handle, noteId, level);
     }
 
+    /** V30-#2 段①: 云端 AI 密钥状态——JSON `{"ok":true,"has_key":…,"alg":…,"masked":…,"active":…}` /
+     *  `{"ok":false,"err":"<原文>"}`（桌面 CloudKeyStatus 契约同形 snake_case;key 不回显——仅尾 4 位）。 */
+    public String getCloudApiKeyStatus() {
+        return nativeGetCloudApiKeyStatus(handle);
+    }
+
+    /** V30-#2 段①: 存/清云端 AI 密钥（空串=清）——`{"ok":true}` /
+     *  `{"ok":false,"err":"<原文>"}`（存后云端 provider 热重建,同会话即时生效）。 */
+    public String setCloudApiKey(String key) {
+        return nativeSetCloudApiKey(handle, key);
+    }
+
     /** V20 Phase 3: 今日专注汇总（JSON 或 null） */
     public String todayFocusSummary() {
         return nativeTodayFocusSummary(handle);
@@ -555,6 +567,10 @@ public class UniffiAppCore {
     private static native Object[] nativeGetSearchResult(long handle, int index, String query);
     private static native int nativeDeleteNote(long handle, String noteId);
     private static native String nativeSetNoteEncryption(long handle, String noteId, String level);
+
+    // V30-#2 段①: 云端 AI 密钥面两 FFI（JSON 透传）
+    private static native String nativeGetCloudApiKeyStatus(long handle);
+    private static native String nativeSetCloudApiKey(long handle, String key);
     private static native String nativeTodayFocusSummary(long handle);
     private static native int nativeIsFallback(long handle);
     private static native int nativeSaveNoteContent(long handle, String noteId, String content);

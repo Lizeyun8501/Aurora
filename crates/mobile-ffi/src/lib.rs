@@ -38,6 +38,8 @@ uniffi::setup_scaffolding!();
 pub mod p2p_sync;
 // DK-08 §7.3: 网络状态源（非 gated — SyncGate 装配全形态可用）
 pub mod network_state;
+// V30-#2 段①: 云端 AI 密钥面纯函数（JSON 成形+掩码——契约/测试在此,rustc 可直验）
+mod cloud_key;
 
 // ===========================================================================
 // 类型定义（UniFFI 兼容）
@@ -194,6 +196,12 @@ pub struct UniffiAppCore {
     blocks: Option<std::sync::Arc<aurora_core::blocks::BlockStore>>,
     /// DK-07 S4: 笔记内容级加密器（bootstrap 装配 = Some；降级 = None）
     content_cipher: Option<std::sync::Arc<aurora_core::write_path::ContentCipherPair>>,
+    /// V30-#2: AI 密钥面（full 模式从 BootedApp 提取——密封器+云端 provider
+    /// 热替换句柄;fallback 无: 两 FFI 返 `{ok:false,err}` 密钥面不可用）。
+    pub ai_secret:
+        Option<std::sync::Arc<dyn aurora_core::l3_domain::system_settings::SecretSealer>>,
+    /// V30-#2: 云端 provider 热替换句柄（`AppCore.ai` 的 typed 本体,同源提取）。
+    pub ai_provider: Option<std::sync::Arc<aurora_ai::OllamaProvider>>,
     /// 同步门（DK-08 §7.3 — full 模式装配；fallback 无 sync 能力为 None）。
     pub sync_gate: Option<std::sync::Arc<aurora_sync::sync_gate::SyncGate>>,
     /// DK-49：离线同步队列（full 模式从 BootedApp 提取；fallback 无 —
@@ -273,6 +281,9 @@ impl UniffiAppCore {
                     mirror,
                     blocks,
                     content_cipher: Some(booted.content_cipher),
+                    // V30-#2: AI 密钥面同源提取（sealer 单实例+热替换句柄）
+                    ai_secret: Some(booted.secret_sealer),
+                    ai_provider: Some(booted.ai_provider),
                     sync_gate: Some(booted.sync_gate),
                     // DK-49：同步数据面三件（BootedApp 同源提取 — 内存态挂载）
                     offline_queue: Some(booted.offline_queue),
@@ -315,6 +326,8 @@ impl UniffiAppCore {
                     )),
                     blocks: None,
                     content_cipher: None, // 降级模式无加密
+                    ai_secret: None,      // V30-#2: 降级模式无 AI 密钥面
+                    ai_provider: None,
                     // DK-49：降级模式无同步数据面（status 走缺省值，见 impl）
                     offline_queue: None,
                     conflict_artifacts: None,
@@ -1251,6 +1264,111 @@ impl UniffiAppCore {
             Ok(()) => enc_result_json(true, None),
             Err(e) => enc_result_json(false, Some(&e.to_string())),
         }
+    }
+
+    /// V30-#2 段①: AI 密钥面三件句柄（降级模式=Err 原文——fail-visible）。
+    fn ai_secret_parts(
+        self: &Arc<Self>,
+    ) -> Result<
+        (
+            &dyn aurora_core::traits::kv_store::KVStore,
+            &dyn aurora_core::l3_domain::system_settings::SecretSealer,
+            &aurora_ai::OllamaProvider,
+        ),
+        &'static str,
+    > {
+        let core = self.core.as_ref().ok_or("降级模式无 AI 密钥面")?;
+        let sealer = self.ai_secret.as_deref().ok_or("降级模式无 AI 密钥面")?;
+        let provider = self.ai_provider.as_deref().ok_or("降级模式无 AI 密钥面")?;
+        Ok((core.kv_store.as_ref(), sealer, provider))
+    }
+
+    /// V30-#2 段①: 云端 AI 密钥状态——桌面 `CloudKeyStatus` 契约同形
+    /// （`has_key`/`alg`/`masked`/`active`,snake_case;**key 永不回显**——仅尾 4 位）。
+    /// 返回 JSON `{ok:true,…}` / `{ok:false,err:<原文>}`（Err 透传不吞——与桌面
+    /// 同款「静默丢防线」: sealed 非空但解不出 key=`ok:false` 而非「未设置」）。
+    pub fn get_cloud_api_key_status(self: &Arc<Self>) -> String {
+        let (kv, sealer, provider) = match self.ai_secret_parts() {
+            Ok(p) => p,
+            Err(e) => return crate::cloud_key::err_json(e).to_string(),
+        };
+        self.runtime.block_on(async {
+            let store = match aurora_bootstrap::hydrate_secret_settings(kv).await {
+                Ok(s) => s,
+                Err(e) => {
+                    return crate::cloud_key::err_json(&format!("AI 设置视图读取失败: {e}"))
+                        .to_string();
+                }
+            };
+            let ai = aurora_core::l3_domain::system_settings::AISettings::load_secret_from(
+                &store, None, sealer,
+            );
+            let sealed_non_empty = matches!(
+                store.get_effective(None, aurora_core::l3_domain::system_settings::CLOUD_API_KEY_SEALED),
+                Some(serde_json::Value::String(s)) if !s.is_empty()
+            );
+            if sealed_non_empty && ai.cloud_api_key.is_none() {
+                return crate::cloud_key::err_json("密钥已存但读取失败（保管库锁定或系统钥匙串不可用）")
+                    .to_string();
+            }
+            let alg = match store.get_effective(None, aurora_core::l3_domain::system_settings::CLOUD_API_KEY_SEAL_ALG) {
+                Some(serde_json::Value::String(s)) if !s.is_empty() => Some(s),
+                _ => None,
+            };
+            crate::cloud_key::status_json(
+                ai.cloud_api_key.is_some(),
+                alg.as_deref(),
+                ai.cloud_api_key.as_deref().map(crate::cloud_key::mask_tail4),
+                provider.fallback_active(),
+            )
+            .to_string()
+        })
+    }
+
+    /// V30-#2 段①: 存/清云端 AI 密钥（空串=清——`save_secret_to` 清空分支含
+    /// keychain 条目 purge+跨层清空）→KV 持久→**热重建**（同会话即时生效）。
+    /// 返回 `{"ok":true}` / `{"ok":false,"err":<原文>}`;先 load 触发惰性迁移再写。
+    /// 时序如实: persist 失败=本次未落盘;reload 失败=**密钥已存**但云端
+    /// provider 未重建（Err 文案点明——不回滚已存 key,与桌面同语义）。
+    pub fn set_cloud_api_key(self: &Arc<Self>, key: String) -> String {
+        let (kv, sealer, provider) = match self.ai_secret_parts() {
+            Ok(p) => p,
+            Err(e) => return enc_result_json(false, Some(e)),
+        };
+        self.runtime.block_on(async {
+            let store = match aurora_bootstrap::hydrate_secret_settings(kv).await {
+                Ok(s) => s,
+                Err(e) => {
+                    return enc_result_json(false, Some(&format!("AI 设置视图读取失败: {e}")))
+                }
+            };
+            // 惰性迁移在此触发（dek-v1→keychain-v1 / legacy 直迁;失败仅内存态有效）
+            let _ = aurora_core::l3_domain::system_settings::AISettings::load_secret_from(
+                &store, None, sealer,
+            );
+            let next = aurora_core::l3_domain::system_settings::AISettings {
+                cloud_api_key: (!key.is_empty()).then_some(key),
+                ..Default::default()
+            };
+            if let Err(e) = next.save_secret_to(
+                &store,
+                aurora_core::l3_domain::system_settings::SettingsLayer::User,
+                None,
+                sealer,
+            ) {
+                return enc_result_json(false, Some(&format!("密钥保存失败: {e}")));
+            }
+            if let Err(e) = aurora_bootstrap::persist_secret_settings(kv, &store).await {
+                return enc_result_json(false, Some(&format!("设置持久化失败（本次未落盘）: {e}")));
+            }
+            match aurora_bootstrap::reload_ai_cloud_with(kv, sealer, provider).await {
+                Ok(_) => enc_result_json(true, None),
+                Err(e) => enc_result_json(
+                    false,
+                    Some(&format!("密钥已存,但云端 provider 重建失败: {e}")),
+                ),
+            }
+        })
     }
 
     /// DK-02 尾回收站 S2：列出回收站（软删笔记，deleted_at_ms 倒序）。
@@ -3452,6 +3570,36 @@ pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeSetNoteEncryptio
         None => return dk49_json_to_jstring(&mut env, &enc_err_value("jni: level 串提取失败")),
     };
     rust_str_to_jstring(&mut env, &core.set_note_encryption(note_id, level))
+}
+
+/// V30-#2 段①: 云端 AI 密钥状态（Java 桥 — MainActivity.getCloudApiKeyStatus）。
+/// JSON 透传（`{ok:true,has_key,alg,masked,active}` / `{ok:false,err}`;key 不回显）。
+#[no_mangle]
+pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeGetCloudApiKeyStatus(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+) -> jstring {
+    let core = unsafe { core_from_handle(handle) };
+    rust_str_to_jstring(&mut env, &core.get_cloud_api_key_status())
+}
+
+/// V30-#2 段①: 存/清云端 AI 密钥（Java 桥 — MainActivity.setCloudApiKey;空串=清）。
+/// JSON 透传（`{ok:true}` / `{ok:false,err:<原文>}`——Err 原文透传）。
+#[no_mangle]
+pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeSetCloudApiKey(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+    key: JString,
+) -> jstring {
+    let core = unsafe { core_from_handle(handle) };
+    // V29-#5② 同形: jstring 形（JSON）——串提取失败亦 `{ok:false,err}` 非裸 null
+    let key = match jstring_to_rust(&mut env, &key) {
+        Some(s) => s,
+        None => return dk49_json_to_jstring(&mut env, &enc_err_value("jni: key 串提取失败")),
+    };
+    rust_str_to_jstring(&mut env, &core.set_cloud_api_key(key))
 }
 
 /// V20 Phase 3: 今日专注汇总（Java 桥 — MainActivity.todayFocusSummary）。

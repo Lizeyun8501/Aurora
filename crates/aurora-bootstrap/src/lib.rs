@@ -447,14 +447,13 @@ impl BootedApp {
     /// 同会话即时生效,无需重启）。返回=激活态。Err=视图不可读（provider 不动——
     /// fail-stale,调用方按读取失败呈现）;惰性迁移写回同 persist。
     pub async fn reload_ai_cloud(&self) -> Result<bool, String> {
-        let store = self.settings_store().await?;
-        let mut ai = AISettings::load_from(&store, None);
-        ai.cloud_api_key =
-            AISettings::load_secret_from(&store, None, self.secret_sealer.as_ref()).cloud_api_key;
-        self.persist_secret_settings(&store).await?;
-        let cloud = build_cloud_provider(&ai);
-        self.ai_provider.set_fallback(cloud);
-        Ok(self.cloud_active())
+        // V30-#2: 单源委托（mobile-ffi 同一函数——无句柄形三件直传）。
+        reload_ai_cloud_with(
+            self.core.kv_store.as_ref(),
+            self.secret_sealer.as_ref(),
+            self.ai_provider.as_ref(),
+        )
+        .await
     }
 
     /// V30-#1 接点④: 云端 provider 现挂（门 true 且已建）——面板「已激活」态数据源。
@@ -760,6 +759,24 @@ impl BootedApp {
                 .and_then(|v| String::from_utf8(v.clone()).ok()),
         })
     }
+}
+
+/// V30-#2: 无 `BootedApp` 句柄形的云端 provider 热重建（mobile-ffi 从 BootedApp
+/// 提取 KV/密封器/provider 三件后装配——`BootedApp::reload_ai_cloud` 同源委托,
+/// 语义一致: KV 为权威现读→惰性迁移写回→`set_fallback`;视图不可读=Err 且
+/// provider 不动 fail-stale;返回=激活态）。
+pub async fn reload_ai_cloud_with(
+    kv: &dyn KVStore,
+    sealer: &dyn aurora_core::l3_domain::system_settings::SecretSealer,
+    provider: &aurora_ai::OllamaProvider,
+) -> Result<bool, String> {
+    let store = hydrate_secret_settings(kv).await?;
+    let mut ai = AISettings::load_from(&store, None);
+    ai.cloud_api_key = AISettings::load_secret_from(&store, None, sealer).cloud_api_key;
+    persist_secret_settings(kv, &store).await?;
+    let cloud = build_cloud_provider(&ai);
+    provider.set_fallback(cloud);
+    Ok(provider.fallback_active())
 }
 
 /// `build_app_core` 装配产物（外层入 `BootedApp`: core + secret 密封器 + AI provider
