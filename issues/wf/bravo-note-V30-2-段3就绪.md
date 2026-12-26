@@ -19,3 +19,9 @@ TA 12-26 00:28「按照推荐的建议执行」=拍板 **SealedKv 降级档**（
 
 ## 待
 Leo 段①（leo-request-V30-2 段①）→回执 FFI 实签名+sealer 降级标识→我 5min 核对反射名→TA 真机手测（设置→AI 模型→存 key→行变「已激活」）
+
+## 12-26 11:55 收口注（全链通——251dde1）
+- Leo 段①+② 落地 455bc28（CI 17/17 绿）: UniffiAppCore.java `getCloudApiKeyStatus()/setCloudApiKey(String)`——**与 790ab58 反射桥名完全一致,零接线**;MainActivity 反射桥保留（Leo 删自己直调桥让位——领地互尊实证）
+- Bravo 段③ 收口 251dde1: 全收 Leo 两建议（解析对真形顶层 ok 平铺/降级判据 `has_key&&alg!=='keychain-v1'`）+3 真形契约测——**vitest 9/9,tsc 0**
+- **注册表 #2 行仍「待开工」——Leo 账待补**（本注供补账: 段① 455bc28/段③ 790ab58+251dde1/段② 实况 dek-v1 高于卡面）
+- 剩 TA 真机手测（Leo 回执清单）: 设置→AI 模型→存 key→行「已激活 ••••abcd」+重启不丢→#2 CLOSED
