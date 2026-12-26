@@ -20,12 +20,14 @@ function installBridge() {
   // E25 纪律: mock 桥必须补全基础法（缺 getWifiOnly 等即 SettingsView 渲染崩——
   // 首跑 5 败=TypeError getWifiOnly is not a function 实证）。
   (window as unknown as { AndroidBridge: unknown }).AndroidBridge = {
-    getCloudApiKeyStatus: () => JSON.stringify(mockStatus),
+    // 真形（Leo 455bc28）: `{ok:true,has_key,alg,masked,active}` / `{ok:false,err}`
+    getCloudApiKeyStatus: () =>
+      JSON.stringify('err' in mockStatus ? { ok: false, err: mockStatus.err } : { ok: true, ...mockStatus }),
     setCloudApiKey: (key: string) => {
       setCalls.push(key);
       if (typeof setStatus === 'string') {
         mockStatus = key
-          ? { has_key: true, alg: 'sealed_v1', masked: `••••${key.slice(-4)}`, active: true }
+          ? { has_key: true, alg: 'dek-v1', masked: `••••${key.slice(-4)}`, active: true }
           : { has_key: false, alg: '', masked: '', active: false };
         return JSON.stringify({ ok: true });
       }
@@ -106,6 +108,34 @@ describe('V30-#2 段③ SettingsView AI key 三态', () => {
     fireEvent.click(screen.getByRole('button', { name: '清除' }));
     await waitFor(() => expect(setCalls).toEqual(['']));
     await waitFor(() => expect(screen.getByTestId('ai-key-row')).toHaveTextContent('未配置'));
+  });
+});
+
+describe('V30-#2 段③ 真形契约（Leo 455bc28）', () => {
+  beforeEach(() => { setCalls = []; setStatus = 'ok'; localStorage.clear(); });
+  afterEach(() => uninstallBridge());
+  it('alg:null/masked:null → 空串归一,行「已配置」不激活', () => {
+    mockStatus = { has_key: true, alg: null as unknown as string, masked: null as unknown as string, active: false };
+    installBridge();
+    renderSettings();
+    expect(screen.getByTestId('ai-key-row')).toHaveTextContent('已配置');
+  });
+  it('读取失败 ok:false（密钥已存但读取失败）→ 行「未配置」不谎称,但 sheet alert 原文可达', async () => {
+    mockStatus = { err: '密钥已存但读取失败（保管库锁定或系统钥匙串不可用）' };
+    installBridge();
+    renderSettings();
+    expect(screen.getByTestId('ai-key-row')).toHaveTextContent('未配置');
+    fireEvent.click(screen.getByTestId('ai-key-row'));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('密钥已存但读取失败'));
+  });
+  it('dek-v1 触发「未接入系统密钥库」披露 note', async () => {
+    mockStatus = { has_key: true, alg: 'dek-v1', masked: '••••wxyz', active: true };
+    installBridge();
+    renderSettings();
+    fireEvent.click(screen.getByTestId('ai-key-row'));
+    const note = screen.getByTestId('ai-key-degraded-note');
+    expect(note).toHaveTextContent('未接入系统密钥库');
+    expect(note).toHaveTextContent('dek-v1');
   });
 });
 

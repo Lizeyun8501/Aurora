@@ -437,27 +437,27 @@ export const platform = {
     }
   },
 
-  /** V30-#2 段③: 云端 key 状态——真桥 JSON 透传（Err 原文）;mock 路径读
-   *  localStorage `aurora.ai_key`（vitest/E2E 可预置三态）;无桥/无 key=未配置。 */
+  /** V30-#2 段③: 云端 key 状态——真桥 JSON 透传（Leo 455bc28 实形: 顶层
+   *  `{ok,has_key,alg|null,masked|null,active}` / `{ok:false,err}`——Err 原文）;
+   *  mock 路径读 localStorage `aurora.ai_key`（vitest/E2E 可预置三态）;无桥/无 key=未配置。 */
   getCloudApiKeyStatus(): CloudKeyStatusResult {
     const b = bridge();
     if (b?.getCloudApiKeyStatus) {
       try {
-        const r = JSON.parse(b.getCloudApiKeyStatus()) as Partial<CloudKeyStatusResult> | { err?: string } & Partial<CloudKeyStatus>;
-        if (r && typeof r === 'object') {
-          if ('err' in r && r.err) return { ok: false, err: String(r.err) };
-          const s = r as Partial<CloudKeyStatus>;
-          return {
-            ok: true,
-            status: {
-              has_key: s.has_key === true,
-              alg: typeof s.alg === 'string' ? s.alg : '',
-              masked: typeof s.masked === 'string' ? s.masked : '',
-              active: s.active === true,
-            },
-          };
+        const r = JSON.parse(b.getCloudApiKeyStatus()) as Record<string, unknown>;
+        if (!r || typeof r !== 'object') return { ok: false, err: '桥返回非对象' };
+        if (r.ok === false || (typeof r.err === 'string' && r.err)) {
+          return { ok: false, err: typeof r.err === 'string' && r.err ? r.err : '未知原因（桥返回缺 err）' };
         }
-        return { ok: false, err: '桥返回非对象' };
+        return {
+          ok: true,
+          status: {
+            has_key: r.has_key === true,
+            alg: typeof r.alg === 'string' ? r.alg : '',
+            masked: typeof r.masked === 'string' ? r.masked : '',
+            active: r.active === true,
+          },
+        };
       } catch (e) {
         return { ok: false, err: `桥调用失败：${e instanceof Error ? e.message : String(e)}` };
       }
@@ -490,7 +490,7 @@ export const platform = {
     try {
       if (key) {
         localStorage.setItem('aurora.ai_key', key);
-        localStorage.setItem('aurora.ai_key_alg', 'mock_sealed_v1');
+        localStorage.setItem('aurora.ai_key_alg', 'dek-v1'); // Leo 455bc28 实值（DEK 保管库密封——非 mock 字样）
       } else {
         localStorage.removeItem('aurora.ai_key');
         localStorage.removeItem('aurora.ai_key_alg');

@@ -40,8 +40,10 @@ export function AiKeySheet({ onClose, onSaved }: { onClose: () => void; onSaved?
     else setErr(r.err ?? '清除失败');
   };
 
-  // 降级存储披露（TA 拍板 SealedKv 降级档——UI 明示,不装锁）
-  const degraded = (status?.alg ?? '') === 'mock_sealed_v1' || /降级|plaintext|mock/i.test(status?.alg ?? '');
+  // 降级披露（Leo 455bc28 建议采纳）: mobile 无系统钥匙串/Keystore 接入——
+  // has_key 且 alg!=='keychain-v1' 即「未接入系统密钥库」恒真（dek-v1=DEK 保管库密封 0600,
+  // Android 应用私有目录沙箱边界——如实陈述强度,不谎称钥匙串）。
+  const degraded = !!status?.has_key && status.alg !== 'keychain-v1';
 
   return (
     <>
@@ -61,8 +63,8 @@ export function AiKeySheet({ onClose, onSaved }: { onClose: () => void; onSaved?
             </div>
           )}
           {degraded && (
-            <div role="note" style={{ fontSize: 11, opacity: 0.75, marginBottom: 6 }}>
-              ⚠️ 降级存储（未接入系统密钥库）
+            <div role="note" style={{ fontSize: 11, opacity: 0.75, marginBottom: 6 }} data-testid="ai-key-degraded-note">
+              ⚠️ 未接入系统密钥库——密钥以保管库密封（{status?.alg}）存于应用私有目录
             </div>
           )}
           {err && <div role="alert" style={{ color: 'var(--danger)', fontSize: 12, marginBottom: 6 }}>{err}</div>}
