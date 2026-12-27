@@ -125,6 +125,20 @@ impl SettingsStore {
         key: &str,
         value: serde_json::Value,
     ) {
+        // 层键可达矩阵守卫（评估卡 12-27）: workspace_id 仅 Workspace 层有意义——
+        // 带 ws 写非 Workspace 层会落进 get_effective 永不读的格（死区,见 fn 文档）。
+        // debug 断言+warn 双保险;release 行为不变（现役写点全为非 Workspace+None——
+        // 生产与测试零踩点,全仓 rg 实证）。
+        if workspace_id.is_some() && layer != SettingsLayer::Workspace {
+            tracing::warn!(
+                ?layer,
+                "settings: workspace_id 仅 Workspace 层有意义——该条目 get_effective 不可见（死区）"
+            );
+            debug_assert!(
+                false,
+                "SettingsStore::set/unset: workspace_id 仅 Workspace 层有意义（User/System 层恒 None）"
+            );
+        }
         let ws = workspace_id.map(|s| s.to_string());
         let mut layers = self.layers.write();
         let entry = layers
@@ -152,7 +166,13 @@ impl SettingsStore {
             .and_then(|l| l.values.get(key).cloned())
     }
 
-    /// 合并读取：Workspace > User > System
+    /// 合并读取：Workspace > User > System。
+    ///
+    /// **层键可达矩阵**——本函数只读三格（高→低）: `(Workspace, Some(ws))` /
+    /// `(User, None)` / `(System, None)`。带 ws 传参仅多读 Workspace 格;
+    /// `(User, Some(ws))`/`(System, Some(ws))`/`(Workspace, None)` 四格
+    /// get_effective **永不读**（死区——仅 `get_layer_value` 可取;`set`/`unset`
+    /// 对死区写点 debug 断言+warn 拦截）。
     pub fn get_effective(
         &self,
         workspace_id: Option<&str>,
@@ -210,6 +230,20 @@ impl SettingsStore {
 
     /// 删除某层某键
     pub fn unset(&self, layer: SettingsLayer, workspace_id: Option<&str>, key: &str) -> bool {
+        // 层键可达矩阵守卫（评估卡 12-27）: workspace_id 仅 Workspace 层有意义——
+        // 带 ws 写非 Workspace 层会落进 get_effective 永不读的格（死区,见 fn 文档）。
+        // debug 断言+warn 双保险;release 行为不变（现役写点全为非 Workspace+None——
+        // 生产与测试零踩点,全仓 rg 实证）。
+        if workspace_id.is_some() && layer != SettingsLayer::Workspace {
+            tracing::warn!(
+                ?layer,
+                "settings: workspace_id 仅 Workspace 层有意义——该条目 get_effective 不可见（死区）"
+            );
+            debug_assert!(
+                false,
+                "SettingsStore::set/unset: workspace_id 仅 Workspace 层有意义（User/System 层恒 None）"
+            );
+        }
         let ws = workspace_id.map(|s| s.to_string());
         let mut layers = self.layers.write();
         if let Some(l) = layers.get_mut(&(layer, ws)) {
@@ -1309,6 +1343,67 @@ mod tests {
         assert_eq!(merged.get("a"), Some(&serde_json::json!(1)));
         assert_eq!(merged.get("b"), Some(&serde_json::json!(2)));
         assert_eq!(merged.get("c"), Some(&serde_json::json!(3)));
+    }
+
+    /// 评估卡（12-27）: 层键可达矩阵锁定——`get_effective` 只读三格
+    /// `(Workspace, Some(ws))`/`(User, None)`/`(System, None)`。
+    #[test]
+    fn v30_eval_layer_key_reachability_matrix() {
+        let store = SettingsStore::new();
+        store.set(SettingsLayer::System, None, "k", serde_json::json!(0));
+        store.set(SettingsLayer::User, None, "k", serde_json::json!(1));
+        store.set(
+            SettingsLayer::Workspace,
+            Some("ws"),
+            "k",
+            serde_json::json!(2),
+        );
+        assert_eq!(
+            store.get_effective(Some("ws"), "k"),
+            Some(serde_json::json!(2)),
+            "Workspace+ws 最优先"
+        );
+        assert_eq!(
+            store.get_effective(None, "k"),
+            Some(serde_json::json!(1)),
+            "无 ws=User"
+        );
+        assert_eq!(
+            store.get_effective(Some("other"), "k"),
+            Some(serde_json::json!(1)),
+            "他 ws 无 Workspace 格→回落 User"
+        );
+        // Workspace 格不被无 ws 读取读到;Workspace+None 格不存在
+        assert_eq!(
+            store.get_layer_value(SettingsLayer::Workspace, Some("ws"), "k"),
+            Some(serde_json::json!(2))
+        );
+        assert!(store
+            .get_layer_value(SettingsLayer::Workspace, None, "k")
+            .is_none());
+        // unset 只打本格
+        assert!(store.unset(SettingsLayer::Workspace, Some("ws"), "k"));
+        assert_eq!(
+            store.get_effective(Some("ws"), "k"),
+            Some(serde_json::json!(1)),
+            "删 Workspace 格后回落 User"
+        );
+        assert!(!store.unset(SettingsLayer::User, None, "nope"));
+        assert!(store.unset(SettingsLayer::User, None, "k"));
+        assert_eq!(
+            store.get_effective(None, "k"),
+            Some(serde_json::json!(0)),
+            "清 User 后回落 System"
+        );
+    }
+
+    /// 带 ws 写非 Workspace 层=死区——debug 断言拦截（release 仅 warn,行为不变）。
+    #[cfg(debug_assertions)]
+    #[test]
+    #[should_panic(expected = "workspace_id 仅 Workspace 层有意义")]
+    fn v30_eval_dead_zone_write_is_caught_in_debug() {
+        let store = SettingsStore::new();
+        store.set(SettingsLayer::User, Some("ws"), "k", serde_json::json!(1));
     }
 
     #[test]
