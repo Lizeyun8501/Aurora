@@ -40,6 +40,7 @@ const CalendarPanel = React.lazy(() => import('./CalendarPanel')); // A-08: 桌�
 const TagView = React.lazy(() => import('./TagView'));
 import ShortcutSettings from './ShortcutSettings';
 import AICloudKeyModal from './AICloudKeyModal';
+import AICloudEndpointModal from './AICloudEndpointModal';
 import { DEFAULT_SHORTCUTS, comboMatches, type ShortcutTable } from '../shortcuts';
 import TodayDailyNote from './TodayDailyNote';
 const LiquifyReview = React.lazy(() => import('./LiquifyReview'));
@@ -476,6 +477,7 @@ export default function DesktopShell() {
   const [shortcuts, setShortcuts] = useState<ShortcutTable>(DEFAULT_SHORTCUTS);
   const [shortcutSettingsOpen, setShortcutSettingsOpen] = useState(false);
   const [aiKeyOpen, setAiKeyOpen] = useState(false); // V29-#1 3b: 云 AI 密钥 modal
+  const [aiEpOpen, setAiEpOpen] = useState(false); // V31-#1 段③: 云 AI 端点 modal
   // DK-44：P2P 配对浮层开关（palette 入口）
   const [pairOpen, setPairOpen] = useState(false);
   // DK-3.3：全局快速捕获浮层开关（系统快捷键 Alt+Shift+N / palette 入口双通道）
@@ -1006,6 +1008,12 @@ export default function DesktopShell() {
         id: 'ai-cloud-key',
         title: '云 AI 密钥（设置）',
         run: () => setAiKeyOpen(true),
+      },
+      {
+        kind: 'setting' as const,
+        id: 'ai-cloud-endpoint',
+        title: '云 AI 端点（设置）',
+        run: () => setAiEpOpen(true),
       },
       {
         kind: 'command' as const,
@@ -1817,6 +1825,7 @@ export default function DesktopShell() {
         )}
       </div>
       {aiKeyOpen && <AICloudKeyModal invoke={invoke} onClose={() => setAiKeyOpen(false)} />}
+      {aiEpOpen && <AICloudEndpointModal invoke={invoke} onClose={() => setAiEpOpen(false)} />}
       {shortcutSettingsOpen && (
         <ShortcutSettings invoke={invoke} onClose={() => setShortcutSettingsOpen(false)} />
       )}

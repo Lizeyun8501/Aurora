@@ -322,6 +322,11 @@ jobs:
         run: npm run typecheck -ws --if-present
       - name: Vitest (shared/ui-components 全量)
         run: npx vitest run --root shared/ui-components
+      # V31-#3（Bravo · TA 12-27「执行 V31」）: mobile vitest 入 CI——V30 #2 披露
+      # 「CI 零 mobile vitest」（typecheck -ws 已含 mobile tsc,缺口仅运行面）;
+      # 16 测（key 9+endpoint 7）本机双门→CI 硬闸兜底。
+      - name: Vitest (mobile — V31-#3 入闸)
+        run: npx vitest run --root apps/mobile
       - name: UI reuse threshold（U-16 warn-only——跌破 0.40 告警可见,非阻断）
         run: npm run ui:reuse:check
       - name: pdfjs chunk boundary（A-01①/V28-#5 warn-only——懒加载回潮告警,非阻断）
