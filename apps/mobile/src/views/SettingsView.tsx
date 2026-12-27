@@ -3,7 +3,7 @@
  * 壳保留导航/状态注入/路由;视图自持渲染（视图=布局与胶水语义）。
  */
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { platform, type CloudKeyStatus } from '../adapters/androidPlatform';
+import { platform, type CloudKeyStatus, type CloudEndpoint } from '../adapters/androidPlatform';
 import {
   THEME_WHITELIST, THEME_DEFAULTS, THEME_PRESETS,
   validateTheme, applyTheme, clearTheme, exportThemeJSON, importThemeJSON,
@@ -12,6 +12,7 @@ import {
 import { I, NoteCard, relativeTime, type Task } from '../components/primitives';
 import { SyncPanel, WifiOnlyRow } from './SyncBits';
 import { AiKeySheet } from '../components/AiKeySheet';
+import { AiEndpointSheet } from '../components/AiEndpointSheet';
 
 export function SettingsView({ theme, onTheme, showToast }: {
   theme: 'light' | 'dark' | 'system';
@@ -26,6 +27,13 @@ export function SettingsView({ theme, onTheme, showToast }: {
   useEffect(() => {
     const r = platform.getCloudApiKeyStatus();
     setAiKey(r.ok ? (r.status ?? null) : null);
+  }, []);
+  /* V31-#1 段③: 云端端点行（缺省/自定义 host 显示） */
+  const [aiEpOpen, setAiEpOpen] = useState(false);
+  const [aiEp, setAiEp] = useState<CloudEndpoint | null>(null);
+  useEffect(() => {
+    const r = platform.getCloudEndpoint();
+    setAiEp(r.ok ? (r.endpoint ?? null) : null);
   }, []);
   /* ── A-11: 自定义主题（白名单覆盖——双端同源 VM）────────────── */
   const [customOv, setCustomOv] = useState<ThemeOverrides>(() => {
@@ -220,6 +228,16 @@ export function SettingsView({ theme, onTheme, showToast }: {
               {!aiKey?.has_key ? '未配置' : aiKey.active ? `已激活 ${aiKey.masked}` : `已配置 ${aiKey.masked}`}
             </span>
           </div>
+          {/* V31-#1 段③: 端点行——缺省「OpenAI 缺省」/自定义 host+model */}
+          <div className="settings-row" onClick={() => setAiEpOpen(true)} data-testid="ai-endpoint-row">
+            <span className="settings-row-icon">🌐</span>
+            <span className="settings-row-label">AI 端点</span>
+            <span className="settings-value">
+              {!aiEp ? '—' : aiEp.base_url_is_default && aiEp.model_is_default
+                ? 'OpenAI 缺省'
+                : `${hostOf(aiEp.base_url)} · ${aiEp.model}`}
+            </span>
+          </div>
           <div className="settings-row" onClick={() => soon('OCR')}>
             <span className="settings-row-icon">{I.camera}</span>
             <span className="settings-row-label">OCR 能力</span>
@@ -268,6 +286,25 @@ export function SettingsView({ theme, onTheme, showToast }: {
           }}
         />
       )}
+      {/* V31-#1 段③: 端点浮层（保存/回缺省后 onSaved 刷新行） */}
+      {aiEpOpen && (
+        <AiEndpointSheet
+          onClose={() => setAiEpOpen(false)}
+          onSaved={() => {
+            const r = platform.getCloudEndpoint();
+            setAiEp(r.ok ? (r.endpoint ?? null) : null);
+          }}
+        />
+      )}
     </div>
   );
+}
+
+/** 端点 host 摘要（行显示用——URL 解析失败回原串截断）。 */
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host || url;
+  } catch {
+    return url.length > 24 ? `${url.slice(0, 24)}…` : url;
+  }
 }

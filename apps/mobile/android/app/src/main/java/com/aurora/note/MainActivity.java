@@ -189,6 +189,23 @@ public class MainActivity extends Activity {
             return reflectCore("setCloudApiKey", new Class<?>[]{String.class}, new Object[]{key == null ? "" : key});
         }
 
+        /** V31-#1 段③（Bravo）: 云端 AI 端点状态——JSON `{ok,base_url,model,
+         *  base_url_is_default,model_is_default}` / `{ok:false,err}`（契约=desktop CloudEndpoint
+         *  snake_case）。反射同理——Leo 段① getCloudEndpoint 未落时构建不红,落地自通。 */
+        @JavascriptInterface
+        public String getCloudEndpoint() {
+            return reflectCore("getCloudEndpoint", new Class<?>[0], new Object[0]);
+        }
+
+        /** V31-#1 段③（Bravo）: 设置云端端点——**空串=回缺省**;JSON `{"ok":true}` /
+         *  `{"ok":false,"err"}`（前缀校验/热替换在 core 侧）。 */
+        @JavascriptInterface
+        public String setCloudEndpoint(String baseUrl, String model) {
+            return reflectCore("setCloudEndpoint",
+                new Class<?>[]{String.class, String.class},
+                new Object[]{baseUrl == null ? "" : baseUrl, model == null ? "" : model});
+        }
+
         /** 反射调 UniffiAppCore 同名 String 方法——异常/方法缺均 JSON err（不抛视图层）。 */
         private String reflectCore(String name, Class<?>[] types, Object[] args) {
             if (core == null) return encErrJson("core 未初始化（桥降级）");

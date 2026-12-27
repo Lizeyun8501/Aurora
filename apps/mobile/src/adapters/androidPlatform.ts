@@ -29,6 +29,24 @@ export interface CloudKeyStatusResult {
   err?: string;
 }
 
+/** V31-#1 段③: 云端端点（desktop CloudEndpoint snake_case 同契约——有效值,
+ *  缺省回填 api.openai.com/v1 + gpt-4o-mini;is_default 对=该字段未自定义）。 */
+export interface CloudEndpoint {
+  base_url: string;
+  model: string;
+  base_url_is_default: boolean;
+  model_is_default: boolean;
+}
+
+export interface CloudEndpointResult {
+  ok: boolean;
+  endpoint?: CloudEndpoint;
+  err?: string;
+}
+
+export const DEFAULT_CLOUD_BASE_URL = 'https://api.openai.com/v1';
+export const DEFAULT_CLOUD_MODEL = 'gpt-4o-mini';
+
 export interface NoteSummary {
   id: string;
   /** JNI 侧同义别名（MobileApp 目录树消费 note_id 字段名） */
@@ -154,6 +172,11 @@ interface AndroidBridge {
   getCloudApiKeyStatus(): string;
   /** V30-#2 段③: 设置/清（空串=清）云端 key——JSON `{"ok":true}` / `{"ok":false,"err"}`（热替换同会话生效）。 */
   setCloudApiKey(key: string): string;
+  /** V31-#1 段③: 云端端点状态 JSON `{ok,base_url,model,base_url_is_default,model_is_default}`
+   *  / `{ok:false,err}`（desktop CloudEndpoint snake_case 同契约）。 */
+  getCloudEndpoint(): string;
+  /** V31-#1 段③: 设置端点——**空串=回缺省**;JSON `{"ok":true}` / `{"ok":false,"err"}`。 */
+  setCloudEndpoint(baseUrl: string, model: string): string;
   /** DK-08 §7.3: 仅 Wi-Fi 同步开关（未初始化/异常 = false 不限制） */
   getWifiOnly(): boolean;
   setWifiOnly(on: boolean): void;
@@ -495,6 +518,71 @@ export const platform = {
         localStorage.removeItem('aurora.ai_key');
         localStorage.removeItem('aurora.ai_key_alg');
       }
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, err: `存储失败：${e instanceof Error ? e.message : String(e)}` };
+    }
+  },
+
+  /** V31-#1 段③: 云端端点——真桥 JSON 透传（Leo 段① 形: 顶层 ok+四字段平铺 /
+   *  ok:false+err）;mock 读 localStorage `aurora.ai_endpoint`（缺省回填常量）。 */
+  getCloudEndpoint(): CloudEndpointResult {
+    const b = bridge();
+    if (b?.getCloudEndpoint) {
+      try {
+        const r = JSON.parse(b.getCloudEndpoint()) as Record<string, unknown>;
+        if (!r || typeof r !== 'object') return { ok: false, err: '桥返回非对象' };
+        if (r.ok === false || (typeof r.err === 'string' && r.err)) {
+          return { ok: false, err: typeof r.err === 'string' && r.err ? r.err : '未知原因（桥返回缺 err）' };
+        }
+        return {
+          ok: true,
+          endpoint: {
+            base_url: typeof r.base_url === 'string' ? r.base_url : DEFAULT_CLOUD_BASE_URL,
+            model: typeof r.model === 'string' ? r.model : DEFAULT_CLOUD_MODEL,
+            base_url_is_default: r.base_url_is_default === true,
+            model_is_default: r.model_is_default === true,
+          },
+        };
+      } catch (e) {
+        return { ok: false, err: `桥调用失败：${e instanceof Error ? e.message : String(e)}` };
+      }
+    }
+    try {
+      const bu = localStorage.getItem('aurora.ai_endpoint_base') ?? '';
+      const mo = localStorage.getItem('aurora.ai_endpoint_model') ?? '';
+      return {
+        ok: true,
+        endpoint: {
+          base_url: bu || DEFAULT_CLOUD_BASE_URL,
+          model: mo || DEFAULT_CLOUD_MODEL,
+          base_url_is_default: !bu,
+          model_is_default: !mo,
+        },
+      };
+    } catch {
+      return { ok: true, endpoint: { base_url: DEFAULT_CLOUD_BASE_URL, model: DEFAULT_CLOUD_MODEL, base_url_is_default: true, model_is_default: true } };
+    }
+  },
+
+  /** V31-#1 段③: 设置端点（空串=回缺省——core 侧校验 https 前缀+热替换）;
+   *  mock 写 localStorage。永不抛到视图层。 */
+  setCloudEndpoint(baseUrl: string, model: string): NoteEncryptionResult {
+    const b = bridge();
+    if (b?.setCloudEndpoint) {
+      try {
+        const r = JSON.parse(b.setCloudEndpoint(baseUrl, model)) as Partial<NoteEncryptionResult>;
+        if (r && r.ok === true) return { ok: true };
+        return { ok: false, err: typeof r?.err === 'string' && r.err ? r.err : '未知原因（桥返回缺 err）' };
+      } catch (e) {
+        return { ok: false, err: `桥调用失败：${e instanceof Error ? e.message : String(e)}` };
+      }
+    }
+    try {
+      if (baseUrl) localStorage.setItem('aurora.ai_endpoint_base', baseUrl);
+      else localStorage.removeItem('aurora.ai_endpoint_base');
+      if (model) localStorage.setItem('aurora.ai_endpoint_model', model);
+      else localStorage.removeItem('aurora.ai_endpoint_model');
       return { ok: true };
     } catch (e) {
       return { ok: false, err: `存储失败：${e instanceof Error ? e.message : String(e)}` };
