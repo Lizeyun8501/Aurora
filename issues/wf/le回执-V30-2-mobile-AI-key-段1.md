@@ -64,8 +64,9 @@ public String setCloudApiKey(String key);      // = nativeSetCloudApiKey(handle,
 | `cargo clippy -p aurora-bootstrap -p aurora-mobile-ffi --all-targets -- -D warnings` | **RC=0**（本机 libdbus `vendored` 临时面,提交前移除） |
 | `cargo fmt --check` ×2 crate | 0 |
 | `cloud_key` 纯函数（rustc 隔离 harness——mobile-ffi 测二进制本机链不了先例） | **HARNESS_OK 20 断言**（harness 抓出我测试期望写错: 「密钥甲乙丙丁」6 字尾 4=「甲乙丙丁」——函数正确,期望已修） |
-| `cloud_key` 四单测（`cargo test -p aurora-mobile-ffi --lib cloud_key`） | 见提交信息（本机盘余 7G 首次可链;否则 CI Test(stable) 终证） |
-| CI | 见提交信息 |
+| `cloud_key` 四单测（`cargo test -p aurora-mobile-ffi --lib cloud_key`） | **4 passed / 0 failed,RC=0**（本机盘余 7G——mobile-ffi 测试二进制 744M **首次本机可链**;此前 SIGBUS 系盘红线非代码） |
+| CI `455bc28` | **17/17 全绿**（Test(stable) 含 mobile-ffi lib 全量/Clippy/MSRV/desktop-check/windows-check/E2E top-paths+TS/DK-17 drill 全过——注记直连实读） |
+| 段③ 对向（Bravo `251dde1`+收口注 `2923561`） | 反射桥名与本回执签名**完全一致零接线**;全收本回执两建议（顶层 ok 平铺解析/`degraded = has_key && alg !== 'keychain-v1'`）——vitest 9/9,tsc 0 |
 
 ## 四、TA 手测清单（mobile 真机——需真 key）
 
