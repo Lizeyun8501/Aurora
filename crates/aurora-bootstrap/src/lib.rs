@@ -456,6 +456,28 @@ impl BootedApp {
         .await
     }
 
+    /// V31-#1: 云端点有效值（缺省回填）——KV 现读;Err=视图不可读。
+    pub async fn cloud_endpoint(&self) -> Result<(String, String, bool, bool), String> {
+        let store = self.settings_store().await?;
+        Ok(resolve_cloud_endpoint(&AISettings::load_from(&store, None)))
+    }
+
+    /// V31-#1: 写/清云端点+热重建（desktop cmd 入口——无句柄形同源委托）。
+    pub async fn set_ai_cloud_endpoint(
+        &self,
+        base_url: Option<String>,
+        model: Option<String>,
+    ) -> Result<bool, String> {
+        set_ai_cloud_endpoint_with(
+            self.core.kv_store.as_ref(),
+            self.secret_sealer.as_ref(),
+            self.ai_provider.as_ref(),
+            base_url,
+            model,
+        )
+        .await
+    }
+
     /// V30-#1 接点④: 云端 provider 现挂（门 true 且已建）——面板「已激活」态数据源。
     pub fn cloud_active(&self) -> bool {
         self.ai_provider.fallback_active()
@@ -777,6 +799,97 @@ pub async fn reload_ai_cloud_with(
     let cloud = build_cloud_provider(&ai);
     provider.set_fallback(cloud);
     Ok(provider.fallback_active())
+}
+
+/// V31-#1: 云端点输入归一（desktop cmd / mobile FFI 同源纯函数）。
+/// `None`/纯空白 → `None`（=回缺省——装配层走 `DEFAULT_*`）;`base_url` 有值须以
+/// `http://`/`https://` 开头（scheme 按 RFC 3986 大小写不敏感;原串保留不改写）否则
+/// Err「端点须以 http(s):// 开头」;`model` trim 后非空。
+pub fn normalize_cloud_endpoint_input(
+    base_url: Option<String>,
+    model: Option<String>,
+) -> Result<(Option<String>, Option<String>), String> {
+    fn norm(v: Option<String>) -> Option<String> {
+        v.map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
+    }
+    let base_url = norm(base_url);
+    let model = norm(model);
+    if let Some(u) = &base_url {
+        let lower = u.to_ascii_lowercase();
+        if !lower.starts_with("http://") && !lower.starts_with("https://") {
+            return Err("端点须以 http(s):// 开头".into());
+        }
+    }
+    Ok((base_url, model))
+}
+
+/// V31-#1: 云端点有效值（**缺省回填**）——`(base_url, model, base_url_is_default,
+/// model_is_default)`;缺省常量与 `build_cloud_provider` 同源。
+pub fn resolve_cloud_endpoint(settings: &AISettings) -> (String, String, bool, bool) {
+    fn non_empty(v: &Option<String>) -> Option<&str> {
+        v.as_deref().filter(|x| !x.is_empty())
+    }
+    (
+        non_empty(&settings.cloud_base_url)
+            .unwrap_or(aurora_ai::cloud::DEFAULT_BASE_URL)
+            .to_string(),
+        non_empty(&settings.cloud_model)
+            .unwrap_or(aurora_ai::cloud::DEFAULT_MODEL)
+            .to_string(),
+        non_empty(&settings.cloud_base_url).is_none(),
+        non_empty(&settings.cloud_model).is_none(),
+    )
+}
+
+/// V31-#1: 云端点 KV 写回（**清键语义**）——`AISettings::save_to` 的 `if let Some`
+/// 才写、None 不写不清,故回缺省须显式 `delete` KV 键（幂等: 键不存在亦 Ok）——
+/// 否则下次 hydrate 把旧值读回,「回缺省」只在本会话成立。视图为准: 有值=set,
+/// 无值/空串=delete。
+pub async fn persist_ai_cloud_endpoint(
+    kv: &dyn KVStore,
+    store: &SettingsStore,
+) -> Result<(), String> {
+    for (kv_key, store_key) in [
+        (AI_CLOUD_BASE_URL_KV, "ai.cloud_base_url"),
+        (AI_CLOUD_MODEL_KV, "ai.cloud_model"),
+    ] {
+        let value = match store.get_effective(None, store_key) {
+            Some(serde_json::Value::String(s)) if !s.is_empty() => Some(s),
+            _ => None,
+        };
+        match value {
+            Some(s) => kv.set(kv_key, s.as_bytes()).await,
+            None => kv.delete(kv_key).await,
+        }
+        .map_err(|e| format!("{kv_key}: 写回失败: {e}"))?;
+    }
+    Ok(())
+}
+
+/// V31-#1: 无句柄形端点写回+热重建（`BootedApp::set_ai_cloud_endpoint` 同源委托;
+/// mobile-ffi 三件直传——与 `reload_ai_cloud_with` 同族）。时序: 归一校验（Err=
+/// 原样透 UI,**未写**）→KV 现读视图→User 层写/清（None 不写→显式 unset）→KV
+/// 持久（清键）→`reload_ai_cloud_with`。reload 失败=Err（此前端点已落 KV,不回滚
+/// ——与 key 卡同语义）。返回=云端激活态（key 在场才 true——端点不改变门）。
+pub async fn set_ai_cloud_endpoint_with(
+    kv: &dyn KVStore,
+    sealer: &dyn aurora_core::l3_domain::system_settings::SecretSealer,
+    provider: &aurora_ai::OllamaProvider,
+    base_url: Option<String>,
+    model: Option<String>,
+) -> Result<bool, String> {
+    let (base_url, model) = normalize_cloud_endpoint_input(base_url, model)?;
+    let store = hydrate_secret_settings(kv).await?;
+    for (key, value) in [("ai.cloud_base_url", base_url), ("ai.cloud_model", model)] {
+        match value {
+            Some(s) => store.set(SettingsLayer::User, None, key, serde_json::Value::String(s)),
+            None => {
+                store.unset(SettingsLayer::User, None, key);
+            }
+        }
+    }
+    persist_ai_cloud_endpoint(kv, &store).await?;
+    reload_ai_cloud_with(kv, sealer, provider).await
 }
 
 /// `build_app_core` 装配产物（外层入 `BootedApp`: core + secret 密封器 + AI provider
@@ -1567,6 +1680,180 @@ mod tests {
             dek1.as_slice(),
             second.vault.dek(),
             "restart must reuse DEK"
+        );
+    }
+
+    /// V31-#1: 端点输入归一——空白/空串=回缺省(None);前缀校验 http(s)://
+    /// （大小写不敏感,原串保留）;trim 生效;model 空白=None。
+    #[test]
+    fn v31_1_normalize_cloud_endpoint_input() {
+        use super::normalize_cloud_endpoint_input as norm;
+        assert_eq!(norm(None, None).unwrap(), (None, None));
+        assert_eq!(
+            norm(Some("  ".into()), Some(String::new())).unwrap(),
+            (None, None),
+            "纯空白/空串=回缺省"
+        );
+        assert_eq!(
+            norm(
+                Some(" https://api.example.com/v1 ".into()),
+                Some(" gpt-x ".into())
+            )
+            .unwrap(),
+            (
+                Some("https://api.example.com/v1".into()),
+                Some("gpt-x".into())
+            ),
+            "trim+原串保留"
+        );
+        assert_eq!(
+            norm(Some("HTTP://Example.com/v1".into()), None)
+                .unwrap()
+                .0
+                .unwrap(),
+            "HTTP://Example.com/v1",
+            "scheme 大小写不敏感"
+        );
+        for bad in [
+            "api.openai.com/v1",
+            "ftp://x",
+            "https:/x",
+            "localhost:11434",
+        ] {
+            let e = norm(Some(bad.into()), None).unwrap_err();
+            assert_eq!(e, "端点须以 http(s):// 开头", "{bad}");
+        }
+        assert!(norm(None, Some("   ".into())).unwrap().1.is_none());
+    }
+
+    /// V31-#1: 缺省回填+`*_is_default` 标记（空串 model 按未设→缺省）。
+    #[test]
+    fn v31_1_resolve_cloud_endpoint_defaults() {
+        let (b, m, bd, md) = resolve_cloud_endpoint(&AISettings::default());
+        assert_eq!(
+            (b.as_str(), m.as_str()),
+            (
+                aurora_ai::cloud::DEFAULT_BASE_URL,
+                aurora_ai::cloud::DEFAULT_MODEL
+            )
+        );
+        assert!(bd && md);
+        let custom = AISettings {
+            cloud_base_url: Some("https://x/v1".into()),
+            cloud_model: Some(String::new()),
+            ..AISettings::default()
+        };
+        let (b, m, bd, md) = resolve_cloud_endpoint(&custom);
+        assert_eq!(b, "https://x/v1");
+        assert_eq!(m, aurora_ai::cloud::DEFAULT_MODEL);
+        assert!(!bd && md, "空串 model=未设→缺省");
+    }
+
+    /// V31-#1: 端点写回往返+**回缺省清键**（KV 键 delete 而非留旧值）+热重建
+    /// 调用（key 在场→全程 active;校验 Err=未写——KV 零变）。
+    #[tokio::test]
+    async fn v31_1_endpoint_roundtrip_clear_and_reload() {
+        let dir = tempfile::tempdir().unwrap();
+        let vault = Arc::new(LocalDekVault::load_or_create(dir.path()).unwrap());
+        let sealer = aurora_security::VaultSecretSealer::new(
+            vault,
+            Arc::new(aurora_security::crypto_provider_impl::SecurityCryptoProvider::new()),
+        );
+        let kv = aurora_core::l1_infrastructure::storage_engine::MemoryKVStore::default();
+        // 存 key（经 secret 面）→ provider 激活
+        let store = hydrate_secret_settings(&kv).await.unwrap();
+        AISettings {
+            cloud_api_key: Some("sk-v31".into()),
+            ..AISettings::default()
+        }
+        .save_secret_to(&store, SettingsLayer::User, None, &sealer)
+        .unwrap();
+        persist_secret_settings(&kv, &store).await.unwrap();
+        let provider = aurora_ai::OllamaProvider::new("http://127.0.0.1:11434", "llama3");
+        assert!(!provider.fallback_active());
+        assert!(
+            reload_ai_cloud_with(&kv, &sealer, &provider).await.unwrap(),
+            "key 在场→激活"
+        );
+        // 写端点
+        assert!(set_ai_cloud_endpoint_with(
+            &kv,
+            &sealer,
+            &provider,
+            Some("https://api.example.com/v1".into()),
+            Some("m2".into()),
+        )
+        .await
+        .unwrap());
+        assert!(kv.get(AI_CLOUD_BASE_URL_KV).await.unwrap().is_some());
+        let view = hydrate_secret_settings(&kv).await.unwrap();
+        let (b, m, bd, md) = resolve_cloud_endpoint(&AISettings::load_from(&view, None));
+        assert_eq!(
+            (b.as_str(), m.as_str()),
+            ("https://api.example.com/v1", "m2")
+        );
+        assert!(!bd && !md);
+        // 校验失败=未写（KV 零变）
+        assert!(set_ai_cloud_endpoint_with(
+            &kv,
+            &sealer,
+            &provider,
+            Some("no-scheme".into()),
+            None
+        )
+        .await
+        .is_err());
+        assert_eq!(
+            kv.get(AI_CLOUD_BASE_URL_KV).await.unwrap(),
+            Some(b"https://api.example.com/v1".to_vec())
+        );
+        // 回缺省=显式清键——**逐字段**语义: None/空串=该字段回缺省。
+        // ① 只清 base_url（model 照传保留）
+        assert!(
+            set_ai_cloud_endpoint_with(&kv, &sealer, &provider, None, Some("m2".into()))
+                .await
+                .unwrap()
+        );
+        assert!(
+            kv.get(AI_CLOUD_BASE_URL_KV).await.unwrap().is_none(),
+            "空串=回缺省→KV 键删除"
+        );
+        assert_eq!(
+            kv.get(AI_CLOUD_MODEL_KV).await.unwrap(),
+            Some(b"m2".to_vec()),
+            "model 照传→保留"
+        );
+        let view = hydrate_secret_settings(&kv).await.unwrap();
+        let (b, m, bd, md) = resolve_cloud_endpoint(&AISettings::load_from(&view, None));
+        assert_eq!(
+            (b.as_str(), m.as_str()),
+            (aurora_ai::cloud::DEFAULT_BASE_URL, "m2")
+        );
+        assert!(bd && !md);
+        // ② 两参皆空 → 两键同清（全回缺省;跨「重启」hydrate 读回仍是缺省）
+        assert!(set_ai_cloud_endpoint_with(
+            &kv,
+            &sealer,
+            &provider,
+            Some(String::new()),
+            Some("  ".into()),
+        )
+        .await
+        .unwrap());
+        assert!(kv.get(AI_CLOUD_MODEL_KV).await.unwrap().is_none());
+        let view = hydrate_secret_settings(&kv).await.unwrap();
+        let (b, m, bd, md) = resolve_cloud_endpoint(&AISettings::load_from(&view, None));
+        assert_eq!(
+            (b.as_str(), m.as_str()),
+            (
+                aurora_ai::cloud::DEFAULT_BASE_URL,
+                aurora_ai::cloud::DEFAULT_MODEL
+            )
+        );
+        assert!(bd && md);
+        assert!(
+            provider.fallback_active(),
+            "reload 调用后 key 仍在→端点改动不丢激活"
         );
     }
 

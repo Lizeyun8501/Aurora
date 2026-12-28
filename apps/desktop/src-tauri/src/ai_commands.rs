@@ -314,9 +314,62 @@ pub async fn cmd_set_cloud_api_key(key: String) -> Result<(), String> {
     Ok(())
 }
 
+/// V31-#1: 云端 AI 端点有效值（缺省回填——`*_is_default`=KV 未设走 `DEFAULT_*`）。
+/// serde 字段名即 snake_case（Bravo 段③ desktop modal 按此接）。
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct CloudEndpoint {
+    pub base_url: String,
+    pub model: String,
+    pub base_url_is_default: bool,
+    pub model_is_default: bool,
+}
+
+/// V31-#1 段①: 读云端 AI 端点（KV 现读;Err=视图不可读）。
+#[tauri::command]
+pub async fn cmd_get_ai_cloud_endpoint() -> Result<CloudEndpoint, String> {
+    let booted = get_booted()?;
+    let (base_url, model, base_url_is_default, model_is_default) = booted.cloud_endpoint().await?;
+    Ok(CloudEndpoint {
+        base_url,
+        model,
+        base_url_is_default,
+        model_is_default,
+    })
+}
+
+/// V31-#1 段①: 写/清云端 AI 端点——`None`/空串=回缺省（显式清 KV 键）;
+/// `base_url` 须 `http(s)://` 开头否则 Err 原文透 UI（**未写**）;成功后热重建
+/// （同会话生效——`reload_ai_cloud`）。
+#[tauri::command]
+pub async fn cmd_set_ai_cloud_endpoint(
+    base_url: Option<String>,
+    model: Option<String>,
+) -> Result<(), String> {
+    let booted = get_booted()?;
+    booted.set_ai_cloud_endpoint(base_url, model).await?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod v29_1_3b_tests {
     use super::*;
+
+    /// V31-#1: `CloudEndpoint` serde 契约——四键 snake_case 平铺（Tauri 命令返回面）。
+    #[test]
+    fn v31_1_cloud_endpoint_serde_snake_case() {
+        let v = serde_json::to_value(CloudEndpoint {
+            base_url: "https://x/v1".into(),
+            model: "m".into(),
+            base_url_is_default: false,
+            model_is_default: true,
+        })
+        .unwrap();
+        assert_eq!(v["base_url"], serde_json::json!("https://x/v1"));
+        assert_eq!(v["model"], serde_json::json!("m"));
+        assert_eq!(v["base_url_is_default"], serde_json::json!(false));
+        assert_eq!(v["model_is_default"], serde_json::json!(true));
+        assert_eq!(v.as_object().map(|o| o.len()), Some(4), "平铺四键无包装");
+    }
 
     /// 掩码契约: 尾 4 位字符级（Unicode 安全）,前缀省略号;短于 4 位全显。
     #[test]

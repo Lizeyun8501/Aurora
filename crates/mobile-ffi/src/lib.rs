@@ -40,6 +40,8 @@ pub mod p2p_sync;
 pub mod network_state;
 // V30-#2 段①: 云端 AI 密钥面纯函数（JSON 成形+掩码——契约/测试在此,rustc 可直验）
 mod cloud_key;
+// V31-#1 段①: 云端 AI 端点面纯函数（JSON 成形——归一/回填/清键在 bootstrap 单源）
+mod cloud_endpoint;
 
 // ===========================================================================
 // 类型定义（UniFFI 兼容）
@@ -1367,6 +1369,65 @@ impl UniffiAppCore {
                     false,
                     Some(&format!("密钥已存,但云端 provider 重建失败: {e}")),
                 ),
+            }
+        })
+    }
+
+    /// V31-#1 段①: 云端 AI 端点有效值（缺省回填）——JSON
+    /// `{ok,base_url,model,base_url_is_default,model_is_default}` / `{ok:false,err}`
+    /// （降级模式=`降级模式无 AI 端点面`;契约=desktop `CloudEndpoint` 同形）。
+    pub fn get_cloud_endpoint(self: &Arc<Self>) -> String {
+        let (kv, _, _) = match self.ai_secret_parts() {
+            Ok(p) => p,
+            Err(_) => {
+                return crate::cloud_key::err_json(crate::cloud_endpoint::DEGRADED_ENDPOINT_ERR)
+                    .to_string();
+            }
+        };
+        self.runtime.block_on(async {
+            let store = match aurora_bootstrap::hydrate_secret_settings(kv).await {
+                Ok(s) => s,
+                Err(e) => {
+                    return crate::cloud_key::err_json(&format!("AI 设置视图读取失败: {e}"))
+                        .to_string();
+                }
+            };
+            let (base_url, model, base_url_is_default, model_is_default) =
+                aurora_bootstrap::resolve_cloud_endpoint(
+                    &aurora_core::l3_domain::system_settings::AISettings::load_from(&store, None),
+                );
+            crate::cloud_endpoint::endpoint_json(
+                &base_url,
+                &model,
+                base_url_is_default,
+                model_is_default,
+            )
+            .to_string()
+        })
+    }
+
+    /// V31-#1 段①: 写/清云端 AI 端点（**空串=回缺省**——显式清 KV 键）;
+    /// 校验 Err 原文透传（未写）;成功后热重建（同会话生效）。
+    /// 返回 `{"ok":true}` / `{"ok":false,"err":<原文>}`。
+    pub fn set_cloud_endpoint(self: &Arc<Self>, base_url: String, model: String) -> String {
+        let (kv, sealer, provider) = match self.ai_secret_parts() {
+            Ok(p) => p,
+            Err(_) => {
+                return enc_result_json(false, Some(crate::cloud_endpoint::DEGRADED_ENDPOINT_ERR));
+            }
+        };
+        self.runtime.block_on(async {
+            match aurora_bootstrap::set_ai_cloud_endpoint_with(
+                kv,
+                sealer,
+                provider,
+                Some(base_url),
+                Some(model),
+            )
+            .await
+            {
+                Ok(_) => enc_result_json(true, None),
+                Err(e) => enc_result_json(false, Some(&e)),
             }
         })
     }
@@ -3600,6 +3661,45 @@ pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeSetCloudApiKey(
         None => return dk49_json_to_jstring(&mut env, &enc_err_value("jni: key 串提取失败")),
     };
     rust_str_to_jstring(&mut env, &core.set_cloud_api_key(key))
+}
+
+/// V31-#1 段①: 云端 AI 端点状态（Java 桥 — MainActivity.getCloudEndpoint;反射桥目标
+/// `core.getCloudEndpoint()`）。JSON 透传（ok+四键 / ok:false+err）。
+#[no_mangle]
+pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeGetCloudEndpoint(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+) -> jstring {
+    let core = unsafe { core_from_handle(handle) };
+    rust_str_to_jstring(&mut env, &core.get_cloud_endpoint())
+}
+
+/// V31-#1 段①: 写/清云端 AI 端点（Java 桥 — MainActivity.setCloudEndpoint;空串=回缺省）。
+/// JSON 透传（`{ok:true}` / `{ok:false,err:<原文>}`——Err 原文透传）。
+#[no_mangle]
+pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeSetCloudEndpoint(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+    base_url: JString,
+    model: JString,
+) -> jstring {
+    let core = unsafe { core_from_handle(handle) };
+    // V29-#5② 同形: 串提取失败亦 `{ok:false,err}` 非裸 null
+    let (base_url, model) = match (
+        jstring_to_rust(&mut env, &base_url),
+        jstring_to_rust(&mut env, &model),
+    ) {
+        (Some(b), Some(m)) => (b, m),
+        (None, _) => {
+            return dk49_json_to_jstring(&mut env, &enc_err_value("jni: base_url 串提取失败"))
+        }
+        (_, None) => {
+            return dk49_json_to_jstring(&mut env, &enc_err_value("jni: model 串提取失败"))
+        }
+    };
+    rust_str_to_jstring(&mut env, &core.set_cloud_endpoint(base_url, model))
 }
 
 /// V20 Phase 3: 今日专注汇总（Java 桥 — MainActivity.todayFocusSummary）。

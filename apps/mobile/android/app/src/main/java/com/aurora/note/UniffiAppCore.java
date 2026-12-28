@@ -153,6 +153,19 @@ public class UniffiAppCore {
         return nativeSetCloudApiKey(handle, key);
     }
 
+    /** V31-#1 段①: 云端 AI 端点状态——JSON `{"ok":true,"base_url":…,"model":…,
+     *  "base_url_is_default":…,"model_is_default":…}` / `{"ok":false,"err":…}`
+     *  （desktop CloudEndpoint 契约同形 snake_case;缺省已回填）。 */
+    public String getCloudEndpoint() {
+        return nativeGetCloudEndpoint(handle);
+    }
+
+    /** V31-#1 段①: 写/清云端 AI 端点（空串=回缺省——清 KV 键）——`{"ok":true}` /
+     *  `{"ok":false,"err":…}`（base_url 须 http(s):// 开头;成功后云端 provider 热重建）。 */
+    public String setCloudEndpoint(String baseUrl, String model) {
+        return nativeSetCloudEndpoint(handle, baseUrl, model);
+    }
+
     /** V20 Phase 3: 今日专注汇总（JSON 或 null） */
     public String todayFocusSummary() {
         return nativeTodayFocusSummary(handle);
@@ -571,6 +584,10 @@ public class UniffiAppCore {
     // V30-#2 段①: 云端 AI 密钥面两 FFI（JSON 透传）
     private static native String nativeGetCloudApiKeyStatus(long handle);
     private static native String nativeSetCloudApiKey(long handle, String key);
+
+    // V31-#1 段①: 云端 AI 端点面两 FFI（JSON 透传——反射桥 getCloudEndpoint/setCloudEndpoint 目标）
+    private static native String nativeGetCloudEndpoint(long handle);
+    private static native String nativeSetCloudEndpoint(long handle, String baseUrl, String model);
     private static native String nativeTodayFocusSummary(long handle);
     private static native int nativeIsFallback(long handle);
     private static native int nativeSaveNoteContent(long handle, String noteId, String content);
