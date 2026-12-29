@@ -178,6 +178,12 @@ public class UniffiAppCore {
         return nativeSetAiStrategy(handle, strategy);
     }
 
+    /** V32-#2 段①: 端点「测试连接」（纯探测不写;空串=当前有效值）——
+     *  `{"ok":true,"latency_ms":123,"status":200}` / `{"ok":false,"latency_ms":…,"status":null,"err":…}`。 */
+    public String testCloudEndpoint(String baseUrl, String model) {
+        return nativeTestCloudEndpoint(handle, baseUrl, model);
+    }
+
     /** V20 Phase 3: 今日专注汇总（JSON 或 null） */
     public String todayFocusSummary() {
         return nativeTodayFocusSummary(handle);
@@ -604,6 +610,9 @@ public class UniffiAppCore {
     // V32-#1 段①: AI 推理策略面两 FFI（JSON 透传——反射桥 getAiStrategy/setAiStrategy 目标）
     private static native String nativeGetAiStrategy(long handle);
     private static native String nativeSetAiStrategy(long handle, String strategy);
+
+    // V32-#2 段①: 端点「测试连接」FFI（JSON 透传——反射桥 testCloudEndpoint 目标）
+    private static native String nativeTestCloudEndpoint(long handle, String baseUrl, String model);
     private static native String nativeTodayFocusSummary(long handle);
     private static native int nativeIsFallback(long handle);
     private static native int nativeSaveNoteContent(long handle, String noteId, String content);

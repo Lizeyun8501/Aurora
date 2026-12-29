@@ -370,9 +370,61 @@ pub async fn cmd_set_ai_strategy(strategy: String) -> Result<String, String> {
     booted.set_ai_strategy(&strategy).await.map(str::to_string)
 }
 
+/// V32-#2 段①: 端点「测试连接」结果（serde snake_case 平铺;测的端点不回显——UI 已有
+/// 输入值;`status`=HTTP 状态,请求失败/超时为 null 且 `err` 有值）。
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct CloudEndpointTest {
+    pub ok: bool,
+    pub latency_ms: u64,
+    pub status: Option<u16>,
+    pub err: Option<String>,
+}
+
+/// V32-#2 段①: 测试云端端点连通性——**纯探测不写**;`None`/空串=当前有效值;非法前缀
+/// Err 原文（未探测）;`GET {base}/models` 超时 5s（有 key 带 Bearer）;`model` 预留不消费。
+#[tauri::command]
+pub async fn cmd_test_ai_cloud_endpoint(
+    base_url: Option<String>,
+    model: Option<String>,
+) -> Result<CloudEndpointTest, String> {
+    let booted = get_booted()?;
+    let r = booted.test_ai_cloud_endpoint(base_url, model).await?;
+    Ok(CloudEndpointTest {
+        ok: r.ok,
+        latency_ms: r.latency_ms,
+        status: r.status,
+        err: r.err,
+    })
+}
+
 #[cfg(test)]
 mod v29_1_3b_tests {
     use super::*;
+
+    /// V32-#2: `CloudEndpointTest` serde 契约——四键 snake_case 平铺;失败形 status=null+err。
+    #[test]
+    fn v32_2_endpoint_test_serde_contract() {
+        let ok = serde_json::to_value(CloudEndpointTest {
+            ok: true,
+            latency_ms: 123,
+            status: Some(200),
+            err: None,
+        })
+        .unwrap();
+        assert_eq!(ok["ok"], serde_json::json!(true));
+        assert_eq!(ok["latency_ms"], serde_json::json!(123));
+        assert_eq!(ok["status"], serde_json::json!(200));
+        assert_eq!(ok["err"], serde_json::Value::Null);
+        let bad = serde_json::to_value(CloudEndpointTest {
+            ok: false,
+            latency_ms: 5003,
+            status: None,
+            err: Some("连接超时（5000ms）".into()),
+        })
+        .unwrap();
+        assert_eq!(bad["status"], serde_json::Value::Null);
+        assert_eq!(bad["err"], serde_json::json!("连接超时（5000ms）"));
+    }
 
     /// V32-#1: 策略契约串三值往返+非法值文案（单源在 bootstrap——此处锁命令返回面）。
     #[test]

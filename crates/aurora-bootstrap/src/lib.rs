@@ -502,6 +502,21 @@ impl BootedApp {
         .await
     }
 
+    /// V32-#2: 端点「测试连接」（desktop cmd 入口——无句柄形同源委托;纯探测不写）。
+    pub async fn test_ai_cloud_endpoint(
+        &self,
+        base_url: Option<String>,
+        model: Option<String>,
+    ) -> Result<aurora_ai::cloud::ModelsProbe, String> {
+        test_ai_cloud_endpoint_with(
+            self.core.kv_store.as_ref(),
+            self.secret_sealer.as_ref(),
+            base_url,
+            model,
+        )
+        .await
+    }
+
     /// V30-#1 接点④: 云端 provider 现挂（门 true 且已建）——面板「已激活」态数据源。
     pub fn cloud_active(&self) -> bool {
         self.ai_provider.fallback_active()
@@ -871,6 +886,34 @@ pub async fn set_ai_strategy_with(
     persist_secret_settings(kv, &store).await?;
     reload_ai_cloud_with(kv, sealer, provider).await?;
     Ok(ai_strategy_str(parsed))
+}
+
+/// V32-#2: 端点「测试连接」（无句柄形——desktop cmd / mobile FFI 同源委托）。
+/// **纯探测不写任何配置**: 候选 `None`/空串=当前有效值（`resolve_cloud_endpoint` 缺省
+/// 回填）;`Some` 须过 `normalize_cloud_endpoint_input`（非法→Err 原文,**未探测**）;
+/// key 自 KV 视图经 secret 面读出（有则 `Authorization: Bearer`,无则裸 GET）。
+/// `model` **预留不消费**（/models 不按模型过滤;签名对称免双端两套参数形）。
+pub async fn test_ai_cloud_endpoint_with(
+    kv: &dyn KVStore,
+    sealer: &dyn aurora_core::l3_domain::system_settings::SecretSealer,
+    base_url: Option<String>,
+    model: Option<String>,
+) -> Result<aurora_ai::cloud::ModelsProbe, String> {
+    let _ = &model;
+    let store = hydrate_secret_settings(kv).await?;
+    let settings = AISettings::load_from(&store, None);
+    let candidate = normalize_cloud_endpoint_input(base_url, None)?.0;
+    let base_url = match candidate {
+        Some(b) => b,
+        None => resolve_cloud_endpoint(&settings).0,
+    };
+    let key = AISettings::load_secret_from(&store, None, sealer).cloud_api_key;
+    Ok(aurora_ai::cloud::probe_models_endpoint(
+        &base_url,
+        key.as_deref(),
+        aurora_ai::cloud::ENDPOINT_TEST_TIMEOUT,
+    )
+    .await)
 }
 
 /// V31-#1: 云端点输入归一（desktop cmd / mobile FFI 同源纯函数）。
@@ -1985,6 +2028,82 @@ mod tests {
             InferenceStrategy::LocalFirst
         );
         assert_eq!(ai_strategy_str(InferenceStrategy::CloudOnly), "cloud_only");
+    }
+
+    /// V32-#2: 一次性 HTTP 桩——收到请求即回 `200 OK`;返回请求是否带 Authorization 头。
+    fn v32_2_stub_ok() -> (String, std::thread::JoinHandle<bool>) {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/v1", listener.local_addr().unwrap());
+        let handle = std::thread::spawn(move || {
+            let (mut s, _) = listener.accept().unwrap();
+            let mut buf = [0u8; 4096];
+            let n = s.read(&mut buf).unwrap_or(0);
+            let req = String::from_utf8_lossy(&buf[..n]).to_ascii_lowercase();
+            s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
+                .unwrap();
+            req.contains("authorization:")
+        });
+        (url, handle)
+    }
+
+    /// V32-#2: 「测试连接」——None/空串=当前有效值;key 在场→Bearer 随行,无 key→裸 GET;
+    /// 非法前缀=Err 未探测;`model` 预留不消费。
+    #[tokio::test]
+    async fn v32_2_test_connection_uses_effective_endpoint_and_key() {
+        let dir = tempfile::tempdir().unwrap();
+        let vault = Arc::new(LocalDekVault::load_or_create(dir.path()).unwrap());
+        let sealer = aurora_security::VaultSecretSealer::new(
+            vault,
+            Arc::new(aurora_security::crypto_provider_impl::SecurityCryptoProvider::new()),
+        );
+        let provider = aurora_ai::OllamaProvider::new("http://127.0.0.1:11434", "llama3");
+        // 有 key 环境: 存 key + 端点=桩
+        let kv = aurora_core::l1_infrastructure::storage_engine::MemoryKVStore::default();
+        let store = hydrate_secret_settings(&kv).await.unwrap();
+        AISettings {
+            cloud_api_key: Some("sk-v32-2".into()),
+            ..AISettings::default()
+        }
+        .save_secret_to(&store, SettingsLayer::User, None, &sealer)
+        .unwrap();
+        persist_secret_settings(&kv, &store).await.unwrap();
+        let (url, seen) = v32_2_stub_ok();
+        set_ai_cloud_endpoint_with(&kv, &sealer, &provider, Some(url), Some("m".into()))
+            .await
+            .unwrap();
+        // None=当前有效值（打到桩）;key 在场→Bearer 随行
+        let r = test_ai_cloud_endpoint_with(&kv, &sealer, None, None)
+            .await
+            .unwrap();
+        assert!(r.ok, "{:?}", r.err);
+        assert_eq!(r.status, Some(200));
+        assert!(seen.join().unwrap(), "key 在场→Authorization 头随行");
+        // 空串同义 + model 预留不消费
+        let (url2, seen2) = v32_2_stub_ok();
+        set_ai_cloud_endpoint_with(&kv, &sealer, &provider, Some(url2), Some("m".into()))
+            .await
+            .unwrap();
+        let r = test_ai_cloud_endpoint_with(&kv, &sealer, Some(String::new()), Some("x".into()))
+            .await
+            .unwrap();
+        assert!(r.ok, "空串=当前有效值（已切到第二桩）: {:?}", r.err);
+        assert!(seen2.join().unwrap(), "key 仍在场→Bearer 随行");
+        // 候选非法前缀=Err 原文（未探测）
+        assert_eq!(
+            test_ai_cloud_endpoint_with(&kv, &sealer, Some("ftp://x".into()), None)
+                .await
+                .unwrap_err(),
+            "端点须以 http(s):// 开头"
+        );
+        // 无 key 环境: 裸 GET 2xx→ok（无 Authorization 头）
+        let kv2 = aurora_core::l1_infrastructure::storage_engine::MemoryKVStore::default();
+        let (url3, seen3) = v32_2_stub_ok();
+        let r = test_ai_cloud_endpoint_with(&kv2, &sealer, Some(url3), None)
+            .await
+            .unwrap();
+        assert!(r.ok && r.status == Some(200));
+        assert!(!seen3.join().unwrap(), "无 key→裸 GET");
     }
 
     /// V29-#1 段二: AI secret 设置 KV 持久视图往返（跨「重启」hydrate 读回）+

@@ -24,6 +24,28 @@ pub fn endpoint_json(
 /// 降级模式（无 core/无密钥面句柄）固定 Err 文案——照 key 卡同形。
 pub const DEGRADED_ENDPOINT_ERR: &str = "降级模式无 AI 端点面";
 
+/// V32-#2 段①: 「测试连接」降级模式固定 Err 文案。
+pub const DEGRADED_ENDPOINT_TEST_ERR: &str = "降级模式无 AI 端点测试面";
+
+/// V32-#2 段①: 「测试连接」结果 JSON——`{ok,latency_ms,status}`;失败形加 `status:null`+
+/// `err`（desktop `CloudEndpointTest` 四键同形;`err` 仅在 Some 时出现）。
+pub fn endpoint_test_json(
+    ok: bool,
+    latency_ms: u64,
+    status: Option<u16>,
+    err: Option<&str>,
+) -> serde_json::Value {
+    let mut v = serde_json::json!({
+        "ok": ok,
+        "latency_ms": latency_ms,
+        "status": status,
+    });
+    if let Some(e) = err {
+        v["err"] = serde_json::Value::String(e.to_string());
+    }
+    v
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -37,6 +59,20 @@ mod tests {
         assert_eq!(v["base_url_is_default"], serde_json::json!(false));
         assert_eq!(v["model_is_default"], serde_json::json!(true));
         assert_eq!(v.as_object().map(|o| o.len()), Some(5), "ok+四键平铺");
+    }
+
+    #[test]
+    fn v32_2_endpoint_test_json_contract() {
+        let ok = endpoint_test_json(true, 123, Some(200), None);
+        assert_eq!(
+            ok,
+            serde_json::json!({"ok": true, "latency_ms": 123, "status": 200})
+        );
+        let bad = endpoint_test_json(false, 5003, None, Some("连接超时（5000ms）"));
+        assert_eq!(
+            bad,
+            serde_json::json!({"ok": false, "latency_ms": 5003, "status": null, "err": "连接超时（5000ms）"})
+        );
     }
 
     /// 归一/回填单源在 bootstrap——mobile 面锁三条关键语义（空串=回缺省、

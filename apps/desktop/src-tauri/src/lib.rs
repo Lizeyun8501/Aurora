@@ -300,6 +300,7 @@ pub fn run() {
             ai_commands::cmd_set_ai_cloud_endpoint,
             ai_commands::cmd_get_ai_strategy,
             ai_commands::cmd_set_ai_strategy,
+            ai_commands::cmd_test_ai_cloud_endpoint,
             backup_commands::cmd_backup_now,
             backup_commands::cmd_backup_status,
             ai_commands::cmd_set_ai_cloud_policy,

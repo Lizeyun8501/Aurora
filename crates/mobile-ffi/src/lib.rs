@@ -1480,6 +1480,40 @@ impl UniffiAppCore {
         })
     }
 
+    /// V32-#2 段①: 端点「测试连接」——**纯探测不写**;空串=当前有效值;非法前缀 Err
+    /// 原文（未探测）;`model` 预留不消费。JSON `{ok,latency_ms,status}` /
+    /// `{ok:false,latency_ms,status:null,err}`（降级模式=`降级模式无 AI 端点测试面`）。
+    pub fn test_cloud_endpoint(self: &Arc<Self>, base_url: String, model: String) -> String {
+        let (kv, sealer, _) = match self.ai_secret_parts() {
+            Ok(p) => p,
+            Err(_) => {
+                return crate::cloud_key::err_json(
+                    crate::cloud_endpoint::DEGRADED_ENDPOINT_TEST_ERR,
+                )
+                .to_string();
+            }
+        };
+        self.runtime.block_on(async {
+            match aurora_bootstrap::test_ai_cloud_endpoint_with(
+                kv,
+                sealer,
+                Some(base_url),
+                Some(model),
+            )
+            .await
+            {
+                Ok(r) => crate::cloud_endpoint::endpoint_test_json(
+                    r.ok,
+                    r.latency_ms,
+                    r.status,
+                    r.err.as_deref(),
+                )
+                .to_string(),
+                Err(e) => crate::cloud_key::err_json(&e).to_string(),
+            }
+        })
+    }
+
     /// DK-02 尾回收站 S2：列出回收站（软删笔记，deleted_at_ms 倒序）。
     /// fallback 模式（无 core）返回空列表。
     pub fn list_trashed(self: &Arc<Self>) -> Vec<TrashedNoteItem> {
@@ -3777,6 +3811,33 @@ pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeSetAiStrategy(
         return dk49_json_to_jstring(&mut env, &enc_err_value("jni: strategy 串提取失败"));
     };
     rust_str_to_jstring(&mut env, &core.set_ai_strategy(strategy))
+}
+
+/// V32-#2 段①: 端点「测试连接」（Java 桥 — MainActivity.testCloudEndpoint;空串=当前
+/// 有效值）。JSON 透传（`{ok,latency_ms,status[,err]}` / `{ok:false,err}`）。
+#[no_mangle]
+pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeTestCloudEndpoint(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+    base_url: JString,
+    model: JString,
+) -> jstring {
+    let core = unsafe { core_from_handle(handle) };
+    // V29-#5② 同形: 串提取失败亦 `{ok:false,err}` 非裸 null
+    let (base_url, model) = match (
+        jstring_to_rust(&mut env, &base_url),
+        jstring_to_rust(&mut env, &model),
+    ) {
+        (Some(b), Some(m)) => (b, m),
+        (None, _) => {
+            return dk49_json_to_jstring(&mut env, &enc_err_value("jni: base_url 串提取失败"))
+        }
+        (_, None) => {
+            return dk49_json_to_jstring(&mut env, &enc_err_value("jni: model 串提取失败"))
+        }
+    };
+    rust_str_to_jstring(&mut env, &core.test_cloud_endpoint(base_url, model))
 }
 
 /// V20 Phase 3: 今日专注汇总（Java 桥 — MainActivity.todayFocusSummary）。

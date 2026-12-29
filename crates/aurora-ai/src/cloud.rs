@@ -490,6 +490,80 @@ impl AIProvider for OpenAiCompatProvider {
     }
 }
 
+/// V32-#2: 端点「测试连接」探测结果（纯数据——desktop/mobile 成形各在其命令/JSON 层;
+/// 测的端点不回显: UI 已有输入值）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModelsProbe {
+    pub ok: bool,
+    pub latency_ms: u64,
+    pub status: Option<u16>,
+    pub err: Option<String>,
+}
+
+/// V32-#2: 端点连通性探测超时（UI「测试连接」按钮——不等长）。
+pub const ENDPOINT_TEST_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// V32-#2: `GET {base_url}/models` 轻探测——**不写任何配置、不建 provider**（与
+/// [`OpenAiCompatProvider`] 零耦合: 不加方法、零路由改动）。2xx→`ok`;非 2xx→
+/// `ok:false`+`status`;请求失败/超时→`ok:false`+`err`。有 key 加
+/// `Authorization: Bearer`,无 key 裸 GET（部分自建网关无需 key）。`model` 不参与
+/// （/models 不按模型过滤——调用方签名保留对称）。scheme 安全同 provider 构造: 仅
+/// http/https（调用方归一已保证,此处再拦一道——Err 不出网）。
+pub async fn probe_models_endpoint(
+    base_url: &str,
+    api_key: Option<&str>,
+    timeout: Duration,
+) -> ModelsProbe {
+    let base = base_url.trim_end_matches('/');
+    let lower = base.to_ascii_lowercase();
+    if !lower.starts_with("http://") && !lower.starts_with("https://") {
+        return ModelsProbe {
+            ok: false,
+            latency_ms: 0,
+            status: None,
+            err: Some("端点须以 http(s):// 开头".into()),
+        };
+    }
+    let started = std::time::Instant::now();
+    let latency = || started.elapsed().as_millis() as u64;
+    let client = match reqwest::Client::builder().timeout(timeout).build() {
+        Ok(c) => c,
+        Err(e) => {
+            return ModelsProbe {
+                ok: false,
+                latency_ms: latency(),
+                status: None,
+                err: Some(format!("HTTP 客户端构造失败: {e}")),
+            }
+        }
+    };
+    let mut req = client.get(format!("{base}/models"));
+    if let Some(k) = api_key.filter(|k| !k.is_empty()) {
+        req = req.bearer_auth(k);
+    }
+    match req.send().await {
+        Ok(resp) => {
+            let status = resp.status();
+            ModelsProbe {
+                ok: status.is_success(),
+                latency_ms: latency(),
+                status: Some(status.as_u16()),
+                err: None,
+            }
+        }
+        Err(e) => ModelsProbe {
+            ok: false,
+            latency_ms: latency(),
+            status: None,
+            err: Some(if e.is_timeout() {
+                format!("连接超时（{}ms）", timeout.as_millis())
+            } else {
+                e.to_string()
+            }),
+        },
+    }
+}
+
 #[cfg(test)]
 mod dk10_policy_tests {
     use super::*;
@@ -622,5 +696,67 @@ mod dk10_policy_tests {
             .expect("无工作区上下文不拦");
         assert_eq!(out, "ok");
         assert!(m.matched(), "guard 不应吞真请求（AllowCloud 必须真实触网）");
+    }
+}
+
+/// V32-#2: `/models` 探测四情形（mockito 本地桩——照 factory.rs 既有网络测法）。
+#[cfg(test)]
+mod v32_2_probe_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn v32_2_probe_2xx_without_key_is_ok() {
+        let mut server = mockito::Server::new_async().await;
+        let m = server.mock("GET", "/models").with_status(200).create();
+        let r = probe_models_endpoint(&server.url(), None, ENDPOINT_TEST_TIMEOUT).await;
+        assert!(r.ok);
+        assert_eq!(r.status, Some(200));
+        assert!(r.err.is_none());
+        m.assert();
+    }
+
+    #[tokio::test]
+    async fn v32_2_probe_sends_bearer_when_key_present() {
+        let mut server = mockito::Server::new_async().await;
+        let m = server
+            .mock("GET", "/models")
+            .match_header("authorization", "Bearer sk-v32-2")
+            .with_status(200)
+            .create();
+        let r = probe_models_endpoint(&server.url(), Some("sk-v32-2"), ENDPOINT_TEST_TIMEOUT).await;
+        assert!(r.ok);
+        m.assert();
+    }
+
+    #[tokio::test]
+    async fn v32_2_probe_401_is_not_ok_with_status() {
+        let mut server = mockito::Server::new_async().await;
+        let _m = server.mock("GET", "/models").with_status(401).create();
+        let r = probe_models_endpoint(&server.url(), Some("bad"), ENDPOINT_TEST_TIMEOUT).await;
+        assert!(!r.ok);
+        assert_eq!(r.status, Some(401));
+        assert!(r.err.is_none(), "有 HTTP 状态即以状态表达失败");
+    }
+
+    #[tokio::test]
+    async fn v32_2_probe_timeout_and_bad_scheme() {
+        // 仓库锁定的 mockito 版本无 `with_delay`——用「接受连接但不回应」的本地桩触发超时
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let hold = std::thread::spawn(move || {
+            let (_conn, _) = listener.accept().unwrap();
+            std::thread::sleep(Duration::from_millis(1500));
+        });
+        let r = probe_models_endpoint(&url, None, Duration::from_millis(300)).await;
+        assert!(!r.ok);
+        assert_eq!(r.status, None);
+        let err = r.err.unwrap();
+        assert!(err.contains("超时"), "{err}");
+        assert!(r.latency_ms >= 250, "latency_ms={}", r.latency_ms);
+        hold.join().unwrap();
+        // 非 http(s) scheme——不出网即 Err
+        let r = probe_models_endpoint("ftp://x/v1", None, ENDPOINT_TEST_TIMEOUT).await;
+        assert!(!r.ok && r.status.is_none());
+        assert_eq!(r.err.as_deref(), Some("端点须以 http(s):// 开头"));
     }
 }
