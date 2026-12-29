@@ -107,13 +107,14 @@ describe('V31-#1 段③ SettingsView AI 端点行', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('端点须以 http(s):// 开头'));
   });
 
-  it('读取失败 ok:false: 行显示「—」不谎称缺省,但 sheet alert 原文可达', async () => {
+  it('读取失败 ok:false: 行显示「—」不谎称缺省,sheet 读面「读取失败」（V32-#3 面板统一文案）', async () => {
     mockEp = { err: '降级模式无 AI 端点面' };
     installBridge();
     renderSettings();
     expect(screen.getByTestId('ai-endpoint-row')).toHaveTextContent('—');
     fireEvent.click(screen.getByTestId('ai-endpoint-row'));
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('降级模式无 AI 端点面'));
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-load-err')).toHaveTextContent('读取失败'));
+    expect(screen.queryByTestId('ai-endpoint-status')).toBeNull();
   });
 });
 
@@ -123,14 +124,14 @@ describe('V31-#1 段③ AiEndpointSheet 无桥降级', () => {
     uninstallBridge();
     const onSaved = vi.fn();
     const { rerender } = render(<AiEndpointSheet onClose={() => {}} onSaved={onSaved} />);
-    expect(screen.getByTestId('ai-endpoint-status')).toHaveTextContent('api.openai.com/v1');
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-status')).toHaveTextContent('api.openai.com/v1')); // 面板 async 读
     const bu = screen.getByLabelText('云端 AI 端点地址') as HTMLInputElement;
     fireEvent.input(bu, { target: { value: 'http://localhost:8080/v1' } });
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
     expect(localStorage.getItem('aurora.ai_endpoint_base')).toBe('http://localhost:8080/v1');
     rerender(<AiEndpointSheet onClose={() => {}} onSaved={onSaved} />);
-    expect(screen.getByTestId('ai-endpoint-status')).toHaveTextContent('localhost:8080');
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-status')).toHaveTextContent('localhost:8080')); // 面板 async 读
     expect(screen.getByTestId('ai-endpoint-status')).not.toHaveTextContent('（缺省）');
   });
 

@@ -22,6 +22,17 @@ export {
   type WriteAiStrategyFn,
 } from './AICloudStrategyPanel';
 export {
+  AICloudEndpointPanel,
+  testResultLine,
+  DEFAULT_CLOUD_BASE_URL,
+  DEFAULT_CLOUD_MODEL,
+  type CloudEndpoint,
+  type CloudEndpointTest,
+  type ReadEndpointFn,
+  type WriteEndpointFn,
+  type TestEndpointFn,
+} from './AICloudEndpointPanel';
+export {
   NoteActionsMenu,
   EncryptionBadge,
   EncErrBanner,

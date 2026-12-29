@@ -42,8 +42,8 @@ describe('V31-#1 段③ AICloudEndpointModal 契约', () => {
 
   it('缺省态: 两输入留空（placeholder 示缺省）,当前行「（缺省）」', async () => {
     renderModal(mockInvoke());
-    await waitFor(() => expect(screen.getByTestId('ai-endpoint-current')).toHaveTextContent('api.openai.com/v1'));
-    expect(screen.getByTestId('ai-endpoint-current')).toHaveTextContent('（缺省）');
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-status')).toHaveTextContent('api.openai.com/v1'));
+    expect(screen.getByTestId('ai-endpoint-status')).toHaveTextContent('（缺省）');
     expect((screen.getByLabelText('云端 AI 端点地址') as HTMLInputElement).value).toBe('');
   });
 
@@ -57,7 +57,7 @@ describe('V31-#1 段③ AICloudEndpointModal 契约', () => {
   it('保存: invoke cmd_set_ai_cloud_endpoint 参数={baseUrl, model} 原样', async () => {
     const inv = mockInvoke();
     renderModal(inv);
-    await waitFor(() => expect(screen.getByTestId('ai-endpoint-current')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-status')).toBeInTheDocument());
     fireEvent.change(screen.getByLabelText('云端 AI 端点地址'), { target: { value: 'https://proxy.internal/v1' } });
     fireEvent.change(screen.getByLabelText('云端 AI 模型名'), { target: { value: 'qwen-max' } });
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
@@ -82,22 +82,24 @@ describe('V31-#1 段③ AICloudEndpointModal 契约', () => {
   it('set reject（前缀校验）→ alert 原文不吞', async () => {
     rejectSet = '端点须以 http(s):// 开头';
     renderModal(mockInvoke());
-    await waitFor(() => expect(screen.getByTestId('ai-endpoint-current')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-status')).toBeInTheDocument());
     fireEvent.change(screen.getByLabelText('云端 AI 端点地址'), { target: { value: 'ftp://bad' } });
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('端点须以 http(s):// 开头'));
   });
 
-  it('get reject → fail-visible「读取失败」不造假缺省', async () => {
+  it('get reject → fail-visible「读取失败」不造假缺省（V32-#3 壳化后读面统一文案;Err 原文在 set/test 面）', async () => {
     rejectGet = '降级模式无 AI 端点面';
     renderModal(mockInvoke());
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('降级模式无 AI 端点面'));
-    expect(screen.queryByTestId('ai-endpoint-current')).toBeNull();
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-load-err')).toHaveTextContent('读取失败'));
+    expect(screen.queryByTestId('ai-endpoint-status')).toBeNull();
   });
 
-  it('invoke=null: 「桌面桥不可用」fail-visible', async () => {
+  it('invoke=null: 读面「读取失败」fail-visible;保存→alert「桌面桥不可用」原文', async () => {
     renderModal(null);
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('桌面桥不可用'));
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-load-err')).toHaveTextContent('读取失败'));
+    fireEvent.click(screen.getByRole('button', { name: '保存' }));
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-err')).toHaveTextContent('桌面桥不可用'));
   });
 });
 
@@ -129,7 +131,7 @@ describe('V32-#2 段③ AICloudEndpointModal 测试连接', () => {
   it('点「测试连接」: 参数=输入框值 trim（未保存）;结果行「连通 · 120ms」', async () => {
     const inv = mockInv();
     renderModal(inv);
-    await waitFor(() => expect(screen.getByTestId('ai-endpoint-current')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-status')).toBeInTheDocument());
     fireEvent.change(screen.getByLabelText('云端 AI 端点地址'), { target: { value: 'https://proxy.internal/v1' } });
     fireEvent.change(screen.getByLabelText('云端 AI 模型名'), { target: { value: 'qwen' } });
     fireEvent.click(screen.getByRole('button', { name: '测试连接' }));
@@ -142,7 +144,7 @@ describe('V32-#2 段③ AICloudEndpointModal 测试连接', () => {
     testRet = { ok: false, latency_ms: 80, status: 401, err: 'Unauthorized' };
     mockInv();
     renderModal(mockInv());
-    await waitFor(() => expect(screen.getByTestId('ai-endpoint-current')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-status')).toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', { name: '测试连接' }));
     await waitFor(() => expect(calls).toEqual([[null, null]]));
     await waitFor(() => expect(screen.getByTestId('ai-endpoint-test')).toHaveTextContent('失败 · HTTP 401 · Unauthorized'));
@@ -151,7 +153,7 @@ describe('V32-#2 段③ AICloudEndpointModal 测试连接', () => {
   it('test reject（前缀校验/降级）→ alert 原文,无结果行', async () => {
     rejectTest = '端点须以 http(s):// 开头';
     renderModal(mockInv());
-    await waitFor(() => expect(screen.getByTestId('ai-endpoint-current')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-status')).toBeInTheDocument());
     fireEvent.change(screen.getByLabelText('云端 AI 端点地址'), { target: { value: 'ftp://x' } });
     fireEvent.click(screen.getByRole('button', { name: '测试连接' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('端点须以 http(s):// 开头'));

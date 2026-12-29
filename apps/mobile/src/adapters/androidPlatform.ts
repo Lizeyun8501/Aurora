@@ -51,22 +51,10 @@ export interface AiStrategyResult {
   err?: string;
 }
 
-/** V32-#2 段③: 端点测试结果（desktop CloudEndpointTest 同契约 snake_case）;ok=false 时 status 可空。 */
-export interface CloudEndpointTest {
-  ok: boolean;
-  latency_ms: number;
-  status: number | null;
-  err: string | null;
-}
-
-/** 结果行文案（纯函数——与 desktop testResultLine 同形,测可断言）。 */
-export function testResultLine(r: CloudEndpointTest): string {
-  if (r.ok) return `✓ 连通 · ${r.latency_ms}ms`;
-  return `✗ 失败 · ${r.status ? `HTTP ${r.status}` : '无响应'}${r.err ? ` · ${r.err}` : ''}`;
-}
-
-export const DEFAULT_CLOUD_BASE_URL = 'https://api.openai.com/v1';
-export const DEFAULT_CLOUD_MODEL = 'gpt-4o-mini';
+/** V32-#3: 类型/文案下沉 shared AICloudEndpointPanel——此处再导出（mobile 既有 import 零改,双端同源）。
+ *  re-export 不引入本地绑定——本文件消费 CloudEndpointTest 须另 import（tsc TS2304 抓出）。 */
+import { DEFAULT_CLOUD_BASE_URL, DEFAULT_CLOUD_MODEL, type CloudEndpointTest } from '@aurora/ui-components';
+export { testResultLine, DEFAULT_CLOUD_BASE_URL, DEFAULT_CLOUD_MODEL, type CloudEndpointTest } from '@aurora/ui-components';
 
 export interface NoteSummary {
   id: string;
