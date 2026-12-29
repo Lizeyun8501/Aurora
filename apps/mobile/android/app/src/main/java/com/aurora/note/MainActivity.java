@@ -222,6 +222,15 @@ public class MainActivity extends Activity {
                 new Object[]{strategy == null ? "" : strategy});
         }
 
+        /** V32-#2 段③（Bravo）: 端点测试连接——纯探测不写;空串=当前生效端点;
+         *  JSON `{ok,latency_ms,status,err}` / `{ok:false,err}`。反射同理,落地自通。 */
+        @JavascriptInterface
+        public String testCloudEndpoint(String baseUrl, String model) {
+            return reflectCore("testCloudEndpoint",
+                new Class<?>[]{String.class, String.class},
+                new Object[]{baseUrl == null ? "" : baseUrl, model == null ? "" : model});
+        }
+
         /** 反射调 UniffiAppCore 同名 String 方法——异常/方法缺均 JSON err（不抛视图层）。 */
         private String reflectCore(String name, Class<?>[] types, Object[] args) {
             if (core == null) return encErrJson("core 未初始化（桥降级）");

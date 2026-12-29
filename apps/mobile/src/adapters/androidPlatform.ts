@@ -51,6 +51,20 @@ export interface AiStrategyResult {
   err?: string;
 }
 
+/** V32-#2 段③: 端点测试结果（desktop CloudEndpointTest 同契约 snake_case）;ok=false 时 status 可空。 */
+export interface CloudEndpointTest {
+  ok: boolean;
+  latency_ms: number;
+  status: number | null;
+  err: string | null;
+}
+
+/** 结果行文案（纯函数——与 desktop testResultLine 同形,测可断言）。 */
+export function testResultLine(r: CloudEndpointTest): string {
+  if (r.ok) return `✓ 连通 · ${r.latency_ms}ms`;
+  return `✗ 失败 · ${r.status ? `HTTP ${r.status}` : '无响应'}${r.err ? ` · ${r.err}` : ''}`;
+}
+
 export const DEFAULT_CLOUD_BASE_URL = 'https://api.openai.com/v1';
 export const DEFAULT_CLOUD_MODEL = 'gpt-4o-mini';
 
@@ -188,6 +202,8 @@ interface AndroidBridge {
   getAiStrategy(): string;
   /** V32-#1 段③: 设置策略 JSON `{ok,strategy}` / `{ok:false,err}`（非法/降级 Err 在 core 侧）。 */
   setAiStrategy(strategy: string): string;
+  /** V32-#2 段③: 端点测试连接 JSON `{ok,latency_ms,status,err}` / `{ok:false,err}`（空串=当前生效端点）。 */
+  testCloudEndpoint(baseUrl: string, model: string): string;
   /** DK-08 §7.3: 仅 Wi-Fi 同步开关（未初始化/异常 = false 不限制） */
   getWifiOnly(): boolean;
   setWifiOnly(on: boolean): void;
@@ -642,6 +658,36 @@ export const platform = {
     } catch (e) {
       return { ok: false, err: `存储失败：${e instanceof Error ? e.message : String(e)}` };
     }
+  },
+
+  /** V32-#2 段③: 端点测试——真桥 JSON 透传;mock 无网络——localStorage `aurora.ai_endpoint_test_mock`
+   *  为 JSON 结果串（测可控）,缺省「失败 · 无响应 · mock 无网络」。 */
+  testCloudEndpoint(baseUrl: string, model: string): CloudEndpointTest {
+    const b = bridge();
+    if (b?.testCloudEndpoint) {
+      try {
+        const r = JSON.parse(b.testCloudEndpoint(baseUrl, model)) as Record<string, unknown>;
+        if (typeof r.ok === 'boolean') {
+          return {
+            ok: r.ok === true,
+            latency_ms: typeof r.latency_ms === 'number' ? r.latency_ms : 0,
+            status: typeof r.status === 'number' ? r.status : null,
+            err: typeof r.err === 'string' ? r.err : null,
+          };
+        }
+        return { ok: false, latency_ms: 0, status: null, err: typeof r?.err === 'string' && r.err ? r.err : '桥返回缺 ok' };
+      } catch (e) {
+        return { ok: false, latency_ms: 0, status: null, err: `桥调用失败：${e instanceof Error ? e.message : String(e)}` };
+      }
+    }
+    try {
+      const raw = localStorage.getItem('aurora.ai_endpoint_test_mock');
+      if (raw) {
+        const r = JSON.parse(raw) as CloudEndpointTest;
+        return { ok: r.ok, latency_ms: r.latency_ms ?? 0, status: r.status ?? null, err: r.err ?? null };
+      }
+    } catch { /* fallthrough */ }
+    return { ok: false, latency_ms: 0, status: null, err: 'mock 无网络' };
   },
 
   listNotes(): NoteSummary[] {

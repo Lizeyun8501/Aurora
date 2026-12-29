@@ -100,3 +100,61 @@ describe('V31-#1 段③ AICloudEndpointModal 契约', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('桌面桥不可用'));
   });
 });
+
+describe('V32-#2 段③ AICloudEndpointModal 测试连接', () => {
+  let testRet: { ok: boolean; latency_ms: number; status: number | null; err: string | null } = { ok: true, latency_ms: 120, status: 200, err: null };
+  let rejectTest: string | null = null;
+  let calls: Array<[string | null, string | null]> = [];
+  function mockInv() {
+    return vi.fn(async (cmd: string, args?: Record<string, unknown>) => {
+      if (cmd === 'cmd_get_ai_cloud_endpoint') return { ...DEF };
+      if (cmd === 'cmd_test_ai_cloud_endpoint') {
+        if (rejectTest) throw new Error(rejectTest);
+        calls.push([args?.baseUrl as string | null, args?.model as string | null]);
+        return { ...testRet };
+      }
+      throw new Error(`unexpected ${cmd}`);
+    });
+  }
+  beforeEach(() => { calls = []; rejectTest = null; testRet = { ok: true, latency_ms: 120, status: 200, err: null }; });
+
+  it('testResultLine 纯函数: ok→「连通 · ms」;401→「失败 · HTTP 401 · err」;超时 status null→「无响应」', async () => {
+    const mod = await import('../../../../apps/desktop/src/components/AICloudEndpointModal');
+    expect(mod.testResultLine({ ok: true, latency_ms: 320, status: 200, err: null })).toBe('✓ 连通 · 320ms');
+    expect(mod.testResultLine({ ok: false, latency_ms: 90, status: 401, err: 'Unauthorized' })).toBe('✗ 失败 · HTTP 401 · Unauthorized');
+    expect(mod.testResultLine({ ok: false, latency_ms: 5003, status: null, err: 'timed out' })).toBe('✗ 失败 · 无响应 · timed out');
+    expect(mod.testResultLine({ ok: false, latency_ms: 1, status: null, err: null })).toBe('✗ 失败 · 无响应');
+  });
+
+  it('点「测试连接」: 参数=输入框值 trim（未保存）;结果行「连通 · 120ms」', async () => {
+    const inv = mockInv();
+    renderModal(inv);
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-current')).toBeInTheDocument());
+    fireEvent.change(screen.getByLabelText('云端 AI 端点地址'), { target: { value: 'https://proxy.internal/v1' } });
+    fireEvent.change(screen.getByLabelText('云端 AI 模型名'), { target: { value: 'qwen' } });
+    fireEvent.click(screen.getByRole('button', { name: '测试连接' }));
+    await waitFor(() => expect(calls).toEqual([['https://proxy.internal/v1', 'qwen']]));
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-test')).toHaveTextContent('连通 · 120ms'));
+    expect(inv).not.toHaveBeenCalledWith('cmd_set_ai_cloud_endpoint', expect.anything()); // 纯探测不写
+  });
+
+  it('输入框留空: 参数双 null=测当前生效端点;失败行 HTTP 401 + err 原文', async () => {
+    testRet = { ok: false, latency_ms: 80, status: 401, err: 'Unauthorized' };
+    mockInv();
+    renderModal(mockInv());
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-current')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: '测试连接' }));
+    await waitFor(() => expect(calls).toEqual([[null, null]]));
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-test')).toHaveTextContent('失败 · HTTP 401 · Unauthorized'));
+  });
+
+  it('test reject（前缀校验/降级）→ alert 原文,无结果行', async () => {
+    rejectTest = '端点须以 http(s):// 开头';
+    renderModal(mockInv());
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-current')).toBeInTheDocument());
+    fireEvent.change(screen.getByLabelText('云端 AI 端点地址'), { target: { value: 'ftp://x' } });
+    fireEvent.click(screen.getByRole('button', { name: '测试连接' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('端点须以 http(s):// 开头'));
+    expect(screen.queryByTestId('ai-endpoint-test')).toBeNull();
+  });
+});

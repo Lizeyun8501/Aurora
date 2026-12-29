@@ -133,4 +133,40 @@ describe('V31-#1 段③ AiEndpointSheet 无桥降级', () => {
     expect(screen.getByTestId('ai-endpoint-status')).toHaveTextContent('localhost:8080');
     expect(screen.getByTestId('ai-endpoint-status')).not.toHaveTextContent('（缺省）');
   });
+
+  it('V32-#2 测试连接: 无桥 mock 缺省「失败 · 无响应 · mock 无网络」;localStorage 可控→「连通 · 88ms」', async () => {
+    uninstallBridge();
+    localStorage.removeItem('aurora.ai_endpoint_test_mock');
+    render(<AiEndpointSheet onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-status')).toBeInTheDocument());
+    expect(screen.queryByTestId('ai-endpoint-test')).toBeNull(); // 未点不显
+    fireEvent.click(screen.getByRole('button', { name: '测试连接' }));
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-test')).toHaveTextContent('失败 · 无响应 · mock 无网络'));
+    localStorage.setItem('aurora.ai_endpoint_test_mock', JSON.stringify({ ok: true, latency_ms: 88, status: 200, err: null }));
+    fireEvent.click(screen.getByRole('button', { name: '测试连接' }));
+    await waitFor(() => expect(screen.getByTestId('ai-endpoint-test')).toHaveTextContent('连通 · 88ms'));
+    expect(localStorage.getItem('aurora.ai_endpoint_base')).toBeNull(); // 纯探测不写
+  });
+
+  it('V32-#2 测试连接: 真桥参数=输入框值 trim,结果透传', async () => {
+    const calls: Array<[string, string]> = [];
+    (window as unknown as { AndroidBridge: unknown }).AndroidBridge = {
+      getCloudEndpoint: () => JSON.stringify({ ok: true, ...DEF }),
+      testCloudEndpoint: (b: string, m: string) => {
+        calls.push([b, m]);
+        return JSON.stringify({ ok: false, latency_ms: 50, status: 401, err: 'Unauthorized' });
+      },
+    };
+    try {
+      render(<AiEndpointSheet onClose={() => {}} />);
+      await waitFor(() => expect(screen.getByTestId('ai-endpoint-status')).toBeInTheDocument());
+      const bu = screen.getByLabelText('云端 AI 端点地址') as HTMLInputElement;
+      fireEvent.input(bu, { target: { value: 'https://gw.example.com/v1' } });
+      fireEvent.click(screen.getByRole('button', { name: '测试连接' }));
+      await waitFor(() => expect(calls).toEqual([['https://gw.example.com/v1', '']]));
+      await waitFor(() => expect(screen.getByTestId('ai-endpoint-test')).toHaveTextContent('失败 · HTTP 401 · Unauthorized'));
+    } finally {
+      uninstallBridge();
+    }
+  });
 });

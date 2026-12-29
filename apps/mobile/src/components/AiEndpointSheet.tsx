@@ -6,7 +6,7 @@
  * （api.openai.com/v1 + gpt-4o-mini,is_default 对标注）。照 AiKeySheet 观感体系。
  */
 import React, { useEffect, useState } from 'react';
-import { platform, DEFAULT_CLOUD_BASE_URL, DEFAULT_CLOUD_MODEL, type CloudEndpoint } from '../adapters/androidPlatform';
+import { platform, DEFAULT_CLOUD_BASE_URL, DEFAULT_CLOUD_MODEL, testResultLine, type CloudEndpoint, type CloudEndpointTest } from '../adapters/androidPlatform';
 import { I } from './primitives';
 
 export function AiEndpointSheet({ onClose, onSaved }: { onClose: () => void; onSaved?: () => void }) {
@@ -16,6 +16,15 @@ export function AiEndpointSheet({ onClose, onSaved }: { onClose: () => void; onS
   const [baseUrl, setBaseUrl] = useState('');
   const [model, setModel] = useState('');
   const [busy, setBusy] = useState(false);
+  /* V32-#2 段③: 测试连接——纯探测不写;输入框空=测当前生效端点 */
+  const [testing, setTesting] = useState(false);
+  const [testRes, setTestRes] = useState<CloudEndpointTest | null>(null);
+  const test = () => {
+    setTesting(true); setErr(''); setNotice(''); setTestRes(null);
+    const r = platform.testCloudEndpoint(baseUrl.trim(), model.trim());
+    setTestRes(r);
+    setTesting(false);
+  };
 
   const load = () => {
     const r = platform.getCloudEndpoint();
@@ -68,6 +77,11 @@ export function AiEndpointSheet({ onClose, onSaved }: { onClose: () => void; onS
           </div>
           {err && <div role="alert" style={{ color: 'var(--danger)', fontSize: 12, marginBottom: 6 }}>{err}</div>}
           {notice && <div role="status" style={{ color: 'var(--success, green)', fontSize: 12, marginBottom: 6 }}>{notice}</div>}
+          {testRes && (
+            <div role="status" data-testid="ai-endpoint-test" style={{ fontSize: 12, marginBottom: 6, color: testRes.ok ? 'var(--success, green)' : 'var(--danger)' }}>
+              {testResultLine(testRes)}
+            </div>
+          )}
           <input
             className="input"
             type="url"
@@ -89,6 +103,7 @@ export function AiEndpointSheet({ onClose, onSaved }: { onClose: () => void; onS
             autoCorrect="off"
           />
           <div className="capture-actions">
+            <button className="btn btn-secondary" disabled={testing} style={{ opacity: testing ? 0.6 : 1 }} onClick={test}>{testing ? '测试中…' : '测试连接'}</button>
             <button className="btn btn-primary" disabled={busy} style={{ opacity: busy ? 0.5 : 1 }} onClick={save}>保存</button>
             <button className="btn btn-secondary" disabled={busy || (!!ep && ep.base_url_is_default && ep.model_is_default)} style={{ opacity: !busy && ep && !(ep.base_url_is_default && ep.model_is_default) ? 1 : 0.5 }} onClick={reset}>回缺省</button>
           </div>
