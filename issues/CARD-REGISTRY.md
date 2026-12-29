@@ -138,3 +138,13 @@ F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a
 | #2 | pdf worker（V29 #6 延续） | ⏳ 待 A-01②③ 真机观察 | — | Bravo | 不阻塞 |
 | #3 | mobile vitest 入 CI | ✅ CLOSED（8b2e969——TS job +步 `npx vitest run --root apps/mobile`,d2cf8b6 15/15 首跑绿） | 8b2e969 | Bravo | 纠偏: `typecheck -ws` 早已含 mobile tsc,缺口仅运行面 |
 | #4 | Android Keystore 硬件绑定 | ⏳ 另卡（TA 12-26 拍板不阻塞） | — | Leo | dek-v1 已高于卡面——增强非补债 |
+
+## V32 卡池（TA 12-29 22:54「执行 V32」一元门——草案 bravo-request-V32-池候选草案.md）
+
+| 卡 | 名称 | 状态 | commit | 执行 | 备注 |
+|---|---|---|---|---|---|
+| #1 | AI 策略切换双端+**provider 路由真消费** | 🔶 代码全链（段① Leo a349aaa 同夜落+段③ Bravo a4fcbb7——对接七项全对齐: cmd `strategy: String`/Java 壳 `getAiStrategy/setAiStrategy`/JSON `{ok,strategy}`/Err 文案逐字一致）;CI a4fcbb7 跑中——剩 TA 双端真机手测 | aed57b3（开工令）/a349aaa（段①）/a4fcbb7（段③） | Leo（OllamaProvider strategy 热替换槽+五入口 CloudOnly 转 fallback+bootstrap 单源+KV 键+cmd×2+FFI×2+Java 壳）/Bravo（shared AICloudStrategyPanel+desktop modal+mobile Sheet/行+反射桥+16 测） | **实勘: InferenceStrategy 死字段**（save_to 写视图但路由零消费,且 ai.strategy 无 KV 持久键——Leo 补入 AI_SETTINGS_KEYS 4→5 跨重启）;契约: snake_case 三值 `local_first/cloud_only/auto`;CloudOnly=五入口（embed/complete/stream_complete/chat/function_call）无条件转 fallback,无 fallback→Err「仅云端模式但云端未配置——请先设置云 AI 密钥」不静默回本地;Auto=LocalFirst 同行为如实披露（UI 标签「自动（本地优先）」）;验证: mobile vitest 21/21+tsc 0/shared 204/204（v32CloudStrategy 11）/desktop tsc 0;**解锁手测**: V31 #1「调用走新端点」前提「关 Ollama」→选「仅云端」即可;回执待 Leo 补账+bravo-note 收口 |
+| #2 | 端点「测试连接」 | ⏳ 段① 开工令待发（Leo cmd/FFI `GET {base_url}/models` 轻探测）+段③ 双端按钮 | — | Leo/Bravo | 保存前验连通;失败不阻塞保存 |
+| #3 | 端点面板 shared 化 | ⏳ | — | Bravo | 策略面板已 shared（本卡 #1 顺带先例）,端点面板 desktop modal/mobile Sheet 两份同形待抽 |
+| #4 | pdf worker（V29 #6 续） | ⏳ 待真机观察 | — | Bravo | 不阻塞 |
+| #5 | Android Keystore | 另卡 | — | Leo | TA 12-26 拍板不阻塞 |
