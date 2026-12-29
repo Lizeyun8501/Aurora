@@ -355,7 +355,9 @@ pub async fn cmd_set_ai_cloud_endpoint(
 #[tauri::command]
 pub async fn cmd_get_ai_strategy() -> Result<String, String> {
     let booted = get_booted()?;
-    booted.ai_strategy().await
+    // bootstrap 单源返回 `&'static str`——命令面统一 owned String（a349aaa CI 红:
+    // E0308 `Result<&str,_>`≠`Result<String,_>`,本机 gdk-sys 挡未抓出）。
+    booted.ai_strategy().await.map(str::to_string)
 }
 
 /// V32-#1 段①: 写 AI 推理策略——非法串 Err 原文透 UI（**未写**）;成功后热重建
@@ -365,7 +367,7 @@ pub async fn cmd_get_ai_strategy() -> Result<String, String> {
 #[tauri::command]
 pub async fn cmd_set_ai_strategy(strategy: String) -> Result<String, String> {
     let booted = get_booted()?;
-    booted.set_ai_strategy(&strategy).await
+    booted.set_ai_strategy(&strategy).await.map(str::to_string)
 }
 
 #[cfg(test)]
