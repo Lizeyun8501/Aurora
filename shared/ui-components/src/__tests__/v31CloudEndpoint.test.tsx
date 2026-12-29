@@ -9,7 +9,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import AICloudEndpointModal from '../../../../apps/desktop/src/components/AICloudEndpointModal';
+import AICloudEndpointModal, { type InvokeFn } from '../../../../apps/desktop/src/components/AICloudEndpointModal';
 
 type Ep = { base_url: string; model: string; base_url_is_default: boolean; model_is_default: boolean };
 const DEF: Ep = { base_url: 'https://api.openai.com/v1', model: 'gpt-4o-mini', base_url_is_default: true, model_is_default: true };
@@ -34,7 +34,9 @@ function mockInvoke() {
   });
 }
 
-const renderModal = (invoke: ReturnType<typeof mockInvoke> | null) =>
+// 参数按 modal InvokeFn 注解（非 ReturnType<typeof mockInvoke>——否则 V32-#2 describe 的
+// mockInv 联合返回 Mock 不可赋,TS2345;CI typecheck -ws 抓出,本机 desktop tsc 不含 shared __tests__=盲区）
+const renderModal = (invoke: InvokeFn | null) =>
   render(<AICloudEndpointModal invoke={invoke} onClose={() => {}} />);
 
 describe('V31-#1 段③ AICloudEndpointModal 契约', () => {
@@ -107,8 +109,10 @@ describe('V32-#2 段③ AICloudEndpointModal 测试连接', () => {
   let testRet: { ok: boolean; latency_ms: number; status: number | null; err: string | null } = { ok: true, latency_ms: 120, status: 200, err: null };
   let rejectTest: string | null = null;
   let calls: Array<[string | null, string | null]> = [];
-  function mockInv() {
-    return vi.fn(async (cmd: string, args?: Record<string, unknown>) => {
+  function mockInv(): (cmd: string, args?: Record<string, unknown>) => Promise<unknown> {
+    // 显式注解: 联合返回（Ep|CloudEndpointTest）对 InvokeFn `Promise<unknown>` 的 Mock 参数形
+    // `|undefined` 差致 TS2345（CI typecheck -ws 抓出;本机 desktop tsc 不含 shared __tests__=盲区）
+    return vi.fn(async (cmd: string, args?: Record<string, unknown>): Promise<unknown> => {
       if (cmd === 'cmd_get_ai_cloud_endpoint') return { ...DEF };
       if (cmd === 'cmd_test_ai_cloud_endpoint') {
         if (rejectTest) throw new Error(rejectTest);

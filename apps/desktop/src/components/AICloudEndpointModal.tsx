@@ -25,7 +25,7 @@ import {
 export { testResultLine, DEFAULT_CLOUD_BASE_URL, DEFAULT_CLOUD_MODEL } from '@aurora/ui-components';
 export type { CloudEndpoint, CloudEndpointTest };
 
-type InvokeFn = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+export type InvokeFn = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 
 export default function AICloudEndpointModal(props: { invoke: InvokeFn | null; onClose: () => void }): ReactElement {
   const { invoke, onClose } = props;
