@@ -166,6 +166,18 @@ public class UniffiAppCore {
         return nativeSetCloudEndpoint(handle, baseUrl, model);
     }
 
+    /** V32-#1 段①: AI 推理策略——JSON `{"ok":true,"strategy":"local_first|cloud_only|auto"}`
+     *  / `{"ok":false,"err":…}`（未设=缺省 local_first;desktop 命令返回同串）。 */
+    public String getAiStrategy() {
+        return nativeGetAiStrategy(handle);
+    }
+
+    /** V32-#1 段①: 写 AI 推理策略——`{"ok":true,"strategy":"<有效值>"}` /
+     *  `{"ok":false,"err":…}`（非法值原文透传;成功后云端 fallback 与策略同会话生效）。 */
+    public String setAiStrategy(String strategy) {
+        return nativeSetAiStrategy(handle, strategy);
+    }
+
     /** V20 Phase 3: 今日专注汇总（JSON 或 null） */
     public String todayFocusSummary() {
         return nativeTodayFocusSummary(handle);
@@ -588,6 +600,10 @@ public class UniffiAppCore {
     // V31-#1 段①: 云端 AI 端点面两 FFI（JSON 透传——反射桥 getCloudEndpoint/setCloudEndpoint 目标）
     private static native String nativeGetCloudEndpoint(long handle);
     private static native String nativeSetCloudEndpoint(long handle, String baseUrl, String model);
+
+    // V32-#1 段①: AI 推理策略面两 FFI（JSON 透传——反射桥 getAiStrategy/setAiStrategy 目标）
+    private static native String nativeGetAiStrategy(long handle);
+    private static native String nativeSetAiStrategy(long handle, String strategy);
     private static native String nativeTodayFocusSummary(long handle);
     private static native int nativeIsFallback(long handle);
     private static native int nativeSaveNoteContent(long handle, String noteId, String content);

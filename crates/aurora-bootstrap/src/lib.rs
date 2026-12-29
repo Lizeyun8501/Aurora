@@ -312,13 +312,18 @@ pub const AI_KEY_SEAL_ALG_KV: &str = "settings:ai.cloud_api_key.seal_alg";
 /// V30-#1 段①: 云端点两键（非 secret——明文配置;空串=未设→装配层走缺省端点）。
 pub const AI_CLOUD_BASE_URL_KV: &str = "settings:ai.cloud_base_url";
 pub const AI_CLOUD_MODEL_KV: &str = "settings:ai.cloud_model";
+/// V32-#1: 推理策略键（非 secret——明文配置 `local_first`/`cloud_only`/`auto`;
+/// **本卡补的持久键**: 此前 `ai.strategy` 仅存内存视图,save_to 后重启即回缺省）。
+pub const AI_STRATEGY_KV: &str = "settings:ai.strategy";
 /// AI 设置视图键表（KV 键 ↔ `AISettings::load_from/save` 存储键）——hydrate/persist
 /// 共用（V29-#1 secret 两键 + V30-#1 云端点两键）。表驱动: 加键只改此处。
-const AI_SETTINGS_KEYS: [(&str, &str); 4] = [
+const AI_SETTINGS_KEYS: [(&str, &str); 5] = [
     (AI_KEY_SEALED_KV, CLOUD_API_KEY_SEALED),
     (AI_KEY_SEAL_ALG_KV, CLOUD_API_KEY_SEAL_ALG),
     (AI_CLOUD_BASE_URL_KV, "ai.cloud_base_url"),
     (AI_CLOUD_MODEL_KV, "ai.cloud_model"),
+    // V32-#1: 策略（恒有值——非 Option,hydrate 未落则走 AISettings 缺省 local_first）
+    (AI_STRATEGY_KV, "ai.strategy"),
 ];
 
 /// V30-#1: 云 provider 构造单源（启动装配与热替换同形）——**一元门**: key 已设即建
@@ -474,6 +479,25 @@ impl BootedApp {
             self.ai_provider.as_ref(),
             base_url,
             model,
+        )
+        .await
+    }
+
+    /// V32-#1: 当前策略契约串（KV 现读;未设=缺省 `local_first`;Err=视图不可读）。
+    pub async fn ai_strategy(&self) -> Result<&'static str, String> {
+        let store = self.settings_store().await?;
+        Ok(ai_strategy_str(
+            AISettings::load_from(&store, None).strategy,
+        ))
+    }
+
+    /// V32-#1: 写策略+热重建（desktop cmd 入口——无句柄形同源委托;Ok=有效值串）。
+    pub async fn set_ai_strategy(&self, strategy: &str) -> Result<&'static str, String> {
+        set_ai_strategy_with(
+            self.core.kv_store.as_ref(),
+            self.secret_sealer.as_ref(),
+            self.ai_provider.as_ref(),
+            strategy,
         )
         .await
     }
@@ -798,7 +822,55 @@ pub async fn reload_ai_cloud_with(
     persist_secret_settings(kv, &store).await?;
     let cloud = build_cloud_provider(&ai);
     provider.set_fallback(cloud);
+    // V32-#1: 策略与 fallback **一源同刷**（cloud_active 与否无关——strategy 槽恒设）。
+    provider.set_strategy(ai.strategy);
     Ok(provider.fallback_active())
+}
+
+/// V32-#1: 策略串→枚举（契约串=serde snake_case 三值;非法→Err 原文透 UI,**未写**）。
+pub fn parse_ai_strategy(
+    s: &str,
+) -> Result<aurora_core::l3_domain::ai_system::InferenceStrategy, String> {
+    use aurora_core::l3_domain::ai_system::InferenceStrategy;
+    match s.trim() {
+        "local_first" => Ok(InferenceStrategy::LocalFirst),
+        "cloud_only" => Ok(InferenceStrategy::CloudOnly),
+        "auto" => Ok(InferenceStrategy::Auto),
+        _ => Err("策略须为 local_first / cloud_only / auto".into()),
+    }
+}
+
+/// V32-#1: 策略枚举→契约串（与 serde snake_case 同形;两端 JSON/命令返回面共用）。
+pub fn ai_strategy_str(s: aurora_core::l3_domain::ai_system::InferenceStrategy) -> &'static str {
+    use aurora_core::l3_domain::ai_system::InferenceStrategy;
+    match s {
+        InferenceStrategy::LocalFirst => "local_first",
+        InferenceStrategy::CloudOnly => "cloud_only",
+        InferenceStrategy::Auto => "auto",
+    }
+}
+
+/// V32-#1: 无句柄形策略写回+热重建（`BootedApp::set_ai_strategy` 同源委托;mobile-ffi
+/// 三件直传——与 `set_ai_cloud_endpoint_with` 同族）。时序: 解析（Err=未写）→KV 现读
+/// 视图→`save_to`（User 层;`ai.strategy` 恒有值——**无清键坑**;save_to 不写
+/// cloud_api_key）→KV 持久（`settings:ai.strategy` 在 `AI_SETTINGS_KEYS` 表内）→
+/// `reload_ai_cloud_with`（fallback 与 strategy 一源同刷）。返回=有效值串。
+pub async fn set_ai_strategy_with(
+    kv: &dyn KVStore,
+    sealer: &dyn aurora_core::l3_domain::system_settings::SecretSealer,
+    provider: &aurora_ai::OllamaProvider,
+    strategy: &str,
+) -> Result<&'static str, String> {
+    let parsed = parse_ai_strategy(strategy)?;
+    let store = hydrate_secret_settings(kv).await?;
+    let next = AISettings {
+        strategy: parsed.clone(),
+        ..AISettings::load_from(&store, None)
+    };
+    next.save_to(&store, SettingsLayer::User, None);
+    persist_secret_settings(kv, &store).await?;
+    reload_ai_cloud_with(kv, sealer, provider).await?;
+    Ok(ai_strategy_str(parsed))
 }
 
 /// V31-#1: 云端点输入归一（desktop cmd / mobile FFI 同源纯函数）。
@@ -961,6 +1033,8 @@ fn build_app_core(
     let endpoint_view = AISettings::load_from(&secret_settings, None);
     core_settings.ai.cloud_base_url = endpoint_view.cloud_base_url;
     core_settings.ai.cloud_model = endpoint_view.cloud_model;
+    // V32-#1: 策略初值（KV 持久 `settings:ai.strategy`;未设=缺省 local_first）。
+    core_settings.ai.strategy = endpoint_view.strategy;
     // 惰性迁移写回（dek-v1→keychain-v1 / legacy 直迁）经 KV 持久;失败仅 warn
     // （内存态有效,下次启动重试——迁移幂等）。
     if let Err(e) = persist_secret_settings_blocking(kv_store.as_ref(), &secret_settings) {
@@ -1855,6 +1929,62 @@ mod tests {
             provider.fallback_active(),
             "reload 调用后 key 仍在→端点改动不丢激活"
         );
+    }
+
+    /// V32-#1: 三值往返（跨「重启」hydrate 读回——持久键 `settings:ai.strategy`）
+    /// +reload 后 provider 策略变 + 非法值 Err 未写。
+    #[tokio::test]
+    async fn v32_1_strategy_roundtrip_reload_and_invalid() {
+        use aurora_core::l3_domain::ai_system::InferenceStrategy;
+        let dir = tempfile::tempdir().unwrap();
+        let vault = Arc::new(LocalDekVault::load_or_create(dir.path()).unwrap());
+        let sealer = aurora_security::VaultSecretSealer::new(
+            vault,
+            Arc::new(aurora_security::crypto_provider_impl::SecurityCryptoProvider::new()),
+        );
+        let kv = aurora_core::l1_infrastructure::storage_engine::MemoryKVStore::default();
+        let provider = aurora_ai::OllamaProvider::new("http://127.0.0.1:11434", "llama3");
+        assert_eq!(
+            provider.strategy(),
+            InferenceStrategy::LocalFirst,
+            "缺省=本地优先"
+        );
+        for (s, expected) in [
+            ("cloud_only", InferenceStrategy::CloudOnly),
+            ("auto", InferenceStrategy::Auto),
+            ("local_first", InferenceStrategy::LocalFirst),
+        ] {
+            assert_eq!(
+                set_ai_strategy_with(&kv, &sealer, &provider, s)
+                    .await
+                    .unwrap(),
+                s
+            );
+            assert_eq!(provider.strategy(), expected, "reload 后策略变: {s}");
+            assert_eq!(
+                kv.get(AI_STRATEGY_KV).await.unwrap(),
+                Some(s.as_bytes().to_vec())
+            );
+            let reboot = hydrate_secret_settings(&kv).await.unwrap();
+            assert_eq!(
+                AISettings::load_from(&reboot, None).strategy,
+                expected,
+                "跨重启读回: {s}"
+            );
+        }
+        // 非法值=Err 未写（仍是上一次有效值）
+        assert_eq!(
+            set_ai_strategy_with(&kv, &sealer, &provider, "yolo")
+                .await
+                .unwrap_err(),
+            "策略须为 local_first / cloud_only / auto"
+        );
+        let view = hydrate_secret_settings(&kv).await.unwrap();
+        assert_eq!(
+            AISettings::load_from(&view, None).strategy,
+            InferenceStrategy::LocalFirst
+        );
+        assert_eq!(ai_strategy_str(InferenceStrategy::CloudOnly), "cloud_only");
     }
 
     /// V29-#1 段二: AI secret 设置 KV 持久视图往返（跨「重启」hydrate 读回）+

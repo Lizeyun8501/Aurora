@@ -39,6 +39,7 @@ use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
 use tracing::{debug, warn};
 
+use aurora_core::l3_domain::ai_system::InferenceStrategy;
 use aurora_core::traits::ai_provider::{
     AIProvider, ChatOptions, CompletionOptions, Message, Tool, ToolCall,
 };
@@ -51,6 +52,8 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 /// 不可用且无 fallback 时统一返回的 Err 文案。
 const NO_PROVIDER_MSG: &str = "Ollama not running and no cloud provider configured";
+/// V32-#1: `cloud_only` 而云端未配置——Err 文案（**不静默回本地**: 用户选了仅云端）。
+const CLOUD_ONLY_NO_FALLBACK_MSG: &str = "仅云端模式但云端未配置——请先设置云 AI 密钥";
 
 /// 通过 Ollama HTTP API 实现的本地 AIProvider。
 ///
@@ -63,6 +66,12 @@ pub struct OllamaProvider {
     /// V30-#1 段③: 云端 fallback——**热替换槽**（设置保存后重建 provider,同会话
     /// 即时生效,无需重启）。读取一律快照式克隆（锁不跨 await 持有）。
     fallback: RwLock<Option<Arc<dyn AIProvider>>>,
+    /// V32-#1: 推理策略——**热替换槽**（与 `fallback` 同源同刷: bootstrap
+    /// `reload_ai_cloud_with`/启动装配注入）。`CloudOnly`=各方法入口**无条件**转
+    /// fallback（本地 available 也转;无 fallback→Err 不静默回本地）;`LocalFirst`/`Auto`
+    /// =现状（本地不可用才转——Auto 与 LocalFirst 同行为: 枚举注释语义重叠,本卡不扩
+    /// 「智能选路」,UI 文案「自动（本地优先）」如实）。
+    strategy: RwLock<InferenceStrategy>,
 }
 
 // ----- Ollama HTTP 请求/响应 DTOs（不对外暴露） -----
@@ -208,6 +217,7 @@ impl OllamaProvider {
             client,
             available,
             fallback: RwLock::new(fallback),
+            strategy: RwLock::new(InferenceStrategy::LocalFirst),
         }
     }
 
@@ -259,6 +269,39 @@ impl OllamaProvider {
         self.fallback_snapshot().is_some()
     }
 
+    /// V32-#1: 策略热替换（设置保存/启动装配——与 fallback 同刷）。
+    pub fn set_strategy(&self, strategy: InferenceStrategy) {
+        *self.strategy.write().unwrap_or_else(|e| e.into_inner()) = strategy;
+    }
+
+    /// V32-#1: 当前策略快照。
+    pub fn strategy(&self) -> InferenceStrategy {
+        self.strategy
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+    }
+
+    /// V32-#1: 本入口是否转 fallback——`CloudOnly` 无条件;否则本地不可用才转。
+    fn use_fallback(&self) -> bool {
+        match self.strategy() {
+            InferenceStrategy::CloudOnly => true,
+            InferenceStrategy::LocalFirst | InferenceStrategy::Auto => {
+                !self.available.load(Ordering::Relaxed)
+            }
+        }
+    }
+
+    /// V32-#1: 需转 fallback 而无 fallback 的 Err——`CloudOnly` 给专属文案,其余沿用
+    /// 「未运行且无云端」。
+    fn no_route(&self) -> aurora_core::Error {
+        if self.strategy() == InferenceStrategy::CloudOnly {
+            aurora_core::Error::AiInference(CLOUD_ONLY_NO_FALLBACK_MSG.to_string())
+        } else {
+            Self::no_provider()
+        }
+    }
+
     /// 当前 fallback 快照（Arc 克隆——调用点不跨 await 持锁;poison 取内部值不 panic）。
     fn fallback_snapshot(&self) -> Option<Arc<dyn AIProvider>> {
         self.fallback
@@ -302,10 +345,10 @@ async fn probe_once(client: &reqwest::Client, url: &str, flag: &AtomicBool) {
 #[async_trait]
 impl AIProvider for OllamaProvider {
     async fn embed(&self, texts: &[&str]) -> Result<Vec<Vec<f32>>, aurora_core::Error> {
-        if !self.available.load(Ordering::Relaxed) {
+        if self.use_fallback() {
             return match self.fallback_snapshot() {
                 Some(fb) => fb.embed(texts).await,
-                None => Err(Self::no_provider()),
+                None => Err(self.no_route()),
             };
         }
         // 顺序逐条发请求：Ollama `/api/embeddings` 一次只接受一个 prompt，
@@ -347,10 +390,10 @@ impl AIProvider for OllamaProvider {
         prompt: &str,
         opts: &CompletionOptions,
     ) -> Result<String, aurora_core::Error> {
-        if !self.available.load(Ordering::Relaxed) {
+        if self.use_fallback() {
             return match self.fallback_snapshot() {
                 Some(fb) => fb.complete(prompt, opts).await,
-                None => Err(Self::no_provider()),
+                None => Err(self.no_route()),
             };
         }
         let req = GenerateReq {
@@ -393,13 +436,14 @@ impl AIProvider for OllamaProvider {
         // 同步签名下做 async HTTP：在当前 tokio runtime 上 block_on 流式调用。
         // 没有 runtime 时（Handle::try_current 失败）退化为 `complete()` 一次性
         // + 按空格切分（与 MockAIProvider 一致），避免在 trait 同步签名里 panic。
-        if !self.available.load(Ordering::Relaxed) {
+        if self.use_fallback() {
             match self.fallback_snapshot() {
                 Some(fb) => return fb.stream_complete(prompt, opts, callback),
                 None => {
                     warn!(
-                        "OllamaProvider::stream_complete unavailable and no fallback; \
-                         firing nothing"
+                        strategy = ?self.strategy(),
+                        "OllamaProvider::stream_complete routes to fallback (unavailable or \
+                         cloud_only) but none configured; firing nothing"
                     );
                     return;
                 }
@@ -454,10 +498,10 @@ impl AIProvider for OllamaProvider {
         messages: &[Message],
         opts: &ChatOptions,
     ) -> Result<String, aurora_core::Error> {
-        if !self.available.load(Ordering::Relaxed) {
+        if self.use_fallback() {
             return match self.fallback_snapshot() {
                 Some(fb) => fb.chat(messages, opts).await,
-                None => Err(Self::no_provider()),
+                None => Err(self.no_route()),
             };
         }
         // trait Message → Ollama 期望的 ChatMsg。role/content lifespan 不同，先
@@ -510,10 +554,10 @@ impl AIProvider for OllamaProvider {
         prompt: &str,
         tools: &[Tool],
     ) -> Result<ToolCall, aurora_core::Error> {
-        if !self.available.load(Ordering::Relaxed) {
+        if self.use_fallback() {
             return match self.fallback_snapshot() {
                 Some(fb) => fb.function_call(prompt, tools).await,
-                None => Err(Self::no_provider()),
+                None => Err(self.no_route()),
             };
         }
         // Ollama 0.4+ 支持 tool calling；不支持/未拉模型时响应里没有 `tool_calls`，
@@ -675,5 +719,166 @@ fn validate_url_scheme(url: &str) -> Result<(), String> {
             "URL must start with http:// or https://, got: {}",
             url
         ))
+    }
+}
+
+/// V32-#1: 策略路由**行为级**测——计数 mock fallback;本地 base_url 指向不可达端口
+/// （LocalFirst/Auto 且本地「available」时不触 fallback,走本地→连接拒绝 Err）。
+#[cfg(test)]
+mod strategy_tests {
+    use super::*;
+    use aurora_core::traits::ai_provider::{
+        ChatOptions, CompletionOptions, Message, Tool, ToolCall,
+    };
+    use std::sync::atomic::AtomicUsize;
+
+    #[derive(Default)]
+    struct CountingFallback {
+        calls: AtomicUsize,
+    }
+
+    #[async_trait]
+    impl AIProvider for CountingFallback {
+        async fn embed(&self, _texts: &[&str]) -> Result<Vec<Vec<f32>>, aurora_core::Error> {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            Ok(vec![vec![0.0]])
+        }
+        async fn complete(
+            &self,
+            _prompt: &str,
+            _opts: &CompletionOptions,
+        ) -> Result<String, aurora_core::Error> {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            Ok("from-fallback".into())
+        }
+        fn stream_complete(
+            &self,
+            _prompt: &str,
+            _opts: &CompletionOptions,
+            callback: Box<dyn Fn(String) + Send + Sync>,
+        ) {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            callback("from-fallback".into());
+        }
+        async fn chat(
+            &self,
+            _messages: &[Message],
+            _opts: &ChatOptions,
+        ) -> Result<String, aurora_core::Error> {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            Ok("from-fallback".into())
+        }
+        async fn function_call(
+            &self,
+            _prompt: &str,
+            _tools: &[Tool],
+        ) -> Result<ToolCall, aurora_core::Error> {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            Err(aurora_core::Error::AiInference("not supported".into()))
+        }
+        fn is_available(&self) -> bool {
+            true
+        }
+    }
+
+    fn opts() -> CompletionOptions {
+        CompletionOptions {
+            max_tokens: None,
+            temperature: None,
+            top_p: None,
+            stop: None,
+        }
+    }
+
+    /// 本地「available」的 provider（base_url=不可达端口: 走本地即连接拒绝 Err）。
+    fn provider_with(fallback: Option<Arc<dyn AIProvider>>) -> OllamaProvider {
+        let p = OllamaProvider::new_with_fallback("http://127.0.0.1:9", "m", fallback);
+        p.set_available_for_test(true);
+        p
+    }
+
+    #[tokio::test]
+    async fn v32_1_cloud_only_routes_to_fallback_even_when_local_available() {
+        let fb = Arc::new(CountingFallback::default());
+        let p = provider_with(Some(fb.clone() as Arc<dyn AIProvider>));
+        assert_eq!(p.strategy(), InferenceStrategy::LocalFirst, "缺省=本地优先");
+        p.set_strategy(InferenceStrategy::CloudOnly);
+        let out = p.complete("x", &opts()).await.unwrap();
+        assert_eq!(out, "from-fallback");
+        assert_eq!(
+            fb.calls.load(Ordering::SeqCst),
+            1,
+            "CloudOnly 无条件转 fallback"
+        );
+        p.set_strategy(InferenceStrategy::LocalFirst);
+        assert!(
+            p.complete("x", &opts()).await.is_err(),
+            "本地 available→走本地（不可达→Err）"
+        );
+        assert_eq!(
+            fb.calls.load(Ordering::SeqCst),
+            1,
+            "LocalFirst 不转 fallback"
+        );
+        p.set_strategy(InferenceStrategy::Auto);
+        assert!(p.complete("x", &opts()).await.is_err());
+        assert_eq!(
+            fb.calls.load(Ordering::SeqCst),
+            1,
+            "Auto 与 LocalFirst 同行为"
+        );
+    }
+
+    #[tokio::test]
+    async fn v32_1_cloud_only_without_fallback_errors_with_hint() {
+        let p = provider_with(None);
+        p.set_strategy(InferenceStrategy::CloudOnly);
+        let e = p.complete("x", &opts()).await.unwrap_err();
+        assert!(
+            e.to_string().contains("仅云端模式但云端未配置"),
+            "cloud_only 无 fallback=专属文案（不静默回本地）: {e}"
+        );
+        p.set_strategy(InferenceStrategy::LocalFirst);
+        let e = p.complete("x", &opts()).await.unwrap_err();
+        assert!(
+            !e.to_string().contains("仅云端模式"),
+            "LocalFirst 不套用 cloud_only 文案: {e}"
+        );
+    }
+
+    /// 五入口同转: embed/complete/chat/function_call/stream_complete。
+    #[tokio::test]
+    async fn v32_1_all_entries_honor_cloud_only() {
+        let fb = Arc::new(CountingFallback::default());
+        let p = provider_with(Some(fb.clone() as Arc<dyn AIProvider>));
+        p.set_strategy(InferenceStrategy::CloudOnly);
+        let _ = p.embed(&["a"]).await.unwrap();
+        let _ = p.complete("x", &opts()).await.unwrap();
+        let _ = p
+            .chat(
+                &[],
+                &ChatOptions {
+                    max_tokens: None,
+                    temperature: None,
+                },
+            )
+            .await
+            .unwrap();
+        assert!(
+            p.function_call("x", &[]).await.is_err(),
+            "mock 的 function_call 返回 Err——仍计一次调用"
+        );
+        // 回调为 `Fn` + 装箱 `'static`——经 Arc<Mutex> 捕获收集流式输出
+        let got = Arc::new(std::sync::Mutex::new(String::new()));
+        let sink = got.clone();
+        p.stream_complete(
+            "x",
+            &opts(),
+            Box::new(move |s| {
+                sink.lock().unwrap_or_else(|e| e.into_inner()).push_str(&s);
+            }),
+        );
+        assert_eq!(*got.lock().unwrap(), "from-fallback");
+        assert_eq!(fb.calls.load(Ordering::SeqCst), 5, "五入口全转 fallback");
     }
 }

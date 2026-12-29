@@ -42,6 +42,8 @@ pub mod network_state;
 mod cloud_key;
 // V31-#1 段①: 云端 AI 端点面纯函数（JSON 成形——归一/回填/清键在 bootstrap 单源）
 mod cloud_endpoint;
+// V32-#1 段①: AI 推理策略面纯函数（JSON 成形——解析/持久/热重建在 bootstrap 单源）
+mod ai_strategy;
 
 // ===========================================================================
 // 类型定义（UniFFI 兼容）
@@ -1428,6 +1430,52 @@ impl UniffiAppCore {
             {
                 Ok(_) => enc_result_json(true, None),
                 Err(e) => enc_result_json(false, Some(&e)),
+            }
+        })
+    }
+
+    /// V32-#1 段①: AI 推理策略（契约串 `local_first`/`cloud_only`/`auto`;未设=缺省
+    /// `local_first`）——JSON `{ok,strategy}` / `{ok:false,err}`（降级模式=
+    /// `降级模式无 AI 策略面`;契约=desktop `cmd_get_ai_strategy` 同串）。
+    pub fn get_ai_strategy(self: &Arc<Self>) -> String {
+        let (kv, _, _) = match self.ai_secret_parts() {
+            Ok(p) => p,
+            Err(_) => {
+                return crate::cloud_key::err_json(crate::ai_strategy::DEGRADED_STRATEGY_ERR)
+                    .to_string();
+            }
+        };
+        self.runtime.block_on(async {
+            let store = match aurora_bootstrap::hydrate_secret_settings(kv).await {
+                Ok(s) => s,
+                Err(e) => {
+                    return crate::cloud_key::err_json(&format!("AI 设置视图读取失败: {e}"))
+                        .to_string();
+                }
+            };
+            let strategy =
+                aurora_core::l3_domain::system_settings::AISettings::load_from(&store, None)
+                    .strategy;
+            crate::ai_strategy::strategy_json(aurora_bootstrap::ai_strategy_str(strategy))
+                .to_string()
+        })
+    }
+
+    /// V32-#1 段①: 写 AI 推理策略——非法串 Err 原文透传（未写）;成功后热重建
+    /// （fallback 与策略一源同刷）。返回 `{"ok":true,"strategy":"<有效值>"}` /
+    /// `{"ok":false,"err":<原文>}`。
+    pub fn set_ai_strategy(self: &Arc<Self>, strategy: String) -> String {
+        let (kv, sealer, provider) = match self.ai_secret_parts() {
+            Ok(p) => p,
+            Err(_) => {
+                return crate::cloud_key::err_json(crate::ai_strategy::DEGRADED_STRATEGY_ERR)
+                    .to_string();
+            }
+        };
+        self.runtime.block_on(async {
+            match aurora_bootstrap::set_ai_strategy_with(kv, sealer, provider, &strategy).await {
+                Ok(s) => crate::ai_strategy::strategy_json(s).to_string(),
+                Err(e) => crate::cloud_key::err_json(&e).to_string(),
             }
         })
     }
@@ -3700,6 +3748,35 @@ pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeSetCloudEndpoint
         }
     };
     rust_str_to_jstring(&mut env, &core.set_cloud_endpoint(base_url, model))
+}
+
+/// V32-#1 段①: AI 推理策略读（Java 桥 — MainActivity.getAiStrategy;反射桥目标
+/// `core.getAiStrategy()`）。JSON 透传（`{ok,strategy}` / `{ok:false,err}`）。
+#[no_mangle]
+pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeGetAiStrategy(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+) -> jstring {
+    let core = unsafe { core_from_handle(handle) };
+    rust_str_to_jstring(&mut env, &core.get_ai_strategy())
+}
+
+/// V32-#1 段①: AI 推理策略写（Java 桥 — MainActivity.setAiStrategy）。
+/// JSON 透传（`{ok,strategy}` / `{ok:false,err:<原文>}`——Err 原文透传）。
+#[no_mangle]
+pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeSetAiStrategy(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+    strategy: JString,
+) -> jstring {
+    let core = unsafe { core_from_handle(handle) };
+    // V29-#5② 同形: 串提取失败亦 `{ok:false,err}` 非裸 null
+    let Some(strategy) = jstring_to_rust(&mut env, &strategy) else {
+        return dk49_json_to_jstring(&mut env, &enc_err_value("jni: strategy 串提取失败"));
+    };
+    rust_str_to_jstring(&mut env, &core.set_ai_strategy(strategy))
 }
 
 /// V20 Phase 3: 今日专注汇总（Java 桥 — MainActivity.todayFocusSummary）。

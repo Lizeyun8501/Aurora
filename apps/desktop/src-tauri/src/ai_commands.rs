@@ -350,9 +350,42 @@ pub async fn cmd_set_ai_cloud_endpoint(
     Ok(())
 }
 
+/// V32-#1 段①: 读 AI 推理策略（契约串 `local_first`/`cloud_only`/`auto`;未设=缺省
+/// `local_first`;Err=视图不可读）。
+#[tauri::command]
+pub async fn cmd_get_ai_strategy() -> Result<String, String> {
+    let booted = get_booted()?;
+    booted.ai_strategy().await
+}
+
+/// V32-#1 段①: 写 AI 推理策略——非法串 Err 原文透 UI（**未写**）;成功后热重建
+/// （fallback 与策略一源同刷,同会话生效）;Ok=有效值串。
+/// `cloud_only`=本地 Ollama 可用也走云端（云端未配置→调用时 Err 提示设密钥）;
+/// `auto` 现阶段与 `local_first` 同行为（本地优先）。
+#[tauri::command]
+pub async fn cmd_set_ai_strategy(strategy: String) -> Result<String, String> {
+    let booted = get_booted()?;
+    booted.set_ai_strategy(&strategy).await
+}
+
 #[cfg(test)]
 mod v29_1_3b_tests {
     use super::*;
+
+    /// V32-#1: 策略契约串三值往返+非法值文案（单源在 bootstrap——此处锁命令返回面）。
+    #[test]
+    fn v32_1_strategy_contract_strings() {
+        for s in ["local_first", "cloud_only", "auto"] {
+            assert_eq!(
+                aurora_bootstrap::ai_strategy_str(aurora_bootstrap::parse_ai_strategy(s).unwrap()),
+                s
+            );
+        }
+        assert_eq!(
+            aurora_bootstrap::parse_ai_strategy(" yolo ").unwrap_err(),
+            "策略须为 local_first / cloud_only / auto"
+        );
+    }
 
     /// V31-#1: `CloudEndpoint` serde 契约——四键 snake_case 平铺（Tauri 命令返回面）。
     #[test]
