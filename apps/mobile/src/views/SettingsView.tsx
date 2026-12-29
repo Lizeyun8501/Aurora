@@ -3,7 +3,7 @@
  * 壳保留导航/状态注入/路由;视图自持渲染（视图=布局与胶水语义）。
  */
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { platform, type CloudKeyStatus, type CloudEndpoint } from '../adapters/androidPlatform';
+import { platform, type CloudKeyStatus, type CloudEndpoint, type AiStrategyResult } from '../adapters/androidPlatform';
 import {
   THEME_WHITELIST, THEME_DEFAULTS, THEME_PRESETS,
   validateTheme, applyTheme, clearTheme, exportThemeJSON, importThemeJSON,
@@ -13,6 +13,8 @@ import { I, NoteCard, relativeTime, type Task } from '../components/primitives';
 import { SyncPanel, WifiOnlyRow } from './SyncBits';
 import { AiKeySheet } from '../components/AiKeySheet';
 import { AiEndpointSheet } from '../components/AiEndpointSheet';
+import { AiStrategySheet } from '../components/AiStrategySheet';
+import { AI_STRATEGY_LABEL, parseAiStrategy } from '@aurora/ui-components';
 
 export function SettingsView({ theme, onTheme, showToast }: {
   theme: 'light' | 'dark' | 'system';
@@ -34,6 +36,12 @@ export function SettingsView({ theme, onTheme, showToast }: {
   useEffect(() => {
     const r = platform.getCloudEndpoint();
     setAiEp(r.ok ? (r.endpoint ?? null) : null);
+  }, []);
+  /* V32-#1 段③: AI 策略行（读取失败 null——不造假缺省） */
+  const [aiStOpen, setAiStOpen] = useState(false);
+  const [aiSt, setAiSt] = useState<AiStrategyResult | null>(null);
+  useEffect(() => {
+    setAiSt(platform.getAiStrategy());
   }, []);
   /* ── A-11: 自定义主题（白名单覆盖——双端同源 VM）────────────── */
   const [customOv, setCustomOv] = useState<ThemeOverrides>(() => {
@@ -228,6 +236,16 @@ export function SettingsView({ theme, onTheme, showToast }: {
               {!aiKey?.has_key ? '未配置' : aiKey.active ? `已激活 ${aiKey.masked}` : `已配置 ${aiKey.masked}`}
             </span>
           </div>
+          {/* V32-#1 段③: 策略行——读取失败「—」/非法串「读取失败」/标签 */}
+          <div className="settings-row" onClick={() => setAiStOpen(true)} data-testid="ai-strategy-row">
+            <span className="settings-row-icon">🧭</span>
+            <span className="settings-row-label">AI 策略</span>
+            <span className="settings-value">
+              {!aiSt ? '—' : !aiSt.ok ? '读取失败'
+                : parseAiStrategy(aiSt.strategy) ? AI_STRATEGY_LABEL[parseAiStrategy(aiSt.strategy) as NonNullable<ReturnType<typeof parseAiStrategy>>]
+                : '读取失败'}
+            </span>
+          </div>
           {/* V31-#1 段③: 端点行——缺省「OpenAI 缺省」/自定义 host+model */}
           <div className="settings-row" onClick={() => setAiEpOpen(true)} data-testid="ai-endpoint-row">
             <span className="settings-row-icon">🌐</span>
@@ -284,6 +302,13 @@ export function SettingsView({ theme, onTheme, showToast }: {
             const r = platform.getCloudApiKeyStatus();
             setAiKey(r.ok ? (r.status ?? null) : null);
           }}
+        />
+      )}
+      {/* V32-#1 段③: 策略浮层（shared 面板——写后 onSaved 刷新行） */}
+      {aiStOpen && (
+        <AiStrategySheet
+          onClose={() => setAiStOpen(false)}
+          onSaved={() => setAiSt(platform.getAiStrategy())}
         />
       )}
       {/* V31-#1 段③: 端点浮层（保存/回缺省后 onSaved 刷新行） */}

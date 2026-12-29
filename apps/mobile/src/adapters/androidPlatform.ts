@@ -44,6 +44,13 @@ export interface CloudEndpointResult {
   err?: string;
 }
 
+/** V32-#1 段③: AI 策略读结果（策略串 snake_case 三值——契约=shared AiStrategy/parseAiStrategy）。 */
+export interface AiStrategyResult {
+  ok: boolean;
+  strategy?: string;
+  err?: string;
+}
+
 export const DEFAULT_CLOUD_BASE_URL = 'https://api.openai.com/v1';
 export const DEFAULT_CLOUD_MODEL = 'gpt-4o-mini';
 
@@ -177,6 +184,10 @@ interface AndroidBridge {
   getCloudEndpoint(): string;
   /** V31-#1 段③: 设置端点——**空串=回缺省**;JSON `{"ok":true}` / `{"ok":false,"err"}`。 */
   setCloudEndpoint(baseUrl: string, model: string): string;
+  /** V32-#1 段③: AI 策略读 JSON `{ok,strategy}`（snake_case 三值）/ `{ok:false,err}`。 */
+  getAiStrategy(): string;
+  /** V32-#1 段③: 设置策略 JSON `{ok,strategy}` / `{ok:false,err}`（非法/降级 Err 在 core 侧）。 */
+  setAiStrategy(strategy: string): string;
   /** DK-08 §7.3: 仅 Wi-Fi 同步开关（未初始化/异常 = false 不限制） */
   getWifiOnly(): boolean;
   setWifiOnly(on: boolean): void;
@@ -584,6 +595,50 @@ export const platform = {
       if (model) localStorage.setItem('aurora.ai_endpoint_model', model);
       else localStorage.removeItem('aurora.ai_endpoint_model');
       return { ok: true };
+    } catch (e) {
+      return { ok: false, err: `存储失败：${e instanceof Error ? e.message : String(e)}` };
+    }
+  },
+
+  /** V32-#1 段③: AI 策略——真桥 JSON 透传（Leo 段① 形 `{ok,strategy}` / `{ok:false,err}`）;
+   *  mock 读 localStorage `aurora.ai_strategy`（无值=缺省 local_first）。 */
+  getAiStrategy(): AiStrategyResult {
+    const b = bridge();
+    if (b?.getAiStrategy) {
+      try {
+        const r = JSON.parse(b.getAiStrategy()) as Record<string, unknown>;
+        if (!r || typeof r !== 'object') return { ok: false, err: '桥返回非对象' };
+        if (r.ok === false || (typeof r.err === 'string' && r.err)) {
+          return { ok: false, err: typeof r.err === 'string' && r.err ? r.err : '未知原因（桥返回缺 err）' };
+        }
+        if (typeof r.strategy !== 'string') return { ok: false, err: '桥返回缺 strategy' };
+        return { ok: true, strategy: r.strategy };
+      } catch (e) {
+        return { ok: false, err: `桥调用失败：${e instanceof Error ? e.message : String(e)}` };
+      }
+    }
+    try {
+      return { ok: true, strategy: localStorage.getItem('aurora.ai_strategy') || 'local_first' };
+    } catch {
+      return { ok: true, strategy: 'local_first' };
+    }
+  },
+
+  /** V32-#1 段③: 设置策略（非法值 Err 在 core 侧,未写）;mock 写 localStorage。永不抛视图层。 */
+  setAiStrategy(strategy: string): AiStrategyResult {
+    const b = bridge();
+    if (b?.setAiStrategy) {
+      try {
+        const r = JSON.parse(b.setAiStrategy(strategy)) as Record<string, unknown>;
+        if (r && r.ok === true) return { ok: true, strategy: typeof r.strategy === 'string' ? r.strategy : strategy };
+        return { ok: false, err: typeof r?.err === 'string' && r.err ? r.err : '未知原因（桥返回缺 err）' };
+      } catch (e) {
+        return { ok: false, err: `桥调用失败：${e instanceof Error ? e.message : String(e)}` };
+      }
+    }
+    try {
+      localStorage.setItem('aurora.ai_strategy', strategy);
+      return { ok: true, strategy };
     } catch (e) {
       return { ok: false, err: `存储失败：${e instanceof Error ? e.message : String(e)}` };
     }

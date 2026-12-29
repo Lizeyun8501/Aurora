@@ -13,6 +13,15 @@ export {
   type WriteCloudKeyFn,
 } from './AICloudKeyPanel';
 export {
+  AICloudStrategyPanel,
+  AI_STRATEGIES,
+  AI_STRATEGY_LABEL,
+  parseAiStrategy,
+  type AiStrategy,
+  type ReadAiStrategyFn,
+  type WriteAiStrategyFn,
+} from './AICloudStrategyPanel';
+export {
   NoteActionsMenu,
   EncryptionBadge,
   EncErrBanner,

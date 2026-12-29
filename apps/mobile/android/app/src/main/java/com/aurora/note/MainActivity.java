@@ -206,6 +206,22 @@ public class MainActivity extends Activity {
                 new Object[]{baseUrl == null ? "" : baseUrl, model == null ? "" : model});
         }
 
+        /** V32-#1 段③（Bravo）: AI 策略读——JSON `{ok,strategy}`（snake_case 三值
+         *  local_first/cloud_only/auto——InferenceStrategy serde）/ `{ok:false,err}`。
+         *  反射同理——Leo 段① getAiStrategy 未落构建不红,落地自通。 */
+        @JavascriptInterface
+        public String getAiStrategy() {
+            return reflectCore("getAiStrategy", new Class<?>[0], new Object[0]);
+        }
+
+        /** V32-#1 段③（Bravo）: 设置策略——JSON `{ok,strategy}` / `{ok:false,err}`
+         *  （非法值/降级 Err 在 core 侧,校验未写）。 */
+        @JavascriptInterface
+        public String setAiStrategy(String strategy) {
+            return reflectCore("setAiStrategy", new Class<?>[]{String.class},
+                new Object[]{strategy == null ? "" : strategy});
+        }
+
         /** 反射调 UniffiAppCore 同名 String 方法——异常/方法缺均 JSON err（不抛视图层）。 */
         private String reflectCore(String name, Class<?>[] types, Object[] args) {
             if (core == null) return encErrJson("core 未初始化（桥降级）");
