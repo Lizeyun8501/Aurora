@@ -66,7 +66,10 @@ public String setAiStrategy(String strategy);        // {"ok":true,"strategy":"<
 | bootstrap `--lib`（v32_1+v31_1+v30_1+v29_1） | **6 passed**（三值往返·KV 键落·跨重启读回·reload 后 provider 策略变·非法值未写;端点/key 卡零回归） |
 | mobile-ffi `--lib`（ai_strategy+cloud_endpoint+cloud_key） | **7 passed** |
 | desktop | 本机 gdk-sys 构建脚本挡（缺 GTK dev——既有环境面）: 契约串测在 `v29_1_3b_tests` 内,**CI desktop-check + Test(stable) 终证** |
-| CI `a349aaa` | 见补记 |
+| CI `a349aaa` | 15 个 job 中 **desktop-check + windows-check 双红**——注记实证 `E0308: expected Result<String,_> found Result<&str,_>`（desktop 两命令声明返回 `Result<String, String>`,bootstrap 委托返 `Result<&'static str, String>`）。**漏网面如实**: desktop crate 本机被 gdk-sys 挡、Clippy job 不含 desktop——仅这两 job 拦截 |
+| CI `a29b914`（修 `.map(str::to_string)` ×2） | 自身 Rust job 被后继上游帧抢占取消（cancel-in-progress）——修复终证以后继帧为准 ↓ |
+| CI `2962931`（含上述修复的上游帧） | **Rust 面全绿: desktop-check + windows-check + Test(stable) + Clippy + MSRV + Test(iroh-transport) 15/15 中全过**——E0308 修复终证（该帧唯一红=TS job,系 Bravo 段③ 测类型,非本卡;其 07:22 `1f11ae0` 已修） |
+| CI `3afd2d7`（含本卡全部代码的最新帧） | **17/17 全绿**——策略卡终章 |
 
 **自抓三处**: ①`InferenceStrategy` 非 `Copy`——`parsed` 移动后复用 E0382（`.clone()`）;②测内流式回调为
 `Fn` + 装箱 `'static`,不可捕获 `&mut String`（改 `Arc<Mutex<String>>`）;③均由 clippy/本机测抓出,未流入 CI。
