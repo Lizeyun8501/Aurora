@@ -1,0 +1,58 @@
+/**
+ * V33-#1（Bravo · 12-30/31 窗口期切片）: desktop LiquifyReview「云端未配置」引导——行为级。
+ * 真因: CloudOnly 无 key Err 常量「仅云端模式但云端未配置——请先设置云 AI 密钥」原文可达
+ * LiquifyReview error,原仅直显零「去设置」入口→引导两按钮开 key/strategy modal（自包含）。
+ * 注: 真实路径为 commit/reject 命令 reject;list reject 同走 error 面——测借 list reject 驱动。
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import LiquifyReview from '../../../../apps/desktop/src/components/LiquifyReview';
+
+const CLOUD_ERR = '仅云端模式但云端未配置——请先设置云 AI 密钥';
+let listReject: string | null = null;
+function mockInvoke() {
+  return vi.fn(async (cmd: string): Promise<unknown> => {
+    if (cmd === 'cmd_ai_list_liquify_proposals') {
+      if (listReject) throw new Error(listReject);
+      return [];
+    }
+    throw new Error(`unexpected ${cmd}`);
+  });
+}
+const renderLq = () => render(<LiquifyReview invoke={mockInvoke()} />);
+
+describe('V33-#1 LiquifyReview 云端未配置引导', () => {
+  beforeEach(() => { listReject = null; });
+
+  it('Err 含「云端未配置」→引导行+两按钮;点「设置云 AI 密钥」开 key modal（dialog 云 AI 密钥设置）', async () => {
+    listReject = CLOUD_ERR;
+    renderLq();
+    await waitFor(() => expect(screen.getByTestId('liquify-err')).toHaveTextContent(CLOUD_ERR));
+    expect(screen.getByTestId('liquify-cloud-hint')).toHaveTextContent('仅云端');
+    fireEvent.click(screen.getByRole('button', { name: '设置云 AI 密钥' }));
+    await waitFor(() => expect(screen.getByRole('dialog', { name: '云 AI 密钥设置' })).toBeInTheDocument());
+  });
+
+  it('点「切换策略」开 strategy modal（dialog 云 AI 策略设置）', async () => {
+    listReject = CLOUD_ERR;
+    renderLq();
+    await waitFor(() => expect(screen.getByTestId('liquify-cloud-hint')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: '切换策略' }));
+    await waitFor(() => expect(screen.getByRole('dialog', { name: '云 AI 策略设置' })).toBeInTheDocument());
+  });
+
+  it('其他 Err（非云端未配置）→原文直显零引导', async () => {
+    listReject = '降级模式无 AI 液化面';
+    renderLq();
+    await waitFor(() => expect(screen.getByTestId('liquify-err')).toHaveTextContent('降级模式无 AI 液化面'));
+    expect(screen.queryByTestId('liquify-cloud-hint')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('正常态（list 成功空）→零 error 零引导', async () => {
+    renderLq();
+    await waitFor(() => expect(screen.getByText(/暂无提案/)).toBeInTheDocument());
+    expect(screen.queryByTestId('liquify-err')).toBeNull();
+    expect(screen.queryByTestId('liquify-cloud-hint')).toBeNull();
+  });
+});

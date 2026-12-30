@@ -9,6 +9,8 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import tokens from '../design/tokens';
+import AICloudKeyModal from './AICloudKeyModal';
+import AICloudStrategyModal from './AICloudStrategyModal';
 
 interface OpResult {
   op_index: number;
@@ -66,6 +68,11 @@ function opLabel(op: LiquifyProposal['ops'][number]): string {
 
 export default function LiquifyReview({ invoke }: { invoke: InvokeFn | null }): React.ReactElement {
   const [items, setItems] = useState<LiquifyProposal[] | null>(null);
+  /* V33-#1（Bravo）: 「云端未配置」引导——CloudOnly 无 key 的 Err 常量（ollama.rs
+   * CLOUD_ONLY_NO_FALLBACK_MSG）原文可达此处,原仅直显零「去设置」入口→两按钮开
+   * key/strategy modal（自包含——LiquifyReview 已有 invoke,零 DesktopShell 改） */
+  const [aiKeyOpen, setAiKeyOpen] = useState(false);
+  const [aiStOpen, setAiStOpen] = useState(false);
   const [selected, setSelected] = useState<Record<string, Set<number>>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -153,7 +160,21 @@ export default function LiquifyReview({ invoke }: { invoke: InvokeFn | null }): 
       <p style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
         铁律：AI 不得静默写入——勾选你认可的提案操作后提交，未勾选的操作不会落库。
       </p>
-      {error && <p style={{ color: tokens.color.semanticDanger }}>{error}</p>}
+      {error && <p role="alert" data-testid="liquify-err" style={{ color: tokens.color.semanticDanger }}>{error}</p>}
+      {/* V33-#1: Err 含「云端未配置」→引导两按钮（其他 Err 零按钮,原文直显） */}
+      {error && error.includes('云端未配置') && (
+        <div data-testid="liquify-cloud-hint" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, color: tokens.color.fgSecondary }}>
+          <span>当前策略为「仅云端」但未存入密钥：</span>
+          <button type="button" className="liquify-goto-key" onClick={() => setAiKeyOpen(true)} style={{ padding: '4px 10px', fontSize: 12, borderRadius: tokens.radius.md, cursor: 'pointer' }}>
+            设置云 AI 密钥
+          </button>
+          <button type="button" className="liquify-goto-strategy" onClick={() => setAiStOpen(true)} style={{ padding: '4px 10px', fontSize: 12, borderRadius: tokens.radius.md, cursor: 'pointer' }}>
+            切换策略
+          </button>
+        </div>
+      )}
+      {aiKeyOpen && <AICloudKeyModal invoke={invoke} onClose={() => setAiKeyOpen(false)} />}
+      {aiStOpen && <AICloudStrategyModal invoke={invoke} onClose={() => setAiStOpen(false)} />}
       {!items ? (
         <p style={{ color: tokens.color.fgSecondary }}>加载中…</p>
       ) : items.length === 0 ? (
