@@ -23,6 +23,6 @@ TA 12-29 22:54「执行 V32」=一元门整池;按草案链序 #1→#2→#3 当�
 - 积分中断 23:15→续接 `git status` 核存活 10 文件→四门→commit（防丢纪律四证）
 
 ## 剩
-- CI e897db4/8957f1f 终态核 → 注册表 V32 段 #2/#3 行更新（现「待发/待抽」→已落）
-- Leo #2 段① 落地（反射名 `testCloudEndpoint` 自通）→对接核
-- **TA 手测五卡**（V29-#1/V30 #1/#2/V31 #1/V32 #1）——V32 #1 选「仅云端」后,不必关 Ollama 即可验「调用走云端/新端点」（手测清单前提减负）
+- **12-30 20:55 终证**: Leo #2 段① **3afd2d7 落地→对接七项全对齐**（cmd `(base_url, model): Option` camelCase 实参/`CloudEndpointTest` 四键 snake 平铺/Java 壳 `testCloudEndpoint(String,String)` 反射自通/mobile JSON `{ok,latency_ms,status,err}`/降级「降级模式无 AI 端点测试面」/超时 5000ms/scheme 再拦）;Leo 选 cloud.rs `probe_models_endpoint` 自由函数（非 provider 方法——与开工令「零路由改动」精神一致,更内聚）;**CI 3afd2d7 17/17 全绿**=#1+#2+#3 全链终证（1f11ae0 cancelled=本 push 抢跑帧）
+- 2962931 TS 真红根因与修（1f11ae0）见上「CI 定性」——`typecheck -ws` 入本机门
+- **TA 手测五卡**（V29-#1/V30 #1/#2/V31 #1/V32 #1/#2）——V32 #1 选「仅云端」后不必关 Ollama 即可验「调用走云端/新端点」;V32 #2 手测点: 端点 modal/Sheet 输错端点→「测试连接」→「✗ 失败 · HTTP 404/…」;输对→「✓ 连通 · ms」;留空=测当前生效;失败后仍可保存（不阻塞）
