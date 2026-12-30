@@ -21,7 +21,10 @@ export function AgentView({ theme }: { theme: string }) {
   const [phase, setPhase] = useState<'idle' | 'running' | 'failed'>('idle');
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
-  const [needSetup, setNeedSetup] = useState(false);
+  /* V33-#1（Bravo · V32 路由真消费引出的判型缺口）: 引导原因分流——
+   * 'cloud'=仅云端模式无 key（Err「仅云端模式但云端未配置」,ollama.rs 常量——
+   * 不含 unavailable/No AI provider 关键词,原落「错误+重试」而非引导）;'local'=本地不可达/未配置 */
+  const [needSetup, setNeedSetup] = useState<null | 'local' | 'cloud'>(null);
   const [lastQuery, setLastQuery] = useState('');
   /** 工具调用计数（首屏「调用了 N 个工具」——折叠明细见 tools 消息）。 */
   const [toolCount, setToolCount] = useState(0);
@@ -92,7 +95,7 @@ export function AgentView({ theme }: { theme: string }) {
     setLastQuery(t);
     setMsgs((m) => [...m, { role: 'user', text: t }]);
     setPhase('running');
-    setNeedSetup(false);
+    setNeedSetup(null);
     /* 工具时间轴（v1: 推理无工具明细时 0——首屏「调用了 N 个工具」计数诚实） */
     setToolCount(0);
 
@@ -110,15 +113,18 @@ export function AgentView({ theme }: { theme: string }) {
     setPhase('idle');
 
     if (result.startsWith('ERR:')) {
-      const kind = result.slice(5);
+      const kind = result.slice('ERR:'.length); // 既有 off-by-one（slice(5)）吞首字母——SESSION_EXPIRED 等判型从未命中,V33-#1 测抓出
       if (kind === 'SESSION_EXPIRED' || kind === 'SESSION_KILLED' || kind === 'SESSION_NOT_FOUND') {
         setSessionId(null);
         setMsgs((m) => [...m, { role: 'meta', text: '会话已结束（15 分钟限时/被终止）——请发送新消息重新授权' }]);
+      } else if (kind.includes('云端未配置')) {
+        /* V33-#1: CloudOnly 无 key（V32 #1 路由真消费）——Err 常量原文直达;引导文案按因分流 */
+        setNeedSetup('cloud');
       } else if (kind === 'CORE_NOT_INIT' || kind.includes('unavailable') || kind.includes('No AI provider')
                  || kind.includes('connection') || kind.includes('404') || kind.includes('refused')) {
         /* 真实失败=provider 不可达/未配置——对话区保持空+设置引导（可点击）,
          * 不伪造任何回复文案（B-01 红线）。 */
-        setNeedSetup(true);
+        setNeedSetup('local');
       } else {
         setMsgs((m) => [...m, { role: 'error', text: `推理失败（${kind}）——可重试` }]);
       }
@@ -172,12 +178,14 @@ export function AgentView({ theme }: { theme: string }) {
         </div>
       </div>
 
-      {/* B-01: 设置引导卡（无模型时——可点击跳设置;不伪装成回复） */}
+      {/* B-01: 设置引导卡（无模型时——可点击跳设置;不伪装成回复）;V33-#1 文案按因分流 */}
       {needSetup && (
-        <div className="card" role="alert" style={{ borderColor: 'var(--warning)' }}>
-          <div style={{ fontWeight: 600, marginBottom: 4 }}>AI 模型不可用</div>
+        <div className="card" role="alert" data-testid="agent-setup-hint" style={{ borderColor: 'var(--warning)' }}>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>{needSetup === 'cloud' ? '云端 AI 未配置' : 'AI 模型不可用'}</div>
           <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 8 }}>
-            本次对话未产生任何回复。需本地 Ollama（同网络）或在设置中配置云端模型后重试。
+            {needSetup === 'cloud'
+              ? '当前策略为「仅云端」但未存入云端密钥——请在设置中存入密钥，或把 AI 策略切回「本地优先」。'
+              : '本次对话未产生任何回复。需本地 Ollama（同网络）或在设置中配置云端模型后重试。'}
           </div>
           <button className="btn btn-primary" onClick={() => {
             /* goto 在 MobileApp 层——经 window 事件跳设置（同 drawer 导航语义） */

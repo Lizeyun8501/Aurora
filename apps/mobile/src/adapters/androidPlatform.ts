@@ -155,10 +155,10 @@ interface AndroidBridge {
   // A-06: 小组件手动刷新（任务态变更即时推——DoD <1s 通道二）
   refreshWidget?(): void;
   // B-01: Agent 真实推理链（session 三+chat+liquify——桌面同源;chat Err=ERR: 前缀）
-  agentSessionCreate?(): string;
+  agentSessionCreate?(): string | undefined; // 无桥 undefined（AgentView 短路=不伪造会话）
   agentSessionKill?(sessionId: string, reason: string): boolean;
-  agentSessionStatus?(sessionId: string): string;
-  agentChat?(sessionId: string, messagesJson: string): string;
+  agentSessionStatus?(sessionId: string): string | undefined;
+  agentChat?(sessionId: string, messagesJson: string): string | undefined;
   aiLiquifyList?(): string;
   aiLiquifyCommit?(proposalId: string, selectedJson: string): string;
   // A-04: 书签四命令（与桌面 cmd_bookmark_* 同源;list 含死链 stale 态）
@@ -676,6 +676,21 @@ export const platform = {
       }
     } catch { /* fallthrough */ }
     return { ok: false, latency_ms: 0, status: null, err: 'mock 无网络' };
+  },
+
+  /** Agent 会话三法（B-01 期 AgentView 已消费、FFI/Java 壳/JS 桥三层齐——**本层从未实现=断链**
+   *  12-30 V33-#1 测抓出: 真机 AgentView 永远「会话未建立」）。JSON 透传;无桥 undefined→
+   *  AgentView `?.()` 短路=保持 idle 空态（不伪造会话/回复,B-01 红线）。
+   *  session 形: `{id, deadline_secs}`;status 形: `{killed, expired, remaining_secs}`;chat 返
+   *  纯文本或 `ERR:<kind>`。 */
+  agentSessionCreate(): string | undefined {
+    return bridge()?.agentSessionCreate?.();
+  },
+  agentSessionStatus(sessionId: string): string | undefined {
+    return bridge()?.agentSessionStatus?.(sessionId);
+  },
+  agentChat(sessionId: string, messagesJson: string): string | undefined {
+    return bridge()?.agentChat?.(sessionId, messagesJson);
   },
 
   listNotes(): NoteSummary[] {
