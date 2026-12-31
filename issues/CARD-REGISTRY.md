@@ -149,13 +149,13 @@ F-01 公开发布四重防护（P1,12-18——上半 8fb4e83+尾段 8ae2d5c/5b7a
 | #4 | pdf worker（V29 #6 续） | ⏳ 待真机观察 | — | Bravo | 不阻塞 |
 | #5 | Android Keystore | 另卡 | — | Leo | TA 12-26 拍板不阻塞 |
 
-## V33 卡池（草案 bravo-request-V33-池候选草案.md 12-30——TA 圈选前窗口切片 #1 自落）
+## V33 卡池（草案 12-30;**TA 12-31 23:45「执行 V33」一元门**——#1 窗口切片先落,链序 #3→#4）
 
 | 卡 | 名称 | 状态 | commit | 执行 | 备注 |
 |---|---|---|---|---|---|
-| #1 | AI 调用面「云端未配置」引导双端 | ✅ 代码落（窗口切片——V32 #1 路由语义变更引出的 UI 判型 bug,非新功能;CI 跑中） | 2134d36（mobile）/31e281e（desktop） | Bravo | **测抓两既有 bug**: ①androidPlatform Agent 三法（agentSessionCreate/Status/Chat）**从未实现**——B-01 期 AgentView 已消费、FFI/Java 壳/JS 桥三层齐,唯本层缺→真机会话永不建立（手测 mobile「AgentView 走云」此前不可测）;②AgentView `result.slice(5)` off-by-one 吞 Err kind 首字母——SESSION_EXPIRED 等判型从未命中;判型补「云端未配置」→引导卡按因分流;desktop LiquifyReview 两按钮开 key/strategy modal;mobile vitest 27/27/shared 212/212/ws tsc 0 |
+| #1 | AI 调用面「云端未配置」引导双端 | ✅ 代码落终证 CI c2f7f31 15/15（窗口切片——V32 #1 路由语义变更引出的 UI 判型 bug;手测点入手测清单七卡 #6） | 2134d36（mobile）/31e281e（desktop） | Bravo | **测抓两既有 bug**: ①androidPlatform Agent 三法（agentSessionCreate/Status/Chat）**从未实现**——B-01 期 AgentView 已消费、FFI/Java 壳/JS 桥三层齐,唯本层缺→真机会话永不建立（手测 mobile「AgentView 走云」此前不可测）;②AgentView `result.slice(5)` off-by-one 吞 Err kind 首字母——SESSION_EXPIRED 等判型从未命中;判型补「云端未配置」→引导卡按因分流;desktop LiquifyReview 两按钮开 key/strategy modal;mobile vitest 27/27/shared 212/212/ws tsc 0 |
 | #2 | desktop「云 AI」菜单合组 | 披露不做 | — | — | 无 submenu 结构,三项已相邻 |
-| #3 | mobile 设置「AI 模型」分组标题 | ⏳ P2 | — | Bravo | 0.3 |
-| #4 | 调用面状态透明（云端 · 延迟） | ⏳ P3 | — | Leo+Bravo | 需路由层 metadata——待手测反馈 |
+| #3 | mobile 设置「AI 模型」分组标题 | ✅ 已满足（披露不改） | — | — | 草案侦察失准: B 系 settings-group「智能」既有,V30/V31/V32 三行已进组（VIVO「新功能进组不进平铺」早落）;组含 OCR 非_AI 专属,标题不改 |
+| #4 | 调用面状态透明（云端 · 延迟） | 🔶 段① 开工令已发——`AiCallMeta{provider,latency_ms,strategy,at_unix,ok}` 槽内 last_meta 只读旁路（不改 chat 返形;五入口完成处记;失败也记,no_route 不记）+cmd_ai_last_meta/FFI get_ai_last_meta/Java 壳 getAiLastMeta;段③ 双端小字待 Leo 落 | 开工令见下 | Leo（槽+五入口记录+cmd+FFI+壳）/Bravo（LiquifyReview 头+AgentView 尾+反射桥） | 手测「怎么证走了云」从此 UI 自证,不靠代理日志 |
 | #5 | pdf worker | ⏳ | — | Bravo | 待真机观察 |
 | #6 | Android Keystore | 另卡 | — | Leo | TA 12-26 拍板不阻塞 |
