@@ -159,6 +159,8 @@ interface AndroidBridge {
   agentSessionKill?(sessionId: string, reason: string): boolean;
   agentSessionStatus?(sessionId: string): string | undefined;
   agentChat?(sessionId: string, messagesJson: string): string | undefined;
+  /** V33-#4（开工令 1c12205）: 上次 AI 调用元数据 JSON `{ok,provider,latency_ms,strategy,at_unix}` / `{ok:false,err}`。 */
+  getAiLastMeta?(): string;
   aiLiquifyList?(): string;
   aiLiquifyCommit?(proposalId: string, selectedJson: string): string;
   // A-04: 书签四命令（与桌面 cmd_bookmark_* 同源;list 含死链 stale 态）
@@ -691,6 +693,18 @@ export const platform = {
   },
   agentChat(sessionId: string, messagesJson: string): string | undefined {
     return bridge()?.agentChat?.(sessionId, messagesJson);
+  },
+
+  /** V33-#4 段③: 上次调用元数据——真桥 JSON 透传;无桥读 localStorage `aurora.ai_last_meta`
+   *  （测可控）;缺省 `{"ok":false,"err":"尚无 AI 调用"}`（如实——不伪造「云端」）。 */
+  getAiLastMeta(): string {
+    const b = bridge();
+    if (b?.getAiLastMeta) {
+      try { return b.getAiLastMeta(); } catch (e) {
+        return JSON.stringify({ ok: false, err: `桥调用失败：${e instanceof Error ? e.message : String(e)}` });
+      }
+    }
+    return localStorage.getItem('aurora.ai_last_meta') ?? JSON.stringify({ ok: false, err: '尚无 AI 调用' });
   },
 
   listNotes(): NoteSummary[] {

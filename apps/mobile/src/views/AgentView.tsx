@@ -4,6 +4,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { platform } from '../adapters/androidPlatform';
+import { callMetaLine, type AiCallMeta } from '@aurora/ui-components';
 import {I, NoteCard, relativeTime, type Task} from '../components/primitives';
 
 export function AgentView({ theme }: { theme: string }) {
@@ -25,6 +26,13 @@ export function AgentView({ theme }: { theme: string }) {
    * 'cloud'=仅云端模式无 key（Err「仅云端模式但云端未配置」,ollama.rs 常量——
    * 不含 unavailable/No AI provider 关键词,原落「错误+重试」而非引导）;'local'=本地不可达/未配置 */
   const [needSetup, setNeedSetup] = useState<null | 'local' | 'cloud'>(null);
+  /* V33-#4 段③: 上次调用元数据（段① Leo 槽内 last_meta 只读旁路——send 完成+mount 取;
+   * 「尚无 AI 调用」灰字如实,不伪造「云端」） */
+  const [lastMeta, setLastMeta] = useState<AiCallMeta | null>(null);
+  const refreshMeta = useCallback(() => {
+    try { setLastMeta(JSON.parse(platform.getAiLastMeta()) as AiCallMeta); } catch { setLastMeta({ ok: false, err: '元数据解析失败' }); }
+  }, []);
+  useEffect(() => { refreshMeta(); }, [refreshMeta]);
   const [lastQuery, setLastQuery] = useState('');
   /** 工具调用计数（首屏「调用了 N 个工具」——折叠明细见 tools 消息）。 */
   const [toolCount, setToolCount] = useState(0);
@@ -111,6 +119,7 @@ export function AgentView({ theme }: { theme: string }) {
      * 即时呈现,轮询 session 倒计时驱动进度可读面）。 */
     const result = bridge.agentChat?.(sessionId, JSON.stringify(messages)) ?? 'ERR:CORE_NOT_INIT';
     setPhase('idle');
+    refreshMeta(); // V33-#4: 调用完成即取元数据（成功/失败都记,no_route 不记→显旧值或「尚无」）
 
     if (result.startsWith('ERR:')) {
       const kind = result.slice('ERR:'.length); // 既有 off-by-one（slice(5)）吞首字母——SESSION_EXPIRED 等判型从未命中,V33-#1 测抓出
@@ -195,6 +204,12 @@ export function AgentView({ theme }: { theme: string }) {
         </div>
       )}
 
+      {/* V33-#4 段③: 上次调用元数据小字（「上次 AI 调用 · 云端 · 1.2s」/「尚无 AI 调用」灰字）——UI 自证走云,不靠代理日志 */}
+      {lastMeta && (
+        <div data-testid="agent-last-meta" style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 4 }}>
+          {callMetaLine(lastMeta)}
+        </div>
+      )}
       {/* B-01 DoD: 消息列表 aria-live="polite"（读屏播报流式进度/新消息）。 */}
       <div className="agent-msgs" aria-live="polite" aria-label="Agent 对话消息">
         {phase === 'running' && (

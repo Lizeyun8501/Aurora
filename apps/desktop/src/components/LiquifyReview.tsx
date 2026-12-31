@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from 'react';
 import tokens from '../design/tokens';
 import AICloudKeyModal from './AICloudKeyModal';
 import AICloudStrategyModal from './AICloudStrategyModal';
+import { callMetaLine, type AiCallMeta } from '@aurora/ui-components';
 
 interface OpResult {
   op_index: number;
@@ -73,6 +74,7 @@ export default function LiquifyReview({ invoke }: { invoke: InvokeFn | null }): 
    * key/strategy modal（自包含——LiquifyReview 已有 invoke,零 DesktopShell 改） */
   const [aiKeyOpen, setAiKeyOpen] = useState(false);
   const [aiStOpen, setAiStOpen] = useState(false);
+  const [lastMeta, setLastMeta] = useState<AiCallMeta | null>(null); // V33-#4
   const [selected, setSelected] = useState<Record<string, Set<number>>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +89,12 @@ export default function LiquifyReview({ invoke }: { invoke: InvokeFn | null }): 
         setSelected({});
       })
       .catch((e) => setError(String(e)));
+    // V33-#4 段③: 上次调用元数据（段① Leo cmd_ai_last_meta;Err「尚无 AI 调用」→灰字如实）
+    if (invoke) {
+      invoke('cmd_ai_last_meta')
+        .then((m) => setLastMeta(m as AiCallMeta))
+        .catch((e) => setLastMeta({ ok: false, err: e instanceof Error ? e.message : String(e) }));
+    }
   }, [invoke]);
 
   useEffect(() => {
@@ -160,6 +168,12 @@ export default function LiquifyReview({ invoke }: { invoke: InvokeFn | null }): 
       <p style={{ margin: `0 0 ${tokens.spacing.md}px`, color: tokens.color.fgSecondary, fontSize: tokens.typography.caption.size }}>
         铁律：AI 不得静默写入——勾选你认可的提案操作后提交，未勾选的操作不会落库。
       </p>
+      {/* V33-#4 段③: 上次调用元数据小字（「上次 AI 调用 · 云端 · 1.2s」/「尚无 AI 调用」灰字如实） */}
+      {lastMeta && (
+        <p data-testid="liquify-last-meta" style={{ margin: `0 0 ${tokens.spacing.sm}px`, color: tokens.color.fgSecondary, fontSize: 11 }}>
+          {callMetaLine(lastMeta)}
+        </p>
+      )}
       {error && <p role="alert" data-testid="liquify-err" style={{ color: tokens.color.semanticDanger }}>{error}</p>}
       {/* V33-#1: Err 含「云端未配置」→引导两按钮（其他 Err 零按钮,原文直显） */}
       {error && error.includes('云端未配置') && (

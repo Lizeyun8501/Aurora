@@ -10,11 +10,16 @@ import LiquifyReview from '../../../../apps/desktop/src/components/LiquifyReview
 
 const CLOUD_ERR = '仅云端模式但云端未配置——请先设置云 AI 密钥';
 let listReject: string | null = null;
+let metaRet: unknown = null; // null=reject「尚无 AI 调用」（契约形）;对象=Ok 线
 function mockInvoke() {
   return vi.fn(async (cmd: string): Promise<unknown> => {
     if (cmd === 'cmd_ai_list_liquify_proposals') {
       if (listReject) throw new Error(listReject);
       return [];
+    }
+    if (cmd === 'cmd_ai_last_meta') {
+      if (metaRet) return metaRet;
+      throw new Error('尚无 AI 调用');
     }
     throw new Error(`unexpected ${cmd}`);
   });
@@ -22,7 +27,7 @@ function mockInvoke() {
 const renderLq = () => render(<LiquifyReview invoke={mockInvoke()} />);
 
 describe('V33-#1 LiquifyReview 云端未配置引导', () => {
-  beforeEach(() => { listReject = null; });
+  beforeEach(() => { listReject = null; metaRet = null; });
 
   it('Err 含「云端未配置」→引导行+两按钮;点「设置云 AI 密钥」开 key modal（dialog 云 AI 密钥设置）', async () => {
     listReject = CLOUD_ERR;
@@ -54,5 +59,28 @@ describe('V33-#1 LiquifyReview 云端未配置引导', () => {
     await waitFor(() => expect(screen.getByText(/暂无提案/)).toBeInTheDocument());
     expect(screen.queryByTestId('liquify-err')).toBeNull();
     expect(screen.queryByTestId('liquify-cloud-hint')).toBeNull();
+  });
+});
+
+describe('V33-#4 调用面元数据小字（段③ desktop）', () => {
+  beforeEach(() => { listReject = null; metaRet = null; });
+
+  it('callMetaLine 纯函数: Ok 云端 1234ms 仅云端→「上次 AI 调用 · 云端 · 1.2s · 仅云端」;本地无策略缀;err 原文', async () => {
+    const mod = await import('../views/AiCallMeta');
+    expect(mod.callMetaLine({ ok: true, provider: 'cloud', latency_ms: 1234, strategy: 'cloud_only' })).toBe('上次 AI 调用 · 云端 · 1.2s · 仅云端');
+    expect(mod.callMetaLine({ ok: true, provider: 'local', latency_ms: 300, strategy: 'local_first' })).toBe('上次 AI 调用 · 本地 · 0.3s');
+    expect(mod.callMetaLine({ ok: false, err: '尚无 AI 调用' })).toBe('尚无 AI 调用');
+  });
+
+  it('cmd_ai_last_meta Ok→小字「云端 · 1.2s」;reject「尚无 AI 调用」→灰字原文（不伪造「云端」）', async () => {
+    metaRet = { ok: true, provider: 'cloud', latency_ms: 1234, strategy: 'cloud_only', at_unix: 1735689600 };
+    renderLq();
+    await waitFor(() => expect(screen.getByTestId('liquify-last-meta')).toHaveTextContent('上次 AI 调用 · 云端 · 1.2s'));
+  });
+
+  it('reject「尚无 AI 调用」→灰字原文', async () => {
+    renderLq();
+    await waitFor(() => expect(screen.getByTestId('liquify-last-meta')).toHaveTextContent('尚无 AI 调用'));
+    expect(screen.queryByText(/云端 ·/)).toBeNull();
   });
 });

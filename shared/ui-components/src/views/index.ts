@@ -32,6 +32,7 @@ export {
   type WriteEndpointFn,
   type TestEndpointFn,
 } from './AICloudEndpointPanel';
+export { callMetaLine, type AiCallMeta } from './AiCallMeta';
 export {
   NoteActionsMenu,
   EncryptionBadge,

@@ -72,4 +72,13 @@ describe('V33-#1 AgentView Err 判型分流', () => {
     await waitFor(() => expect(screen.getByLabelText('向 Agent 提问').getAttribute('placeholder')).toBe('会话未建立…'));
     expect(screen.queryByText(/推理失败/)).toBeNull();
   });
+
+  it('V33-#4 元数据小字: 缺省「尚无 AI 调用」灰字;localStorage aurora.ai_last_meta→「上次 AI 调用 · 云端 · 1.2s · 仅云端」', async () => {
+    localStorage.removeItem('aurora.ai_last_meta');
+    render(<AgentView theme="light" />);
+    await waitFor(() => expect(screen.getByTestId('agent-last-meta')).toHaveTextContent('尚无 AI 调用'));
+    localStorage.setItem('aurora.ai_last_meta', JSON.stringify({ ok: true, provider: 'cloud', latency_ms: 1234, strategy: 'cloud_only' }));
+    send();
+    await waitFor(() => expect(screen.getByTestId('agent-last-meta')).toHaveTextContent('上次 AI 调用 · 云端 · 1.2s · 仅云端'));
+  });
 });

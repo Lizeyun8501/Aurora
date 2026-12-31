@@ -231,6 +231,13 @@ public class MainActivity extends Activity {
                 new Object[]{baseUrl == null ? "" : baseUrl, model == null ? "" : model});
         }
 
+        /** V33-#4 段③（Bravo）: 上次 AI 调用元数据 `{ok,provider,latency_ms,strategy,at_unix}` /
+         *  `{ok:false,err}`。反射同理,Leo 段① 落地自通。 */
+        @JavascriptInterface
+        public String getAiLastMeta() {
+            return reflectCore("getAiLastMeta", new Class<?>[]{}, new Object[]{});
+        }
+
         /** 反射调 UniffiAppCore 同名 String 方法——异常/方法缺均 JSON err（不抛视图层）。 */
         private String reflectCore(String name, Class<?>[] types, Object[] args) {
             if (core == null) return encErrJson("core 未初始化（桥降级）");
