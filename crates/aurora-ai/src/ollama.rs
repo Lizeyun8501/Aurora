@@ -30,6 +30,7 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::Mutex;
 use std::sync::RwLock;
 use std::time::Duration;
 
@@ -55,6 +56,30 @@ const NO_PROVIDER_MSG: &str = "Ollama not running and no cloud provider configur
 /// V32-#1: `cloud_only` 而云端未配置——Err 文案（**不静默回本地**: 用户选了仅云端）。
 const CLOUD_ONLY_NO_FALLBACK_MSG: &str = "仅云端模式但云端未配置——请先设置云 AI 密钥";
 
+/// V33-#4: 上次 AI 调用元数据——**只读旁路**（不改五入口返形;desktop 命令与 mobile JSON
+/// 同形,snake_case 平铺）。`provider`=实际走的那个（`use_fallback()` 判定后真调的;
+/// CloudOnly 转云=`cloud`）;`ok`=该次调用是否成功——**失败也记**（provider 记尝试目标）,
+/// 仅 no_route（未真调）不记。
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct AiCallMeta {
+    pub provider: &'static str,
+    pub latency_ms: u64,
+    /// 调用时的策略快照（契约串 `local_first`/`cloud_only`/`auto`）。
+    pub strategy: &'static str,
+    pub at_unix: u64,
+    pub ok: bool,
+}
+
+/// V33-#4: 策略契约串（与 bootstrap `ai_strategy_str` 同形——aurora-ai 不依赖 bootstrap,
+/// 故此处独立映射）。
+fn strategy_contract_str(s: InferenceStrategy) -> &'static str {
+    match s {
+        InferenceStrategy::LocalFirst => "local_first",
+        InferenceStrategy::CloudOnly => "cloud_only",
+        InferenceStrategy::Auto => "auto",
+    }
+}
+
 /// 通过 Ollama HTTP API 实现的本地 AIProvider。
 ///
 /// 不可用时把所有方法转给可选的 `fallback`（云端 Provider）。
@@ -72,6 +97,9 @@ pub struct OllamaProvider {
     /// =现状（本地不可用才转——Auto 与 LocalFirst 同行为: 枚举注释语义重叠,本卡不扩
     /// 「智能选路」,UI 文案「自动（本地优先）」如实）。
     strategy: RwLock<InferenceStrategy>,
+    /// V33-#4: 上次 AI 调用元数据（五入口完成处记;`reload_ai_cloud_with` 换 fallback
+    /// 时**不清**——历史元数据仍有值）。
+    last_meta: Mutex<Option<AiCallMeta>>,
 }
 
 // ----- Ollama HTTP 请求/响应 DTOs（不对外暴露） -----
@@ -218,6 +246,7 @@ impl OllamaProvider {
             available,
             fallback: RwLock::new(fallback),
             strategy: RwLock::new(InferenceStrategy::LocalFirst),
+            last_meta: Mutex::new(None),
         }
     }
 
@@ -280,6 +309,28 @@ impl OllamaProvider {
             .read()
             .unwrap_or_else(|e| e.into_inner())
             .clone()
+    }
+
+    /// V33-#4: 上次 AI 调用元数据快照（本会话尚无调用=`None`）。
+    pub fn last_meta(&self) -> Option<AiCallMeta> {
+        self.last_meta
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+    }
+
+    /// V33-#4: 五入口完成处统一记录（provider=实际走的;strategy 取调用时快照）。
+    fn record_meta(&self, provider: &'static str, start: std::time::Instant, ok: bool) {
+        *self.last_meta.lock().unwrap_or_else(|e| e.into_inner()) = Some(AiCallMeta {
+            provider,
+            latency_ms: start.elapsed().as_millis() as u64,
+            strategy: strategy_contract_str(self.strategy()),
+            at_unix: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0),
+            ok,
+        });
     }
 
     /// V32-#1: 本入口是否转 fallback——`CloudOnly` 无条件;否则本地不可用才转。
@@ -345,12 +396,131 @@ async fn probe_once(client: &reqwest::Client, url: &str, flag: &AtomicBool) {
 #[async_trait]
 impl AIProvider for OllamaProvider {
     async fn embed(&self, texts: &[&str]) -> Result<Vec<Vec<f32>>, aurora_core::Error> {
+        // V33-#4: 五入口统一在此计量并记录「上次 AI 调用」元数据（只读旁路,不改返形）。
+        let start = std::time::Instant::now();
         if self.use_fallback() {
             return match self.fallback_snapshot() {
-                Some(fb) => fb.embed(texts).await,
+                Some(fb) => {
+                    let r = fb.embed(texts).await;
+                    self.record_meta("cloud", start, r.is_ok());
+                    r
+                }
                 None => Err(self.no_route()),
             };
         }
+        let r = self.embed_local(texts).await;
+        self.record_meta("local", start, r.is_ok());
+        r
+    }
+
+    async fn complete(
+        &self,
+        prompt: &str,
+        opts: &CompletionOptions,
+    ) -> Result<String, aurora_core::Error> {
+        // V33-#4: 五入口统一在此计量并记录「上次 AI 调用」元数据（只读旁路,不改返形）。
+        let start = std::time::Instant::now();
+        if self.use_fallback() {
+            return match self.fallback_snapshot() {
+                Some(fb) => {
+                    let r = fb.complete(prompt, opts).await;
+                    self.record_meta("cloud", start, r.is_ok());
+                    r
+                }
+                None => Err(self.no_route()),
+            };
+        }
+        let r = self.complete_local(prompt, opts).await;
+        self.record_meta("local", start, r.is_ok());
+        r
+    }
+
+    fn stream_complete(
+        &self,
+        prompt: &str,
+        opts: &CompletionOptions,
+        callback: Box<dyn Fn(String) + Send + Sync>,
+    ) {
+        // 同步签名下做 async HTTP：在当前 tokio runtime 上 block_on 流式调用。
+        // 没有 runtime 时（Handle::try_current 失败）退化为 `complete()` 一次性
+        // + 按空格切分（与 MockAIProvider 一致），避免在 trait 同步签名里 panic。
+        // V33-#4: 五入口统一在此计量并记录「上次 AI 调用」元数据（只读旁路,不改返形）。
+        let start = std::time::Instant::now();
+        if self.use_fallback() {
+            match self.fallback_snapshot() {
+                Some(fb) => {
+                    fb.stream_complete(prompt, opts, callback);
+                    self.record_meta("cloud", start, true);
+                    return;
+                }
+                None => {
+                    warn!(
+                        strategy = ?self.strategy(),
+                        "OllamaProvider::stream_complete routes to fallback (unavailable or \
+                         cloud_only) but none configured; firing nothing"
+                    );
+                    return;
+                }
+            }
+        }
+        self.stream_complete_local(prompt, opts, callback);
+        self.record_meta("local", start, true);
+    }
+
+    async fn chat(
+        &self,
+        messages: &[Message],
+        opts: &ChatOptions,
+    ) -> Result<String, aurora_core::Error> {
+        // V33-#4: 五入口统一在此计量并记录「上次 AI 调用」元数据（只读旁路,不改返形）。
+        let start = std::time::Instant::now();
+        if self.use_fallback() {
+            return match self.fallback_snapshot() {
+                Some(fb) => {
+                    let r = fb.chat(messages, opts).await;
+                    self.record_meta("cloud", start, r.is_ok());
+                    r
+                }
+                None => Err(self.no_route()),
+            };
+        }
+        let r = self.chat_local(messages, opts).await;
+        self.record_meta("local", start, r.is_ok());
+        r
+    }
+
+    async fn function_call(
+        &self,
+        prompt: &str,
+        tools: &[Tool],
+    ) -> Result<ToolCall, aurora_core::Error> {
+        // V33-#4: 五入口统一在此计量并记录「上次 AI 调用」元数据（只读旁路,不改返形）。
+        let start = std::time::Instant::now();
+        if self.use_fallback() {
+            return match self.fallback_snapshot() {
+                Some(fb) => {
+                    let r = fb.function_call(prompt, tools).await;
+                    self.record_meta("cloud", start, r.is_ok());
+                    r
+                }
+                None => Err(self.no_route()),
+            };
+        }
+        let r = self.function_call_local(prompt, tools).await;
+        self.record_meta("local", start, r.is_ok());
+        r
+    }
+
+    fn is_available(&self) -> bool {
+        self.available.load(Ordering::Relaxed)
+    }
+}
+
+/// V33-#4: 五入口的**本地直连路径**（固有方法——自各 trait 入口拆出,函数体零改;外层统一
+/// 计量并记录「上次 AI 调用」元数据）。
+impl OllamaProvider {
+    /// V33-#4: 本地直连路径（自 `embed` 拆出——函数体零改;外层计量与记录）。
+    async fn embed_local(&self, texts: &[&str]) -> Result<Vec<Vec<f32>>, aurora_core::Error> {
         // 顺序逐条发请求：Ollama `/api/embeddings` 一次只接受一个 prompt，
         // 多条 prompt 顺序处理即可，避免并行 collect 在 current-thread
         // runtime 上抢 hyper IO 资源导致的栈溢出/UB（之前 #[tokio::test]
@@ -385,17 +555,12 @@ impl AIProvider for OllamaProvider {
         Ok(results)
     }
 
-    async fn complete(
+    /// V33-#4: 本地直连路径（自 `complete` 拆出——函数体零改;外层计量与记录）。
+    async fn complete_local(
         &self,
         prompt: &str,
         opts: &CompletionOptions,
     ) -> Result<String, aurora_core::Error> {
-        if self.use_fallback() {
-            return match self.fallback_snapshot() {
-                Some(fb) => fb.complete(prompt, opts).await,
-                None => Err(self.no_route()),
-            };
-        }
         let req = GenerateReq {
             model: &self.model,
             prompt,
@@ -427,28 +592,13 @@ impl AIProvider for OllamaProvider {
         Ok(body.response)
     }
 
-    fn stream_complete(
+    /// V33-#4: 本地直连路径（自 `stream_complete` 拆出——函数体零改;外层计量与记录）。
+    fn stream_complete_local(
         &self,
         prompt: &str,
         opts: &CompletionOptions,
         callback: Box<dyn Fn(String) + Send + Sync>,
     ) {
-        // 同步签名下做 async HTTP：在当前 tokio runtime 上 block_on 流式调用。
-        // 没有 runtime 时（Handle::try_current 失败）退化为 `complete()` 一次性
-        // + 按空格切分（与 MockAIProvider 一致），避免在 trait 同步签名里 panic。
-        if self.use_fallback() {
-            match self.fallback_snapshot() {
-                Some(fb) => return fb.stream_complete(prompt, opts, callback),
-                None => {
-                    warn!(
-                        strategy = ?self.strategy(),
-                        "OllamaProvider::stream_complete routes to fallback (unavailable or \
-                         cloud_only) but none configured; firing nothing"
-                    );
-                    return;
-                }
-            }
-        }
         // 把 stream 所需的 owned 数据搬到 future 里（不依赖 self 生命周期）。
         let owned = StreamCtx {
             base_url: self.base_url.clone(),
@@ -493,17 +643,12 @@ impl AIProvider for OllamaProvider {
         }
     }
 
-    async fn chat(
+    /// V33-#4: 本地直连路径（自 `chat` 拆出——函数体零改;外层计量与记录）。
+    async fn chat_local(
         &self,
         messages: &[Message],
         opts: &ChatOptions,
     ) -> Result<String, aurora_core::Error> {
-        if self.use_fallback() {
-            return match self.fallback_snapshot() {
-                Some(fb) => fb.chat(messages, opts).await,
-                None => Err(self.no_route()),
-            };
-        }
         // trait Message → Ollama 期望的 ChatMsg。role/content lifespan 不同，先
         // 把它们抓成已拥有的 (String, String)，再借给 ChatMsg。
         let msgs: Vec<(String, String)> = messages
@@ -549,17 +694,12 @@ impl AIProvider for OllamaProvider {
             .ok_or_else(|| aurora_core::Error::AiInference("ollama chat: empty message".into()))
     }
 
-    async fn function_call(
+    /// V33-#4: 本地直连路径（自 `function_call` 拆出——函数体零改;外层计量与记录）。
+    async fn function_call_local(
         &self,
         prompt: &str,
         tools: &[Tool],
     ) -> Result<ToolCall, aurora_core::Error> {
-        if self.use_fallback() {
-            return match self.fallback_snapshot() {
-                Some(fb) => fb.function_call(prompt, tools).await,
-                None => Err(self.no_route()),
-            };
-        }
         // Ollama 0.4+ 支持 tool calling；不支持/未拉模型时响应里没有 `tool_calls`，
         // 这里返回 `Error::AiInference`（上层路由识别为需要降级）。
         let sys = ChatMsg {
@@ -620,10 +760,6 @@ impl AIProvider for OllamaProvider {
             tool_name: call.function.name,
             arguments: call.function.arguments,
         })
-    }
-
-    fn is_available(&self) -> bool {
-        self.available.load(Ordering::Relaxed)
     }
 }
 
@@ -880,5 +1016,70 @@ mod strategy_tests {
         );
         assert_eq!(*got.lock().unwrap(), "from-fallback");
         assert_eq!(fb.calls.load(Ordering::SeqCst), 5, "五入口全转 fallback");
+    }
+    /// V33-#4: 五入口各记 provider——CloudOnly 本地可用→`cloud`（失败也记,`ok:false`）;
+    /// LocalFirst 本地 available→走本地（不可达→Err）→`local`/`ok:false`。
+    #[tokio::test]
+    async fn v33_4_meta_records_actual_provider_on_all_entries() {
+        let fb = Arc::new(CountingFallback::default());
+        let p = provider_with(Some(fb.clone() as Arc<dyn AIProvider>));
+        assert!(p.last_meta().is_none(), "尚无调用");
+        p.set_strategy(InferenceStrategy::CloudOnly);
+        p.complete("x", &opts()).await.unwrap();
+        let m = p.last_meta().unwrap();
+        assert_eq!(
+            (m.provider, m.strategy, m.ok),
+            ("cloud", "cloud_only", true)
+        );
+        assert!(m.latency_ms < 60_000, "{}", m.latency_ms);
+        assert!(m.at_unix > 1_700_000_000, "{}", m.at_unix);
+        p.embed(&["a"]).await.unwrap();
+        p.chat(
+            &[],
+            &ChatOptions {
+                max_tokens: None,
+                temperature: None,
+            },
+        )
+        .await
+        .unwrap();
+        // mock 的 function_call 返回 Err——失败也记,provider=尝试目标
+        assert!(p.function_call("x", &[]).await.is_err());
+        let m = p.last_meta().unwrap();
+        assert_eq!((m.provider, m.ok), ("cloud", false));
+        let got = Arc::new(std::sync::Mutex::new(String::new()));
+        let sink = got.clone();
+        p.stream_complete(
+            "x",
+            &opts(),
+            Box::new(move |s| {
+                sink.lock().unwrap_or_else(|e| e.into_inner()).push_str(&s);
+            }),
+        );
+        assert!(!got.lock().unwrap().is_empty());
+        let m = p.last_meta().unwrap();
+        assert_eq!((m.provider, m.ok), ("cloud", true), "流式末帧亦记");
+        // LocalFirst: 本地 available→走本地（base_url 不可达→Err）→记 local/ok:false
+        p.set_strategy(InferenceStrategy::LocalFirst);
+        assert!(p.complete("x", &opts()).await.is_err());
+        let m = p.last_meta().unwrap();
+        assert_eq!(
+            (m.provider, m.strategy, m.ok),
+            ("local", "local_first", false)
+        );
+        // 契约串可序列化（desktop 命令返回面同形）
+        let v = serde_json::to_value(&m).unwrap();
+        assert_eq!(v["provider"], serde_json::json!("local"));
+        assert_eq!(v["strategy"], serde_json::json!("local_first"));
+        assert_eq!(v["ok"], serde_json::json!(false));
+    }
+
+    /// V33-#4: no_route（CloudOnly 无 fallback——未真调）不记。
+    #[tokio::test]
+    async fn v33_4_meta_not_recorded_on_no_route() {
+        let p = provider_with(None);
+        p.set_strategy(InferenceStrategy::CloudOnly);
+        assert!(p.complete("x", &opts()).await.is_err());
+        assert!(p.last_meta().is_none(), "no_route 未真调——不记");
     }
 }

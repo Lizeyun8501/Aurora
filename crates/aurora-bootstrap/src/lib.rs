@@ -517,6 +517,14 @@ impl BootedApp {
         .await
     }
 
+    /// V33-#4: 上次 AI 调用元数据（只读旁路;本会话尚无调用→Err「尚无 AI 调用」——
+    /// UI 显文案非空白）。
+    pub fn ai_last_meta(&self) -> Result<aurora_ai::ollama::AiCallMeta, String> {
+        self.ai_provider
+            .last_meta()
+            .ok_or_else(|| "尚无 AI 调用".to_string())
+    }
+
     /// V30-#1 接点④: 云端 provider 现挂（门 true 且已建）——面板「已激活」态数据源。
     pub fn cloud_active(&self) -> bool {
         self.ai_provider.fallback_active()
@@ -2104,6 +2112,50 @@ mod tests {
             .unwrap();
         assert!(r.ok && r.status == Some(200));
         assert!(!seen3.join().unwrap(), "无 key→裸 GET");
+    }
+
+    /// V33-#4: 跨 reload 保留——`reload_ai_cloud_with` 换 fallback/策略后历史元数据仍在。
+    #[tokio::test]
+    async fn v33_4_last_meta_survives_reload() {
+        use aurora_core::traits::ai_provider::AIProvider as _;
+        let dir = tempfile::tempdir().unwrap();
+        let vault = Arc::new(LocalDekVault::load_or_create(dir.path()).unwrap());
+        let sealer = aurora_security::VaultSecretSealer::new(
+            vault,
+            Arc::new(aurora_security::crypto_provider_impl::SecurityCryptoProvider::new()),
+        );
+        let kv = aurora_core::l1_infrastructure::storage_engine::MemoryKVStore::default();
+        let cloud = aurora_ai::OpenAiCompatProvider::new("http://127.0.0.1:1", "k", "m");
+        let provider = aurora_ai::OllamaProvider::new_with_fallback(
+            "http://127.0.0.1:11434",
+            "llama3",
+            Some(Arc::new(cloud) as Arc<dyn aurora_core::traits::ai_provider::AIProvider>),
+        );
+        assert!(provider.last_meta().is_none(), "尚无调用");
+        // 仅云端→转兜底（不可达端口）→失败也记（provider=cloud,ok:false）
+        provider.set_strategy(aurora_core::l3_domain::ai_system::InferenceStrategy::CloudOnly);
+        assert!(provider
+            .complete(
+                "x",
+                &aurora_core::traits::ai_provider::CompletionOptions {
+                    max_tokens: None,
+                    temperature: None,
+                    top_p: None,
+                    stop: None,
+                }
+            )
+            .await
+            .is_err());
+        let before = provider.last_meta().unwrap();
+        assert_eq!((before.provider, before.ok), ("cloud", false));
+        // 热重建: KV 无 key→兜底摘除+策略回缺省;**历史元数据不清**
+        assert!(!reload_ai_cloud_with(&kv, &sealer, &provider).await.unwrap());
+        assert!(!provider.fallback_active());
+        assert_eq!(
+            provider.strategy(),
+            aurora_core::l3_domain::ai_system::InferenceStrategy::LocalFirst
+        );
+        assert_eq!(provider.last_meta(), Some(before), "跨 reload 保留");
     }
 
     /// V29-#1 段二: AI secret 设置 KV 持久视图往返（跨「重启」hydrate 读回）+

@@ -397,9 +397,54 @@ pub async fn cmd_test_ai_cloud_endpoint(
     })
 }
 
+/// V33-#4 段①: 上次 AI 调用元数据（snake_case 平铺;`provider`=实际走的 `local`/`cloud`;
+/// `ok=false` 表示该次调用失败——失败也记;本会话尚无调用时命令返回 Err「尚无 AI 调用」）。
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct AiCallMeta {
+    pub provider: String,
+    pub latency_ms: u64,
+    pub strategy: String,
+    pub at_unix: u64,
+    pub ok: bool,
+}
+
+/// V33-#4 段①: 读上次 AI 调用元数据（只读旁路——不触发任何 AI 调用）。
+#[tauri::command]
+pub async fn cmd_ai_last_meta() -> Result<AiCallMeta, String> {
+    let booted = get_booted()?;
+    let m = booted.ai_last_meta()?;
+    Ok(AiCallMeta {
+        provider: m.provider.to_string(),
+        latency_ms: m.latency_ms,
+        strategy: m.strategy.to_string(),
+        at_unix: m.at_unix,
+        ok: m.ok,
+    })
+}
+
 #[cfg(test)]
 mod v29_1_3b_tests {
     use super::*;
+
+    /// V33-#4: `AiCallMeta` serde 契约——五键 snake_case 平铺（shared `AiCallMeta` 同形）。
+    #[test]
+    fn v33_4_ai_call_meta_serde_contract() {
+        let v = serde_json::to_value(AiCallMeta {
+            provider: "cloud".into(),
+            latency_ms: 1234,
+            strategy: "cloud_only".into(),
+            at_unix: 1735689600,
+            ok: true,
+        })
+        .unwrap();
+        assert_eq!(
+            v,
+            serde_json::json!({
+                "provider": "cloud", "latency_ms": 1234, "strategy": "cloud_only",
+                "at_unix": 1735689600, "ok": true
+            })
+        );
+    }
 
     /// V32-#2: `CloudEndpointTest` serde 契约——四键 snake_case 平铺;失败形 status=null+err。
     #[test]

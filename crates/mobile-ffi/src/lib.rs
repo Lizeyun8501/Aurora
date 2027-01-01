@@ -1514,6 +1514,23 @@ impl UniffiAppCore {
         })
     }
 
+    /// V33-#4 段①: 上次 AI 调用元数据（只读旁路——不触发 AI 调用）。JSON
+    /// `{ok,provider,latency_ms,strategy,at_unix}` / `{ok:false,err}`（尚无调用=`尚无 AI 调用`;
+    /// 降级模式=`降级模式无 AI 调用元数据面`）。
+    pub fn get_ai_last_meta(self: &Arc<Self>) -> String {
+        let (_, _, provider) = match self.ai_secret_parts() {
+            Ok(p) => p,
+            Err(_) => {
+                return crate::cloud_key::err_json(crate::ai_strategy::DEGRADED_LAST_META_ERR)
+                    .to_string();
+            }
+        };
+        match provider.last_meta() {
+            Some(m) => crate::ai_strategy::last_meta_json(&m).to_string(),
+            None => crate::cloud_key::err_json(crate::ai_strategy::LAST_META_NONE_ERR).to_string(),
+        }
+    }
+
     /// DK-02 尾回收站 S2：列出回收站（软删笔记，deleted_at_ms 倒序）。
     /// fallback 模式（无 core）返回空列表。
     pub fn list_trashed(self: &Arc<Self>) -> Vec<TrashedNoteItem> {
@@ -3838,6 +3855,18 @@ pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeTestCloudEndpoin
         }
     };
     rust_str_to_jstring(&mut env, &core.test_cloud_endpoint(base_url, model))
+}
+
+/// V33-#4 段①: 上次 AI 调用元数据读（Java 桥 — MainActivity.getAiLastMeta;反射桥目标）。
+/// JSON 透传（`{ok,provider,latency_ms,strategy,at_unix}` / `{ok:false,err}`）。
+#[no_mangle]
+pub extern "system" fn Java_com_aurora_note_UniffiAppCore_nativeGetAiLastMeta(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+) -> jstring {
+    let core = unsafe { core_from_handle(handle) };
+    rust_str_to_jstring(&mut env, &core.get_ai_last_meta())
 }
 
 /// V20 Phase 3: 今日专注汇总（Java 桥 — MainActivity.todayFocusSummary）。
