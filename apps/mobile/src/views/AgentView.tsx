@@ -4,7 +4,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { platform } from '../adapters/androidPlatform';
-import { callMetaLine, type AiCallMeta } from '@aurora/ui-components';
+import { callMetaLine, parseAiStrategy, AI_STRATEGY_LABEL, type AiCallMeta } from '@aurora/ui-components';
 import {I, NoteCard, relativeTime, type Task} from '../components/primitives';
 
 export function AgentView({ theme }: { theme: string }) {
@@ -33,6 +33,17 @@ export function AgentView({ theme }: { theme: string }) {
     try { setLastMeta(JSON.parse(platform.getAiLastMeta()) as AiCallMeta); } catch { setLastMeta({ ok: false, err: '元数据解析失败' }); }
   }, []);
   useEffect(() => { refreshMeta(); }, [refreshMeta]);
+  /* V32 #1 引出的文案失真（V33 窗口切片修）: 「推理中…（本地优先）」硬编码——策略切「仅云端」
+   * 后仍显本地优先=失真;send 前读当前策略标签（非法/缺→null→沿用「本地优先」不造假） */
+  const [stLabel, setStLabel] = useState('本地优先');
+  const refreshStLabel = useCallback(() => {
+    try {
+      const r = platform.getAiStrategy(); // 已返 AiStrategyResult 对象（非 JSON 串）
+      const p = r.ok ? parseAiStrategy(r.strategy) : null;
+      setStLabel(p ? AI_STRATEGY_LABEL[p] : '本地优先');
+    } catch { setStLabel('本地优先'); }
+  }, []);
+  useEffect(() => { refreshStLabel(); }, [refreshStLabel]);
   const [lastQuery, setLastQuery] = useState('');
   /** 工具调用计数（首屏「调用了 N 个工具」——折叠明细见 tools 消息）。 */
   const [toolCount, setToolCount] = useState(0);
@@ -104,6 +115,7 @@ export function AgentView({ theme }: { theme: string }) {
     setMsgs((m) => [...m, { role: 'user', text: t }]);
     setPhase('running');
     setNeedSetup(null);
+    refreshStLabel(); // 推理中文案按当前策略（设置页切换后回本页发消息即真）
     /* 工具时间轴（v1: 推理无工具明细时 0——首屏「调用了 N 个工具」计数诚实） */
     setToolCount(0);
 
@@ -214,7 +226,7 @@ export function AgentView({ theme }: { theme: string }) {
       <div className="agent-msgs" aria-live="polite" aria-label="Agent 对话消息">
         {phase === 'running' && (
           <div className="agent-msg agent" role="status">
-            推理中…（本地优先）
+            推理中…（{stLabel}）
           </div>
         )}
         {msgs.map((m, i) =>
