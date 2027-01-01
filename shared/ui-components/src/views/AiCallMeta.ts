@@ -15,10 +15,12 @@ export type AiCallMeta = {
   err?: string;
 };
 
-/** 显示行: Ok→「上次 AI 调用 · 云端 · 1.2s」（失败加「· 失败」）;err→灰字原文（「尚无 AI 调用」如实）。 */
+/** 显示行: Ok→「上次 AI 调用 · 云端 · 1.2s」（失败记录 ok:false 带 provider→加「· 失败」——Leo 段① 契约:
+ *  失败也记 provider/latency 无 err 字段;no_route 不记）;err（无 provider）→灰字原文（「尚无 AI 调用」如实）。 */
 export function callMetaLine(m: AiCallMeta): string {
-  if (!m.ok || !m.provider) return m.err ?? '尚无 AI 调用';
+  if (!m.provider) return m.err ?? '尚无 AI 调用';
   const who = m.provider === 'cloud' ? '云端' : '本地';
   const sec = ((m.latency_ms ?? 0) / 1000).toFixed(1);
-  return `上次 AI 调用 · ${who} · ${sec}s${m.strategy === 'cloud_only' ? ' · 仅云端' : ''}`;
+  const tail = m.ok ? '' : ' · 失败';
+  return `上次 AI 调用 · ${who} · ${sec}s${m.strategy === 'cloud_only' ? ' · 仅云端' : ''}${tail}`;
 }

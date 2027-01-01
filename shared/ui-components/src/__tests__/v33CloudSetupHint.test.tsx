@@ -70,6 +70,8 @@ describe('V33-#4 调用面元数据小字（段③ desktop）', () => {
     expect(mod.callMetaLine({ ok: true, provider: 'cloud', latency_ms: 1234, strategy: 'cloud_only' })).toBe('上次 AI 调用 · 云端 · 1.2s · 仅云端');
     expect(mod.callMetaLine({ ok: true, provider: 'local', latency_ms: 300, strategy: 'local_first' })).toBe('上次 AI 调用 · 本地 · 0.3s');
     expect(mod.callMetaLine({ ok: false, err: '尚无 AI 调用' })).toBe('尚无 AI 调用');
+    // 对接核抓出（Leo 634d6f3 实签名）: 失败记录 ok:false 带 provider/latency 无 err——原实现误显「尚无」
+    expect(mod.callMetaLine({ ok: false, provider: 'cloud', latency_ms: 2000, strategy: 'local_first' })).toBe('上次 AI 调用 · 云端 · 2.0s · 失败');
   });
 
   it('cmd_ai_last_meta Ok→小字「云端 · 1.2s」;reject「尚无 AI 调用」→灰字原文（不伪造「云端」）', async () => {
